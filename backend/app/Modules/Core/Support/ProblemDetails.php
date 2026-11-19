@@ -37,7 +37,7 @@ class ProblemDetails
     public static function render(Throwable $e, Request $request): ?JsonResponse
     {
         return match (true) {
-            $e instanceof ApiProblem => self::make($request, $e->problemCode, $e->status, $e->detailParams, $e->errors, $e->extra),
+            $e instanceof ApiProblem => self::make($request, $e->problemCode, $e->status, $e->detailParams, $e->errors, $e->extra, $e->headers),
             $e instanceof ValidationException => self::make($request, 'VALIDATION', 400, [], self::validationErrors($e)),
             $e instanceof AuthenticationException => self::make($request, 'NON_AUTHENTIFIE', 401),
             $e instanceof AuthorizationException => self::make($request, 'PERMISSION', 403),

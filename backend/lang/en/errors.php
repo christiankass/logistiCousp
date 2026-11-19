@@ -5,6 +5,9 @@
 return [
     'VALIDATION' => ['title' => 'Invalid data', 'detail' => 'One or more fields are invalid.'],
     'NON_AUTHENTIFIE' => ['title' => 'Authentication required', 'detail' => 'Sign in to access this resource.'],
+    'IDENTIFIANTS_INVALIDES' => ['title' => 'Invalid credentials', 'detail' => 'The email address or password is incorrect.'],
+    'COMPTE_VERROUILLE' => ['title' => 'Account temporarily locked', 'detail' => 'Too many failed attempts. Try again in :minutes min.'],
+    'COMPTE_INACTIF' => ['title' => 'Inactive account', 'detail' => 'This account is suspended or deactivated. Contact your administrator.'],
     'TOTP_REQUIS' => ['title' => 'Second factor required', 'detail' => 'Enter the code from your authenticator app.'],
     'PERMISSION' => ['title' => 'Action not allowed', 'detail' => 'Your role does not allow this action.'],
     'PERIMETRE' => ['title' => 'Outside your scope', 'detail' => 'This organization is not part of your scopes.'],

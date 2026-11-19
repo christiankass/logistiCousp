@@ -5,6 +5,9 @@
 return [
     'VALIDATION' => ['title' => 'Données invalides', 'detail' => 'Un ou plusieurs champs sont invalides.'],
     'NON_AUTHENTIFIE' => ['title' => 'Authentification requise', 'detail' => 'Connectez-vous pour accéder à cette ressource.'],
+    'IDENTIFIANTS_INVALIDES' => ['title' => 'Identifiants incorrects', 'detail' => 'L\'adresse e-mail ou le mot de passe est incorrect.'],
+    'COMPTE_VERROUILLE' => ['title' => 'Compte temporairement verrouillé', 'detail' => 'Trop de tentatives échouées. Réessayez dans :minutes min.'],
+    'COMPTE_INACTIF' => ['title' => 'Compte inactif', 'detail' => 'Ce compte est suspendu ou désactivé. Contactez votre administrateur.'],
     'TOTP_REQUIS' => ['title' => 'Second facteur requis', 'detail' => 'Saisissez le code de votre application d\'authentification.'],
     'PERMISSION' => ['title' => 'Action non autorisée', 'detail' => 'Votre rôle ne permet pas cette action.'],
     'PERIMETRE' => ['title' => 'Hors de votre périmètre', 'detail' => 'Cette organisation ne fait pas partie de vos périmètres.'],

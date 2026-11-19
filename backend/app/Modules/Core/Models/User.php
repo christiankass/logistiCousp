@@ -2,6 +2,7 @@
 
 namespace App\Modules\Core\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -13,6 +14,8 @@ use Laravel\Sanctum\HasApiTokens;
  * @property int $organization_id
  * @property string $full_name
  * @property string $email
+ * @property string $password_hash
+ * @property CarbonImmutable|null $last_login_at
  * @property string $preferred_locale
  * @property string $status
  */

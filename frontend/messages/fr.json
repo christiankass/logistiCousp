@@ -14,22 +14,6 @@
     "en": "English",
     "switchTo": "Passer en {language}"
   },
-  "Home": {
-    "welcome": "Bienvenue dans SIGLS",
-    "intro": "Socle de la phase 1 : l'application, l'API et la base de données sont en place. Les écrans métier arrivent avec les prochaines épopées.",
-    "modulesTitle": "Modules de la phase 1",
-    "modules": {
-      "stock": "Stocks, lots et péremptions (FEFO)",
-      "transfers": "Transferts entre entrepôts",
-      "inventories": "Inventaires",
-      "alerts": "Alertes et notifications",
-      "offline": "Travail hors ligne"
-    },
-    "formatsTitle": "Formats régionaux",
-    "formatDate": "Date : {date}",
-    "formatQuantity": "Quantité : {quantity}",
-    "formatAmount": "Montant : {usd} · {cdf}"
-  },
   "ApiStatus": {
     "title": "État du serveur",
     "checking": "Vérification en cours…",
@@ -40,5 +24,32 @@
   "NotFound": {
     "title": "Page introuvable",
     "back": "Retour à l'accueil"
+  },
+  "Login": {
+    "pageTitle": "Connexion – SIGLS",
+    "title": "Connexion",
+    "intro": "Saisissez l'adresse e-mail et le mot de passe de votre compte SIGLS.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "networkError": "Le serveur est injoignable. Vérifiez votre connexion puis réessayez."
+  },
+  "Dashboard": {
+    "loading": "Chargement…",
+    "welcome": "Bonjour, {name}",
+    "logout": "Se déconnecter",
+    "rolesTitle": "Mes rôles",
+    "noRole": "Aucun rôle ne vous est encore attribué.",
+    "modulesTitle": "Modules actifs",
+    "comingSoon": "Les écrans de chaque module arrivent avec les prochaines étapes.",
+    "scopes": {
+      "PLATEFORME": "toute la plateforme",
+      "ORGANISATION": "organisation",
+      "PROVINCE": "province",
+      "SITE": "site",
+      "ENTREPOT": "entrepôt",
+      "DIRECTION": "direction"
+    }
   }
 }
