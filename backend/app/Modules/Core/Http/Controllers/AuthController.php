@@ -11,7 +11,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
-use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * POST /auth/login et /auth/logout (US-101, docs/06-api.md §6.1).
@@ -53,7 +52,7 @@ class AuthController
 
         /** @var User|null $user */
         $user = User::query()->where('email', $email)->first();
-        $valid = Hash::check($data['password'], $user?->password_hash ?? self::DUMMY_HASH);
+        $valid = Hash::check($data['password'], $user !== null ? $user->password_hash : self::DUMMY_HASH);
 
         if ($user === null || ! $valid) {
             $this->guard->record($email, $user?->id, false, LoginGuard::REASON_INVALID, $ip, $agent);
@@ -86,10 +85,8 @@ class AuthController
     {
         /** @var User $user */
         $user = $request->user();
-        $token = $user->currentAccessToken();
-        if ($token instanceof PersonalAccessToken) {
-            $token->delete();
-        }
+        // Authentification par jeton uniquement (pas de session) : on révoque celui-ci.
+        $user->currentAccessToken()->delete();
 
         return response()->noContent();
     }
