@@ -52,6 +52,7 @@ Abréviations : **[BD]** = la règle est garantie par la base de données. **[TE
 - **RG-03** Toute opération d'écriture produit une entrée d'audit : qui, quoi, quand, d'où, valeur avant et après. [BD][TEST]
 - **RG-04** Les circuits de validation se paramètrent par organisation, type de pièce et seuil de montant.
 - **RG-05** Un compte inactif depuis 90 jours est suspendu. La désactivation d'un compte ne supprime jamais son historique.
+- **RG-06** L'application est entièrement bilingue, en français et en anglais. Chaque utilisateur choisit sa langue (`users.preferred_locale`) et peut en changer à tout moment. Les libellés de référentiel (modules, rôles, unités, catégories, produits) exigent les deux langues [BD][TEST]. Les statuts, motifs et types sont stockés comme codes et traduits à l'affichage. Les notifications, les e-mails, les PDF (bons, PV) et les exports sont produits dans la langue du destinataire, et un document officiel peut être imprimé dans l'une ou l'autre langue.
 
 ### Stocks
 

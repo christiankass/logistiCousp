@@ -2,14 +2,14 @@
 
 La phase 1 livre un SIGLS utilisable en conditions réelles pour la gestion des stocks : socle, référentiel, stocks avec lots et FEFO, inventaires, transferts, alertes et un premier tableau de bord. Les demandes logistiques arrivent en phase 2. Les sorties de la phase 1 sont donc des sorties directes motivées.
 
-**Hypothèse d'équipe :** 2 développeurs backend, 1 développeur frontend PWA, 1 testeur ou analyste métier à mi-temps, et des sprints de 2 semaines. Les estimations sont en points (1 point ≈ une demi-journée d'un développeur). La vélocité visée est de 44 points par sprint.
+**Hypothèse d'équipe :** 2 développeurs backend, 1 développeur frontend PWA, 1 testeur ou analyste métier à mi-temps, et des sprints de 2 semaines. Les estimations sont en points (1 point ≈ une demi-journée d'un développeur). La vélocité visée est de 45 points par sprint.
 
 ## 8.1 Vue d'ensemble
 
 | Épopée | Contenu | Points | Sprints |
 | --- | --- | --- | --- |
-| E0 Fondations | Dépôt, CI, Docker, squelette Laravel et Next.js, schéma, conventions | 26 | S1 |
-| E1 Identité et accès | Comptes, connexion, TOTP, rôles × périmètres, RLS | 42 | S1–S2 |
+| E0 Fondations | Dépôt, CI, Docker, squelette Laravel et Next.js, schéma, conventions, internationalisation FR/EN | 31 | S1 |
+| E1 Identité et accès | Comptes, connexion, TOTP, rôles × périmètres, RLS, choix de la langue | 45 | S1–S2 |
 | E2 Référentiel | Organisations, modules, provinces, sites, directions, entrepôts | 23 | S2 |
 | E3 Catalogue | Catégories, unités, produits, codes-barres, seuils, import | 29 | S3 |
 | E4 Mouvements de stock | Réceptions, sorties FEFO, annulations, fiche de stock | 47 | S3–S4 |
@@ -20,7 +20,7 @@ La phase 1 livre un SIGLS utilisable en conditions réelles pour la gestion des 
 | E9 PWA hors ligne (socle) | Cache, outbox, sync push/pull pour la réception et le comptage | 39 | S6–S7 |
 | E10 Audit et tableau de bord | Journal d'audit, tableau de bord stock, exports | 22 | S7 |
 | E11 Mise en production | Migration des données initiales, recette, sécurité, formation | 30 | S8 |
-| **Total** | | **350** | **8 sprints, environ 16 semaines** |
+| **Total** | | **358** | **8 sprints, environ 16 semaines** |
 
 ## 8.2 User stories
 
@@ -35,6 +35,7 @@ Format : *En tant que … je veux … afin de …*. Une story est terminée lors
 | US-003 | En tant que développeur, je veux des migrations Laravel équivalentes à `database/schema.sql` | 8 | Le diff `pg_dump --schema-only` entre les migrations et le schéma de référence est vide ; `smoke_test.sql` passe |
 | US-004 | En tant que développeur, je veux la structure modulaire `app/Modules/*` et un middleware qui pose `app.user_id` et `app.org_ids` | 5 | Un test vérifie qu'une requête sans organisation autorisée ne lit aucune ligne (RLS) |
 | US-005 | En tant que développeur, je veux un format d'erreur Problem Details et la gestion de `Idempotency-Key` | 3 | Le même POST avec la même clé renvoie la même réponse et n'écrit qu'une fois |
+| US-006 | En tant que développeur, je veux l'internationalisation français/anglais en place dès le départ : fichiers de traduction, détection de la langue, formatage des dates, nombres et devises, et un contrôle en CI des clés manquantes | 5 | Le build échoue si une clé manque dans `fr` ou `en` ; l'API répond selon `Accept-Language` |
 
 ### E1 Identité et accès
 
@@ -48,6 +49,7 @@ Format : *En tant que … je veux … afin de …*. Une story est terminée lors
 | US-106 | En tant qu'utilisateur, je veux voir mon profil, mes rôles et mes modules actifs (`/me`) | 3 | Les menus de la PWA correspondent aux permissions |
 | US-107 | En tant qu'administrateur, je veux une matrice des permissions par rôle, paramétrable | 8 | Une matrice de tests rôle × action est générée et passe |
 | US-108 | En tant qu'utilisateur, je veux réinitialiser mon mot de passe par e-mail | 5 | Lien à usage unique valable 30 min |
+| US-109 | En tant qu'utilisateur, je veux choisir ma langue (français ou anglais) et la changer à tout moment | 3 | Le choix est mémorisé dans le profil ; l'interface, les notifications et les e-mails suivent la langue choisie |
 
 ### E2 Référentiel
 
@@ -64,7 +66,7 @@ Format : *En tant que … je veux … afin de …*. Une story est terminée lors
 | ID | Story | Pts | Critères d'acceptation |
 | --- | --- | --- | --- |
 | US-301 | En tant que responsable logistique, je veux gérer l'arborescence des catégories | 3 | Une catégorie qui contient des produits ne peut pas être supprimée |
-| US-302 | En tant que responsable logistique, je veux créer une fiche produit (code, désignation, unité, périssable, suivi par lot, chaîne du froid, durée de vie résiduelle minimale, prix de référence) | 5 | Un produit périssable est forcément suivi par lot (RG-12) |
+| US-302 | En tant que responsable logistique, je veux créer une fiche produit (code, désignation en français et en anglais, unité, périssable, suivi par lot, chaîne du froid, durée de vie résiduelle minimale, prix de référence) | 5 | Un produit périssable est forcément suivi par lot (RG-12) |
 | US-303 | En tant que gestionnaire, je veux associer un ou plusieurs codes-barres à un produit, avec un conditionnement | 3 | Un scan résout le produit et sa quantité par colis |
 | US-304 | En tant que gestionnaire, je veux rechercher un produit par nom approximatif ou par scan | 5 | « gan nitril » trouve « Gants nitrile » en moins de 300 ms |
 | US-305 | En tant que responsable d'entrepôt, je veux fixer les seuils minimum et maximum et le délai d'alerte de péremption par produit | 5 | Ces seuils alimentent `v_stock_alerts` |
@@ -177,7 +179,7 @@ Les dates sont indicatives : elles supposent un démarrage le 4 janvier 2027, à
 
 ## 8.4 Définition de « terminé » pour la phase 1
 
-1. Toutes les stories E0 à E11 sont acceptées.
+1. Toutes les stories E0 à E11 sont acceptées, chacune vérifiée en français et en anglais.
 2. Le test de concurrence sur les sorties et les réservations passe : 50 requêtes parallèles, aucun solde incohérent.
 3. Les tests de fumée du schéma et les tests d'autorisation passent en CI.
 4. Les sauvegardes et la restauration sont testées, et le PV est signé.

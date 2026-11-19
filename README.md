@@ -14,7 +14,7 @@ SIGLS est une plateforme commune à l'INSP et au COUSP (RD Congo). Elle centrali
 | [05 – Algorithmes](docs/05-algorithmes.md) | FEFO, réservation transactionnelle, synchronisation hors ligne et conflits, inventaire, missions, indicateurs |
 | [06 – API REST](docs/06-api.md) | Conventions, codes d'erreur, ressources, exemple |
 | [07 – Exigences non fonctionnelles](docs/07-exigences-non-fonctionnelles.md) | Sécurité, performance, sauvegarde, connectivité, exploitation |
-| [08 – Backlog phase 1](docs/08-backlog-phase1.md) | 12 épopées, 62 user stories avec leurs critères d'acceptation, 350 points, 8 sprints |
+| [08 – Backlog phase 1](docs/08-backlog-phase1.md) | 12 épopées, 64 user stories avec leurs critères d'acceptation, 358 points, 8 sprints |
 
 ## Schéma de base de données
 
@@ -25,7 +25,7 @@ createdb sigls
 psql -d sigls -v ON_ERROR_STOP=1 -f database/schema.sql -f database/tests/smoke_test.sql
 ```
 
-Les tests de fumée vérifient 15 règles de gestion, dont FEFO, la réservation « tout ou rien », l'absence de solde négatif, l'immuabilité des mouvements et l'absence de missions qui se chevauchent. Ils tournent en CI à chaque pull request.
+Les tests de fumée vérifient 16 règles de gestion, dont FEFO, la réservation « tout ou rien », l'absence de solde négatif, l'immuabilité des mouvements et l'absence de missions qui se chevauchent. Ils tournent en CI à chaque pull request.
 
 ## Décisions confirmées
 
@@ -34,3 +34,4 @@ Les tests de fumée vérifient 15 règles de gestion, dont FEFO, la réservation
 3. Une application Web PWA, avec mode hors ligne.
 4. Un hébergement hybride : serveur central cloud et nœuds locaux relais.
 5. Une conception complète avant le développement.
+6. Une application bilingue, en français et en anglais, dès la phase 1.

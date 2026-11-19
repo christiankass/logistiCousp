@@ -9,6 +9,10 @@
 --   * Quantités NUMERIC(14,3), montants NUMERIC(16,2), devise explicite.
 --   * Énumérations : TEXT + CHECK (plus simple à faire évoluer avec les
 --     migrations Laravel qu'un type ENUM PostgreSQL).
+--   * Bilinguisme français / anglais obligatoire : les libellés de référentiel
+--     (modules, rôles, unités, catégories, produits) sont en JSONB
+--     {"fr": "...", "en": "..."} avec les deux langues exigées par CHECK ;
+--     les statuts et motifs sont des codes traduits par l'interface.
 --   * Chaque table métier porte organization_id (cloisonnement INSP / COUSP
 --     et Row Level Security).
 --   * Les mouvements de stock sont immuables (trigger) ; les soldes sont
@@ -41,6 +45,12 @@ LANGUAGE sql STABLE AS $$
   SELECT COALESCE(string_to_array(NULLIF(current_setting('app.org_ids', true), ''), ',')::BIGINT[], '{}')
 $$;
 
+-- Libellé dans la langue demandée, repli sur le français.
+CREATE FUNCTION label(p_name JSONB, p_locale TEXT DEFAULT 'fr') RETURNS TEXT
+LANGUAGE sql IMMUTABLE AS $$
+  SELECT COALESCE(p_name->>p_locale, p_name->>'fr')
+$$;
+
 CREATE FUNCTION touch_updated_at() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
@@ -66,6 +76,7 @@ CREATE TABLE organizations (
   org_type     TEXT NOT NULL CHECK (org_type IN ('INSP','COUSP','AUTRE')),
   parent_id    BIGINT REFERENCES organizations(id),
   is_active    BOOLEAN NOT NULL DEFAULT TRUE,
+  default_locale TEXT NOT NULL DEFAULT 'fr' CHECK (default_locale IN ('fr','en')),
   settings     JSONB NOT NULL DEFAULT '{}'::jsonb,      -- délais, seuils par défaut
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -73,7 +84,7 @@ CREATE TABLE organizations (
 
 CREATE TABLE modules (
   code         VARCHAR(10) PRIMARY KEY,                 -- SOC, REF, STK, DEM, ACH, PAT, FLT, MNT, URG, BI
-  name         VARCHAR(100) NOT NULL
+  name         JSONB NOT NULL CHECK (name ? 'fr' AND name ? 'en' AND length(name->>'fr') > 0 AND length(name->>'en') > 0)
 );
 
 CREATE TABLE organization_modules (
@@ -148,6 +159,7 @@ CREATE TABLE users (
   full_name         VARCHAR(200) NOT NULL,
   email             CITEXT NOT NULL UNIQUE,
   phone             VARCHAR(30),
+  preferred_locale  TEXT NOT NULL DEFAULT 'fr' CHECK (preferred_locale IN ('fr','en')),
   password_hash     TEXT NOT NULL,                     -- argon2id
   totp_secret_enc   TEXT,                              -- chiffré applicativement
   status            TEXT NOT NULL DEFAULT 'ACTIF' CHECK (status IN ('ACTIF','SUSPENDU','DESACTIVE')),
@@ -160,7 +172,7 @@ CREATE TABLE users (
 CREATE TABLE roles (
   id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   code        VARCHAR(50)  NOT NULL UNIQUE,            -- ADMIN, DG, COORD_COUSP, RESP_LOG, GEST_STOCK ...
-  name        VARCHAR(100) NOT NULL,
+  name        JSONB NOT NULL CHECK (name ? 'fr' AND name ? 'en' AND length(name->>'fr') > 0 AND length(name->>'en') > 0),
   is_system   BOOLEAN NOT NULL DEFAULT FALSE
 );
 
@@ -168,7 +180,7 @@ CREATE TABLE permissions (
   id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   code        VARCHAR(100) NOT NULL UNIQUE,            -- stock.movement.create, request.approve ...
   module_code VARCHAR(10) NOT NULL REFERENCES modules(code),
-  description TEXT
+  description JSONB                                    -- {"fr": "...", "en": "..."}
 );
 
 CREATE TABLE role_permissions (
@@ -253,21 +265,21 @@ CREATE INDEX approvals_doc_idx ON approvals(document_type, document_id);
 
 CREATE TABLE units (
   code        VARCHAR(20) PRIMARY KEY,                  -- BTE, CRT, PCE, L, KG ...
-  name        VARCHAR(50) NOT NULL
+  name        JSONB NOT NULL CHECK (name ? 'fr' AND name ? 'en' AND length(name->>'fr') > 0 AND length(name->>'en') > 0)
 );
 
 CREATE TABLE categories (
   id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   parent_id   BIGINT REFERENCES categories(id),
   code        VARCHAR(30)  NOT NULL UNIQUE,
-  name        VARCHAR(200) NOT NULL,
+  name        JSONB NOT NULL CHECK (name ? 'fr' AND name ? 'en' AND length(name->>'fr') > 0 AND length(name->>'en') > 0),
   kind        TEXT NOT NULL CHECK (kind IN ('CONSOMMABLE','MEDICAMENT','EPI','EQUIPEMENT','VEHICULE','CARBURANT','FOURNITURE','AUTRE'))
 );
 
 CREATE TABLE products (
   id                   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   code                 VARCHAR(50)  NOT NULL UNIQUE,
-  name                 VARCHAR(200) NOT NULL,
+  name                 JSONB NOT NULL CHECK (name ? 'fr' AND name ? 'en' AND length(name->>'fr') > 0 AND length(name->>'en') > 0),
   category_id          BIGINT NOT NULL REFERENCES categories(id),
   unit_code            VARCHAR(20)  NOT NULL REFERENCES units(code),
   is_perishable        BOOLEAN NOT NULL DEFAULT FALSE,
@@ -284,7 +296,8 @@ CREATE TABLE products (
   CHECK (NOT is_perishable OR is_lot_tracked)          -- RG-12
 );
 CREATE INDEX products_category_idx ON products(category_id);
-CREATE INDEX products_name_trgm ON products USING gin (name gin_trgm_ops);
+CREATE INDEX products_name_fr_trgm ON products USING gin ((name->>'fr') gin_trgm_ops);
+CREATE INDEX products_name_en_trgm ON products USING gin ((name->>'en') gin_trgm_ops);
 
 CREATE TABLE product_barcodes (
   barcode     VARCHAR(64) PRIMARY KEY,                  -- GTIN, code interne
@@ -1159,7 +1172,9 @@ CREATE TABLE notifications (
   user_id       BIGINT NOT NULL REFERENCES users(id),
   category      TEXT NOT NULL CHECK (category IN ('VALIDATION','ALERTE_STOCK','PEREMPTION','MAINTENANCE','MISSION','URGENCE','SYSTEME')),
   severity      TEXT NOT NULL DEFAULT 'INFO' CHECK (severity IN ('INFO','ATTENTION','CRITIQUE')),
-  title         VARCHAR(200) NOT NULL,
+  template_key  VARCHAR(100) NOT NULL,                            -- ex. stock.below_minimum, rendu dans la langue du destinataire
+  params        JSONB NOT NULL DEFAULT '{}'::jsonb,
+  title         VARCHAR(200) NOT NULL,                          -- rendu à l'envoi dans users.preferred_locale
   body          TEXT,
   link          TEXT,
   dedup_key     VARCHAR(200),                                     -- évite de répéter la même alerte
@@ -1474,20 +1489,31 @@ END $$;
 -- ---------------------------------------------------------------------
 
 INSERT INTO modules (code, name) VALUES
-  ('SOC','Socle'), ('REF','Référentiel'), ('STK','Stocks'), ('DEM','Demandes logistiques'),
-  ('ACH','Approvisionnement'), ('PAT','Patrimoine'), ('FLT','Parc automobile'),
-  ('MNT','Maintenance'), ('URG','Urgences COUSP'), ('BI','Tableaux de bord');
+  ('SOC','{"fr":"Socle","en":"Core"}'), ('REF','{"fr":"Référentiel","en":"Master data"}'),
+  ('STK','{"fr":"Stocks","en":"Inventory"}'), ('DEM','{"fr":"Demandes logistiques","en":"Logistics requests"}'),
+  ('ACH','{"fr":"Approvisionnement","en":"Procurement"}'), ('PAT','{"fr":"Patrimoine","en":"Assets"}'),
+  ('FLT','{"fr":"Parc automobile","en":"Fleet"}'), ('MNT','{"fr":"Maintenance","en":"Maintenance"}'),
+  ('URG','{"fr":"Urgences COUSP","en":"PHEOC emergencies"}'), ('BI','{"fr":"Tableaux de bord","en":"Dashboards"}');
 
 INSERT INTO roles (code, name, is_system) VALUES
-  ('ADMIN','Administrateur système',TRUE), ('DG','Directeur général',TRUE),
-  ('COORD_COUSP','Coordonnateur COUSP',TRUE), ('RESP_LOG','Responsable logistique',TRUE),
-  ('GEST_STOCK','Gestionnaire de stock',TRUE), ('RESP_ENTREPOT','Responsable d''entrepôt',TRUE),
-  ('AGENT_LOG','Agent logistique',TRUE), ('RESP_FIN','Responsable financier',TRUE),
-  ('AUDITEUR','Auditeur',TRUE), ('CHEF_SERVICE','Chef de service',TRUE),
-  ('DEMANDEUR','Demandeur',TRUE), ('TECHNICIEN','Technicien',TRUE), ('CHAUFFEUR','Chauffeur',TRUE);
+  ('ADMIN','{"fr":"Administrateur système","en":"System administrator"}',TRUE),
+  ('DG','{"fr":"Directeur général","en":"Director general"}',TRUE),
+  ('COORD_COUSP','{"fr":"Coordonnateur COUSP","en":"PHEOC coordinator"}',TRUE),
+  ('RESP_LOG','{"fr":"Responsable logistique","en":"Logistics manager"}',TRUE),
+  ('GEST_STOCK','{"fr":"Gestionnaire de stock","en":"Stock keeper"}',TRUE),
+  ('RESP_ENTREPOT','{"fr":"Responsable d''entrepôt","en":"Warehouse manager"}',TRUE),
+  ('AGENT_LOG','{"fr":"Agent logistique","en":"Logistics officer"}',TRUE),
+  ('RESP_FIN','{"fr":"Responsable financier","en":"Finance manager"}',TRUE),
+  ('AUDITEUR','{"fr":"Auditeur","en":"Auditor"}',TRUE),
+  ('CHEF_SERVICE','{"fr":"Chef de service","en":"Head of department"}',TRUE),
+  ('DEMANDEUR','{"fr":"Demandeur","en":"Requester"}',TRUE),
+  ('TECHNICIEN','{"fr":"Technicien","en":"Technician"}',TRUE),
+  ('CHAUFFEUR','{"fr":"Chauffeur","en":"Driver"}',TRUE);
 
 INSERT INTO units (code, name) VALUES
-  ('PCE','Pièce'), ('BTE','Boîte'), ('CRT','Carton'), ('FL','Flacon'), ('L','Litre'),
-  ('KG','Kilogramme'), ('PAQ','Paquet'), ('KIT','Kit'), ('RAM','Rame');
+  ('PCE','{"fr":"Pièce","en":"Piece"}'), ('BTE','{"fr":"Boîte","en":"Box"}'),
+  ('CRT','{"fr":"Carton","en":"Carton"}'), ('FL','{"fr":"Flacon","en":"Vial"}'),
+  ('L','{"fr":"Litre","en":"Litre"}'), ('KG','{"fr":"Kilogramme","en":"Kilogram"}'),
+  ('PAQ','{"fr":"Paquet","en":"Pack"}'), ('KIT','{"fr":"Kit","en":"Kit"}'), ('RAM','{"fr":"Rame","en":"Ream"}');
 
 COMMIT;

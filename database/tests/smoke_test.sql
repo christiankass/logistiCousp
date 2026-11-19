@@ -14,9 +14,9 @@ INSERT INTO departments (organization_id, site_id, code, name) VALUES (1, 1, 'LA
 INSERT INTO warehouses (organization_id, site_id, code, name, warehouse_type) VALUES (1, 1, 'WH-KIN', 'Entrepôt central Kinshasa', 'CENTRAL');
 INSERT INTO users (organization_id, department_id, full_name, email, password_hash)
 VALUES (1, 1, 'Gestionnaire test', 'gest@example.org', 'x'), (1, 1, 'Demandeur test', 'dem@example.org', 'x');
-INSERT INTO categories (code, name, kind) VALUES ('EPI', 'Équipements de protection', 'EPI');
+INSERT INTO categories (code, name, kind) VALUES ('EPI', '{"fr":"Équipements de protection","en":"Personal protective equipment"}', 'EPI');
 INSERT INTO products (code, name, category_id, unit_code, is_perishable, is_lot_tracked, min_shelf_life_days)
-VALUES ('GANT-NIT-M', 'Gants nitrile taille M', 1, 'BTE', TRUE, TRUE, 10);
+VALUES ('GANT-NIT-M', '{"fr":"Gants nitrile taille M","en":"Nitrile gloves size M"}', 1, 'BTE', TRUE, TRUE, 10);
 INSERT INTO stock_lots (product_id, lot_number, expiry_date) VALUES
   (1, 'LOT-A', CURRENT_DATE + 300),
   (1, 'LOT-B', CURRENT_DATE + 60),
@@ -181,7 +181,7 @@ DO $$ BEGIN
 END $$;
 
 -- RG-41 : une seule affectation active par équipement
-INSERT INTO categories (code, name, kind) VALUES ('INFO', 'Informatique', 'EQUIPEMENT');
+INSERT INTO categories (code, name, kind) VALUES ('INFO', '{"fr":"Informatique","en":"IT equipment"}', 'EQUIPEMENT');
 INSERT INTO assets (organization_id, inventory_number, qr_payload, category_id, designation, site_id)
 VALUES (1, 'INSP-KIN-INFO-2026-00001', 'sigls:asset:INSP-KIN-INFO-2026-00001', 2, 'Ordinateur portable', 1);
 INSERT INTO asset_assignments (asset_id, assignee_user_id, site_id, document_number, assigned_by) VALUES (1, 2, 1, 'BA-1', 1);
@@ -199,6 +199,18 @@ DO $$ BEGIN
   ASSERT (SELECT count(*) FROM audit_logs WHERE entity = 'stock_movements') = 7;
   ASSERT (SELECT count(*) FROM audit_logs WHERE user_id = 1) > 0;
   RAISE NOTICE 'OK  RG-03 audit alimenté (% lignes)', (SELECT count(*) FROM audit_logs);
+END $$;
+
+-- Bilinguisme : les deux langues sont obligatoires
+DO $$ BEGIN
+  BEGIN
+    INSERT INTO products (code, name, category_id, unit_code) VALUES ('MASQ-FFP2', '{"fr":"Masque FFP2"}', 1, 'BTE');
+    RAISE EXCEPTION 'aurait dû échouer';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  ASSERT (SELECT label(name, 'en') FROM products WHERE code = 'GANT-NIT-M') = 'Nitrile gloves size M';
+  ASSERT (SELECT label(name, 'fr') FROM units WHERE code = 'BTE') = 'Boîte';
+  RAISE NOTICE 'OK  bilinguisme FR/EN exigé sur les libellés';
 END $$;
 
 -- Numérotation

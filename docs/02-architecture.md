@@ -13,6 +13,7 @@ SIGLS est un monolithe modulaire Laravel, exposé par une API REST et utilisé �
 | Base de données | PostgreSQL | 16 | Transactions, contraintes, contraintes d'exclusion, RLS |
 | Cache et files | Redis | 7 | Cache, verrous applicatifs, jobs (Laravel Horizon) |
 | Fichiers | Stockage objet compatible S3 (MinIO en local) | — | Justificatifs, PV, photos |
+| Internationalisation | next-intl (PWA), traductions Laravel (`lang/fr`, `lang/en`), ICU MessageFormat | — | Interface, e-mails, PDF et exports en français et en anglais |
 | Notifications | E-mail SMTP, notifications dans l'application, SMS par passerelle locale (en option) | — | Alertes et validations |
 | Rapports | Génération PDF (Browsershot ou DomPDF), exports XLSX | — | Bons, PV, rapports |
 | Infrastructure | Docker Compose, Nginx, Linux, sauvegardes pgBackRest | — | Déploiement reproductible |

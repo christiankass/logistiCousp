@@ -29,4 +29,4 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -q -f database/schema.sql
           psql -v ON_ERROR_STOP=1 -q -f database/tests/smoke_test.sql 2>&1 | tee result.txt
-          test "$(grep -c 'NOTICE:  OK' result.txt)" -eq 15
+          test "$(grep -c 'NOTICE:  OK' result.txt)" -eq 16

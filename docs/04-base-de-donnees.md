@@ -1,6 +1,6 @@
 # 4. Base de données PostgreSQL
 
-Le schéma de référence est dans [`database/schema.sql`](../database/schema.sql) : 68 tables et vues dans le schéma `sigls`, avec les clés étrangères, les contraintes métier, les index, les triggers et les fonctions FEFO. Il s'exécute tel quel sur PostgreSQL 16 et il est vérifié par [`database/tests/smoke_test.sql`](../database/tests/smoke_test.sql), qui contrôle 15 règles de gestion.
+Le schéma de référence est dans [`database/schema.sql`](../database/schema.sql) : 68 tables et vues dans le schéma `sigls`, avec les clés étrangères, les contraintes métier, les index, les triggers et les fonctions FEFO. Il s'exécute tel quel sur PostgreSQL 16 et il est vérifié par [`database/tests/smoke_test.sql`](../database/tests/smoke_test.sql), qui contrôle 16 règles de gestion.
 
 ```bash
 createdb sigls
@@ -19,6 +19,7 @@ En développement, ce fichier sert de cible : les migrations Laravel devront pro
 | Énumérations | `TEXT` + `CHECK`, plus simples à faire évoluer dans les migrations |
 | Cloisonnement | `organization_id` sur chaque table métier, avec une politique RLS `*_org_isolation` |
 | Historique | Les tables d'événements (`stock_movements`, `request_status_history`, `asset_events`, `audit_logs`) sont en ajout seul, garanti par le trigger `forbid_update_delete` |
+| Langues | Libellés de référentiel en JSONB `{"fr": …, "en": …}` ; un CHECK exige les deux langues ; la fonction `label(name, locale)` lit un libellé avec repli sur le français ; index trigramme par langue sur `products.name`. Les notifications stockent `template_key` et `params`, rendus dans la langue du destinataire |
 | Numérotation | `next_document_number(org, type)` produit par exemple `DEM-INSP-2026-000123`, sans trou, par organisation, type et année |
 
 ## 4.2 Vue d'ensemble des domaines

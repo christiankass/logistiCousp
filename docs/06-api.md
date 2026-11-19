@@ -13,7 +13,7 @@ L'API est servie en JSON sur HTTPS, sous le préfixe `/api/v1`. Elle est consomm
 | Pagination | Par curseur : `?cursor=…&limit=50` (200 au maximum). La réponse porte `{ data, next_cursor }` |
 | Filtres | `?filter[status]=SOUMISE&filter[warehouse_id]=3&sort=-created_at` |
 | Dates | ISO 8601 avec fuseau. Le serveur renvoie de l'UTC |
-| Langue | `Accept-Language: fr` (par défaut), `en`, ou `ln`/`sw` plus tard pour les libellés |
+| Langue | `Accept-Language: fr` ou `en`. À défaut, la langue préférée de l'utilisateur. Les champs traduisibles sont renvoyés dans la langue demandée (`name`) ; `?translations=all` renvoie les deux (`name_translations: {fr, en}`) pour les écrans d'administration. Les messages d'erreur (`title`, `detail`) sont traduits ; `code` est stable et ne dépend pas de la langue |
 | Actions de workflow | Ce sont des sous-ressources en POST (`/requests/{id}/submit`), jamais un PATCH du champ `status` |
 
 ### Format d'erreur (RFC 9457 Problem Details)
@@ -48,7 +48,8 @@ L'API est servie en JSON sur HTTPS, sous le préfixe `/api/v1`. Elle est consomm
 | Méthode | Chemin | Description | Permission |
 | --- | --- | --- | --- |
 | POST | `/auth/login`, `/auth/totp`, `/auth/logout` | Session | — |
-| GET | `/me` | Profil, rôles × périmètres, modules actifs | — |
+| GET | `/me` | Profil, rôles × périmètres, modules actifs, langue préférée | — |
+| PATCH | `/me/preferences` | Changer de langue (`fr` ou `en`) | — |
 | GET, POST, PATCH | `/users`, `/users/{id}` | Comptes | `user.manage` |
 | POST | `/users/{id}/role-scopes` ; DELETE `/users/{id}/role-scopes/{rid}` | Attribuer ou retirer un rôle sur un périmètre | `user.manage` |
 | GET | `/roles`, `/permissions` | Catalogue des rôles | `user.manage` |
