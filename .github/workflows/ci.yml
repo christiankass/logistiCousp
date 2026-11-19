@@ -150,6 +150,8 @@ jobs:
         if: failure()
         run: |
           docker compose ps -a
+          curl -sS http://localhost:8000/health || true
+          docker compose exec -T backend sh -c 'php -m | grep -i -E "redis|pgsql|intl"; tail -n 40 storage/logs/laravel.log' || true
           docker compose logs --no-color --tail=200
       - name: Arrêt
         if: always()
