@@ -1,0 +1,144 @@
+# SIGLS – environnement de développement : `docker compose up`
+#   PWA       http://localhost:3000
+#   API       http://localhost:8000  (santé : /health)
+#   Mailpit   http://localhost:8025
+#   S3        http://localhost:8333  (SeaweedFS, compatible S3)
+name: sigls
+
+x-backend-env: &backend-env
+  APP_ENV: local
+  APP_URL: http://localhost:8000
+  FRONTEND_URL: http://localhost:3000
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: sigls
+  DB_USERNAME: sigls_app
+  DB_PASSWORD: sigls_app
+  DB_OWNER_USERNAME: sigls
+  DB_OWNER_PASSWORD: sigls
+  DB_APP_ROLE: sigls_app
+  REDIS_HOST: redis
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  MAIL_MAILER: smtp
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  AWS_ACCESS_KEY_ID: sigls
+  AWS_SECRET_ACCESS_KEY: sigls-secret
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_BUCKET: sigls
+  AWS_ENDPOINT: http://s3:8333
+  AWS_USE_PATH_STYLE_ENDPOINT: "true"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sigls
+      POSTGRES_PASSWORD: sigls
+      POSTGRES_DB: sigls
+      SIGLS_APP_USER: sigls_app
+      SIGLS_APP_PASSWORD: sigls_app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/10-sigls-roles.sh:/docker-entrypoint-initdb.d/10-sigls-roles.sh:ro
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sigls -d sigls"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Stockage objet compatible S3 (justificatifs, PV, photos). MinIO n'est
+  # plus publié en image Docker : SeaweedFS le remplace en développement.
+  s3:
+    image: chrislusf/seaweedfs:4.54
+    command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json -s3.port=8333
+    volumes:
+      - s3data:/data
+      - ./docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    ports: ["8333:8333"]
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports: ["8025:8025", "1025:1025"]
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    environment: *backend-env
+    volumes:
+      - ./backend:/app
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8000/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    environment:
+      <<: *backend-env
+      SIGLS_RUN_MIGRATIONS: "0"
+    command: ["php", "artisan", "queue:work", "--tries=3"]
+    volumes:
+      - ./backend:/app
+    depends_on:
+      backend: { condition: service_healthy }
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    environment:
+      <<: *backend-env
+      SIGLS_RUN_MIGRATIONS: "0"
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ./backend:/app
+    depends_on:
+      backend: { condition: service_healthy }
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+      target: dev
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    ports: ["3000:3000"]
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+
+volumes:
+  pgdata:
+  s3data:
+  frontend_node_modules:

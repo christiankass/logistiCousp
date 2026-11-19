@@ -1,0 +1,44 @@
+{
+  "App": {
+    "name": "SIGLS",
+    "tagline": "Système intégré de gestion logistique sanitaire",
+    "organizations": "INSP · COUSP"
+  },
+  "Metadata": {
+    "title": "SIGLS – Logistique sanitaire",
+    "description": "Stocks, approvisionnements, équipements, parc automobile et urgences sanitaires de l'INSP et du COUSP."
+  },
+  "Language": {
+    "label": "Langue",
+    "fr": "Français",
+    "en": "English",
+    "switchTo": "Passer en {language}"
+  },
+  "Home": {
+    "welcome": "Bienvenue dans SIGLS",
+    "intro": "Socle de la phase 1 : l'application, l'API et la base de données sont en place. Les écrans métier arrivent avec les prochaines épopées.",
+    "modulesTitle": "Modules de la phase 1",
+    "modules": {
+      "stock": "Stocks, lots et péremptions (FEFO)",
+      "transfers": "Transferts entre entrepôts",
+      "inventories": "Inventaires",
+      "alerts": "Alertes et notifications",
+      "offline": "Travail hors ligne"
+    },
+    "formatsTitle": "Formats régionaux",
+    "formatDate": "Date : {date}",
+    "formatQuantity": "Quantité : {quantity}",
+    "formatAmount": "Montant : {usd} · {cdf}"
+  },
+  "ApiStatus": {
+    "title": "État du serveur",
+    "checking": "Vérification en cours…",
+    "ok": "Le serveur répond",
+    "fail": "Serveur injoignable",
+    "checkedAt": "Vérifié le {date}"
+  },
+  "NotFound": {
+    "title": "Page introuvable",
+    "back": "Retour à l'accueil"
+  }
+}

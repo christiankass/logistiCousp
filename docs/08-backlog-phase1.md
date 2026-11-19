@@ -30,7 +30,7 @@ Format : *En tant que … je veux … afin de …*. Une story est terminée lors
 
 | ID | Story | Pts | Critères d'acceptation |
 | --- | --- | --- | --- |
-| US-001 | En tant que développeur, je veux un environnement Docker Compose (Laravel, Next.js, PostgreSQL 16, Redis, MinIO, Mailpit) lancé en une commande | 5 | `docker compose up` démarre tout, et `/health` répond 200 |
+| US-001 | En tant que développeur, je veux un environnement Docker Compose (Laravel, Next.js, PostgreSQL 16, Redis, stockage S3, Mailpit) lancé en une commande | 5 | `docker compose up` démarre tout, et `/health` répond 200 |
 | US-002 | En tant que développeur, je veux une CI sur chaque PR (lint, PHPStan, tests PHP et JS, test du schéma SQL) | 5 | Une PR rouge ne peut pas être fusionnée |
 | US-003 | En tant que développeur, je veux des migrations Laravel équivalentes à `database/schema.sql` | 8 | Le diff `pg_dump --schema-only` entre les migrations et le schéma de référence est vide ; `smoke_test.sql` passe |
 | US-004 | En tant que développeur, je veux la structure modulaire `app/Modules/*` et un middleware qui pose `app.user_id` et `app.org_ids` | 5 | Un test vérifie qu'une requête sans organisation autorisée ne lit aucune ligne (RLS) |

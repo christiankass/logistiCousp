@@ -2,6 +2,36 @@
 
 SIGLS est une plateforme commune à l'INSP et au COUSP (RD Congo). Elle centralise les stocks, les approvisionnements, les équipements, le parc automobile, la maintenance et la mobilisation logistique en cas d'urgence sanitaire. Elle garantit la traçabilité complète de chaque ressource, de son acquisition à son utilisation finale.
 
+## Démarrer en local
+
+Prérequis : Docker et Docker Compose.
+
+```bash
+docker compose up
+```
+
+| Service | URL |
+| --- | --- |
+| PWA (français / anglais) | http://localhost:3000/fr · http://localhost:3000/en |
+| API | http://localhost:8000/api/v1/meta · santé : http://localhost:8000/health |
+| E-mails de test (Mailpit) | http://localhost:8025 |
+| Stockage S3 (SeaweedFS) | http://localhost:8333 |
+
+Au premier démarrage, l'API installe ses dépendances et applique les migrations
+(environ 2 minutes). Détails : [backend/README.md](backend/README.md) et
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Structure du dépôt
+
+| Dossier | Contenu |
+| --- | --- |
+| `backend/` | API Laravel 13 (PHP 8.3), modules dans `app/Modules/*` |
+| `frontend/` | PWA Next.js 15, next-intl (`/fr`, `/en`) |
+| `database/` | Schéma PostgreSQL de référence et tests de fumée |
+| `docker/` | Images et initialisation des services |
+| `scripts/` | Contrôles utilisés par la CI |
+| `docs/` | Cahier des charges technique |
+
 ## Cahier des charges technique
 
 | Document | Contenu |
@@ -25,7 +55,7 @@ createdb sigls
 psql -d sigls -v ON_ERROR_STOP=1 -f database/schema.sql -f database/tests/smoke_test.sql
 ```
 
-Les tests de fumée vérifient 16 règles de gestion, dont FEFO, la réservation « tout ou rien », l'absence de solde négatif, l'immuabilité des mouvements et l'absence de missions qui se chevauchent. Ils tournent en CI à chaque pull request.
+Les tests de fumée vérifient 16 règles de gestion, dont FEFO, la réservation « tout ou rien », l'absence de solde négatif, l'immuabilité des mouvements et l'absence de missions qui se chevauchent. Ils tournent en CI à chaque pull request, sur le schéma de référence et sur la base produite par les migrations Laravel.
 
 ## Décisions confirmées
 

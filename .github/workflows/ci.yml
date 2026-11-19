@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  schema:
+    name: Schéma SQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sigls
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: sigls
+    steps:
+      - uses: actions/checkout@v4
+      - name: Charger le schéma et exécuter les tests de fumée
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f database/schema.sql
+          psql -v ON_ERROR_STOP=1 -q -f database/tests/smoke_test.sql 2>&1 | tee result.txt
+          test "$(grep -c 'NOTICE:  OK' result.txt)" -eq "$(grep -c "RAISE NOTICE 'OK" database/tests/smoke_test.sql)"
+
+  backend:
+    name: Backend (Laravel)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sigls
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      DB_HOST: localhost
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_OWNER_USERNAME: postgres
+      DB_OWNER_PASSWORD: postgres
+      REDIS_HOST: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: intl, pdo_pgsql, pgsql, redis, pcntl, zip
+          coverage: none
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Préparer l'environnement et les rôles PostgreSQL
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          psql -d sigls -c "CREATE ROLE sigls_app LOGIN PASSWORD 'sigls_app'"
+          createdb sigls_test
+      - name: Style (Pint)
+        run: vendor/bin/pint --test
+      - name: Analyse statique (PHPStan / Larastan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Traductions complètes en français et en anglais
+        run: php artisan sigls:i18n-check
+      - name: Migrations = database/schema.sql, puis tests de fumée
+        env:
+          DB_DATABASE: sigls
+        run: |
+          php artisan migrate --database=pgsql_owner --force
+          ../scripts/check-schema-parity.sh
+      - name: Tests PHPUnit
+        env:
+          DB_DATABASE: sigls_test
+        run: php artisan test
+
+  frontend:
+    name: PWA (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Types
+        run: npm run typecheck
+      - name: Traductions complètes en français et en anglais
+        run: npm run i18n:check
+      - name: Tests (Vitest)
+        run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  compose:
+    name: Docker Compose (US-001)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose up
+        run: docker compose up -d --build --wait --wait-timeout 600
+      - name: /health répond 200
+        run: |
+          curl -fsS http://localhost:8000/health
+          curl -fsS http://localhost:3000/api/health
+          curl -fsS -o /dev/null -H "Accept-Language: en" http://localhost:3000/en
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+      - name: Arrêt
+        if: always()
+        run: docker compose down -v
