@@ -1464,6 +1464,32 @@ BEGIN
   RETURN v_count;
 END $$;
 
+-- Organisations accessibles à un utilisateur d'après ses rôles × périmètres
+-- en cours de validité (RG-01). SECURITY DEFINER : elle calcule app.org_ids
+-- avant que la RLS ne s'applique, et ne renvoie que des identifiants.
+CREATE FUNCTION user_org_ids(p_user_id BIGINT) RETURNS BIGINT[]
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = sigls, pg_temp AS $$
+  SELECT COALESCE(array_agg(DISTINCT org_id ORDER BY org_id), '{}')
+  FROM (
+    SELECT o.id AS org_id
+      FROM user_role_scopes s JOIN organizations o ON o.is_active
+     WHERE s.user_id = p_user_id AND s.scope_type = 'PLATEFORME'
+       AND s.valid_from <= CURRENT_DATE AND (s.valid_to IS NULL OR s.valid_to >= CURRENT_DATE)
+    UNION
+    SELECT CASE s.scope_type
+             WHEN 'ORGANISATION' THEN s.scope_id
+             WHEN 'SITE'         THEN (SELECT organization_id FROM sites WHERE id = s.scope_id)
+             WHEN 'ENTREPOT'     THEN (SELECT organization_id FROM warehouses WHERE id = s.scope_id)
+             WHEN 'DIRECTION'    THEN (SELECT organization_id FROM departments WHERE id = s.scope_id)
+             WHEN 'PROVINCE'     THEN u.organization_id
+           END
+      FROM user_role_scopes s JOIN users u ON u.id = s.user_id
+     WHERE s.user_id = p_user_id AND s.scope_type <> 'PLATEFORME' AND u.status = 'ACTIF'
+       AND s.valid_from <= CURRENT_DATE AND (s.valid_to IS NULL OR s.valid_to >= CURRENT_DATE)
+  ) t
+  WHERE org_id IS NOT NULL
+$$;
+
 -- ---------------------------------------------------------------------
 -- 15. Row Level Security (défense en profondeur, cf. 02-architecture §2.3)
 -- ---------------------------------------------------------------------

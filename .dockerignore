@@ -1,0 +1,7 @@
+**/node_modules
+**/vendor
+**/.next
+**/.env
+backend/storage/logs
+backend/storage/framework
+.git

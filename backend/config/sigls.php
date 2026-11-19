@@ -1,0 +1,23 @@
+<?php
+
+return [
+    // Langues de l'application : toujours le français et l'anglais (règle permanente).
+    'locales' => ['fr', 'en'],
+    'default_locale' => env('APP_LOCALE', 'fr'),
+
+    'database' => [
+        // Rôle PostgreSQL non propriétaire utilisé par l'API (RLS appliquée).
+        'app_role' => env('DB_APP_ROLE', 'sigls_app'),
+    ],
+
+    'idempotency' => [
+        'header' => 'Idempotency-Key',
+        'ttl_days' => 7,
+    ],
+
+    'api' => [
+        'prefix' => 'api/v1',
+        'organization_header' => 'X-Organization-Id',
+        'errors_base_uri' => env('SIGLS_ERRORS_BASE_URI', 'https://sigls.example/errors/'),
+    ],
+];

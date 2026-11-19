@@ -8,11 +8,11 @@ SIGLS est un monolithe modulaire Laravel, exposé par une API REST et utilisé �
 | --- | --- | --- | --- |
 | Frontend | Next.js (React, TypeScript), PWA | 15.x | Interface, mode hors ligne, scan de QR codes et de codes-barres par la caméra |
 | Stockage client | IndexedDB (Dexie.js) et Service Worker (Workbox) | — | Cache des référentiels, file des opérations en attente (outbox) |
-| Backend | Laravel (PHP 8.3) | 11.x | Règles métier, workflow, API, files d'attente |
+| Backend | Laravel (PHP 8.3) | 13.x | Règles métier, workflow, API, files d'attente. Laravel 11 n'a plus de correctifs de sécurité depuis mars 2026 : le développement démarre donc sur Laravel 13 |
 | Authentification | Laravel Sanctum (jetons) et TOTP pour les rôles sensibles | — | Sessions PWA, double facteur |
 | Base de données | PostgreSQL | 16 | Transactions, contraintes, contraintes d'exclusion, RLS |
 | Cache et files | Redis | 7 | Cache, verrous applicatifs, jobs (Laravel Horizon) |
-| Fichiers | Stockage objet compatible S3 (MinIO en local) | — | Justificatifs, PV, photos |
+| Fichiers | Stockage objet compatible S3 (SeaweedFS en local, MinIO n'étant plus publié en image Docker) | — | Justificatifs, PV, photos |
 | Internationalisation | next-intl (PWA), traductions Laravel (`lang/fr`, `lang/en`), ICU MessageFormat | — | Interface, e-mails, PDF et exports en français et en anglais |
 | Notifications | E-mail SMTP, notifications dans l'application, SMS par passerelle locale (en option) | — | Alertes et validations |
 | Rapports | Génération PDF (Browsershot ou DomPDF), exports XLSX | — | Bons, PV, rapports |

@@ -1,0 +1,35 @@
+<?php
+
+// Titres et détails des erreurs Problem Details (docs/06-api.md §6.1).
+// Le code (clé) est stable ; seul le texte dépend de la langue.
+return [
+    'VALIDATION' => ['title' => 'Données invalides', 'detail' => 'Un ou plusieurs champs sont invalides.'],
+    'NON_AUTHENTIFIE' => ['title' => 'Authentification requise', 'detail' => 'Connectez-vous pour accéder à cette ressource.'],
+    'TOTP_REQUIS' => ['title' => 'Second facteur requis', 'detail' => 'Saisissez le code de votre application d\'authentification.'],
+    'PERMISSION' => ['title' => 'Action non autorisée', 'detail' => 'Votre rôle ne permet pas cette action.'],
+    'PERIMETRE' => ['title' => 'Hors de votre périmètre', 'detail' => 'Cette organisation ne fait pas partie de vos périmètres.'],
+    'MODULE_INACTIF' => ['title' => 'Module inactif', 'detail' => 'Ce module n\'est pas activé pour votre organisation.'],
+    'SEPARATION_TACHES' => ['title' => 'Séparation des tâches', 'detail' => 'Vous ne pouvez pas valider une pièce que vous avez créée.'],
+    'INTROUVABLE' => ['title' => 'Ressource introuvable', 'detail' => 'La ressource demandée n\'existe pas ou n\'est pas accessible.'],
+    'METHODE_NON_AUTORISEE' => ['title' => 'Méthode non autorisée'],
+    'CONFLIT' => ['title' => 'Conflit'],
+    'VERSION' => ['title' => 'Version périmée', 'detail' => 'La ressource a été modifiée entre-temps. Rechargez-la puis réessayez.'],
+    'ETAT_INVALIDE' => ['title' => 'Action impossible dans cet état'],
+    'STOCK_INSUFFISANT' => ['title' => 'Stock insuffisant'],
+    'STOCK_CHANGED' => ['title' => 'Le stock a changé'],
+    'LOT_NON_DISPONIBLE' => ['title' => 'Lot non disponible'],
+    'ENTREPOT_GELE' => ['title' => 'Entrepôt gelé', 'detail' => 'Un inventaire est en cours : les sorties sont suspendues.'],
+    'VEHICULE_INDISPONIBLE' => ['title' => 'Véhicule indisponible'],
+    'DEJA_AFFECTE' => ['title' => 'Déjà affecté'],
+    'REGLE_METIER' => ['title' => 'Règle de gestion non respectée'],
+    'IDEMPOTENCE_EN_COURS' => ['title' => 'Requête déjà en cours', 'detail' => 'Une requête avec la même clé d\'idempotence est en cours de traitement. Réessayez dans un instant.'],
+    'IDEMPOTENCE_CONFLIT' => ['title' => 'Clé d\'idempotence déjà utilisée', 'detail' => 'Cette clé d\'idempotence a déjà servi pour une requête différente.'],
+    'TROP_DE_REQUETES' => ['title' => 'Trop de requêtes', 'detail' => 'Patientez un instant avant de réessayer.'],
+    'SERVICE_INDISPONIBLE' => ['title' => 'Service momentanément indisponible'],
+    'ERREUR_INTERNE' => ['title' => 'Erreur interne', 'detail' => 'Une erreur inattendue s\'est produite. Communiquez l\'identifiant de requête au support.'],
+
+    'idempotency' => [
+        'required' => 'L\'en-tête :header est obligatoire pour cette opération.',
+        'uuid' => 'L\'en-tête :header doit être un UUID.',
+    ],
+];

@@ -1,0 +1,44 @@
+{
+  "App": {
+    "name": "SIGLS",
+    "tagline": "Integrated health logistics management system",
+    "organizations": "INSP · PHEOC"
+  },
+  "Metadata": {
+    "title": "SIGLS – Health logistics",
+    "description": "Inventory, procurement, assets, fleet and health emergencies for INSP and the PHEOC (COUSP)."
+  },
+  "Language": {
+    "label": "Language",
+    "fr": "Français",
+    "en": "English",
+    "switchTo": "Switch to {language}"
+  },
+  "Home": {
+    "welcome": "Welcome to SIGLS",
+    "intro": "Phase 1 foundations: the application, the API and the database are in place. Business screens come with the next epics.",
+    "modulesTitle": "Phase 1 modules",
+    "modules": {
+      "stock": "Inventory, lots and expiry (FEFO)",
+      "transfers": "Transfers between warehouses",
+      "inventories": "Stock counts",
+      "alerts": "Alerts and notifications",
+      "offline": "Offline work"
+    },
+    "formatsTitle": "Regional formats",
+    "formatDate": "Date: {date}",
+    "formatQuantity": "Quantity: {quantity}",
+    "formatAmount": "Amount: {usd} · {cdf}"
+  },
+  "ApiStatus": {
+    "title": "Server status",
+    "checking": "Checking…",
+    "ok": "The server is responding",
+    "fail": "Server unreachable",
+    "checkedAt": "Checked on {date}"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  }
+}
