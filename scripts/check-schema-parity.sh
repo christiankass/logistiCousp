@@ -4,7 +4,9 @@
 # la base migrée.
 #
 # Variables : PGHOST, PGPORT, PGUSER, PGPASSWORD (rôle autorisé à créer des
-# bases). La base « migrée » est celle de DB_DATABASE, déjà migrée par
+# bases). La base migrée doit être vierge (sans jeu de données) pour les tests
+# de fumée. PG_DUMP permet d'utiliser le pg_dump du serveur (même version) au
+# lieu de celui du poste, par ex. « docker exec <conteneur> pg_dump -U postgres ». La base « migrée » est celle de DB_DATABASE, déjà migrée par
 # `php artisan migrate --database=pgsql_owner`.
 set -euo pipefail
 
@@ -18,9 +20,12 @@ dropdb --if-exists "$REF_DB"
 createdb "$REF_DB"
 psql -d "$REF_DB" -v ON_ERROR_STOP=1 -q -f "$ROOT/database/schema.sql" >/dev/null
 
+PG_DUMP="${PG_DUMP:-pg_dump}"
+
 dump() {
-  pg_dump --schema-only --no-owner --no-privileges --schema=sigls -d "$1" \
+  $PG_DUMP --schema-only --no-owner --no-privileges --schema=sigls -d "$1" \
     | grep -v -E '^(--|SET |SELECT pg_catalog.set_config|\\restrict|\\unrestrict)' \
+    | grep -v 'pg_attver=' \
     | sed '/^$/N;/^\n$/D'
 }
 
