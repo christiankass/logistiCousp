@@ -1,0 +1,32 @@
+name: Schéma PostgreSQL
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sigls
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: sigls
+    steps:
+      - uses: actions/checkout@v4
+      - name: Charger le schéma et exécuter les tests de fumée
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f database/schema.sql
+          psql -v ON_ERROR_STOP=1 -q -f database/tests/smoke_test.sql 2>&1 | tee result.txt
+          test "$(grep -c 'NOTICE:  OK' result.txt)" -eq 16
