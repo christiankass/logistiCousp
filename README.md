@@ -17,8 +17,16 @@ docker compose up
 | E-mails de test (Mailpit) | http://localhost:8025 |
 | Stockage S3 (SeaweedFS) | http://localhost:8333 |
 
-Au premier démarrage, l'API installe ses dépendances et applique les migrations
-(environ 2 minutes). Détails : [backend/README.md](backend/README.md) et
+Au premier démarrage, l'API installe ses dépendances, applique les migrations
+et crée les données de démonstration (environ 2 minutes).
+
+**Compte de démonstration** (développement uniquement) : `admin@sigls.local`,
+mot de passe `change-me-dev-only` (modifiable avec `SIGLS_DEV_ADMIN_PASSWORD`
+avant le premier démarrage). Après 5 mots de passe erronés, le compte est
+verrouillé 15 minutes.
+
+Si le port 5432 ou 6379 est déjà utilisé sur la machine, choisissez-en un autre :
+`SIGLS_PG_PORT=5433 SIGLS_REDIS_PORT=6380 docker compose up`. Détails : [backend/README.md](backend/README.md) et
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Structure du dépôt

@@ -1,0 +1,87 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { ApiStatus } from "@/components/ApiStatus";
+import { useRouter } from "@/i18n/navigation";
+import { ApiError, clearSession, fetchMe, loadSession, logout, type Profile } from "@/lib/auth";
+
+type State = { kind: "loading" } | { kind: "ready"; token: string; user: Profile };
+
+/** Accueil après connexion ; sans session valide, renvoie vers /login. */
+export function Dashboard() {
+  const t = useTranslations("Dashboard");
+  const locale = useLocale();
+  const router = useRouter();
+  const [state, setState] = useState<State>({ kind: "loading" });
+
+  useEffect(() => {
+    const session = loadSession();
+    if (!session) {
+      router.replace("/login");
+      return;
+    }
+    setState({ kind: "ready", token: session.token, user: session.user });
+    // Profil rafraîchi dans la langue affichée ; jeton refusé : retour à la connexion.
+    fetchMe(session.token, locale)
+      .then((user) => setState({ kind: "ready", token: session.token, user }))
+      .catch((e) => {
+        if (e instanceof ApiError && e.status === 401) {
+          clearSession();
+          router.replace("/login");
+        }
+      });
+  }, [locale, router]);
+
+  if (state.kind === "loading") return <p className="muted">{t("loading")}</p>;
+  const { user, token } = state;
+
+  async function onLogout() {
+    await logout(token, locale).catch(() => undefined);
+    router.replace("/login");
+  }
+
+  return (
+    <>
+      <section className="hero">
+        <h1>{t("welcome", { name: user.full_name })}</h1>
+        <p className="muted">
+          {user.email}
+          {user.organization && ` · ${user.organization.code} – ${user.organization.name}`}
+        </p>
+        <button type="button" className="secondary" onClick={onLogout}>
+          {t("logout")}
+        </button>
+      </section>
+
+      <div className="grid">
+        <section className="card">
+          <h2>{t("rolesTitle")}</h2>
+          {user.roles.length === 0 ? (
+            <p className="muted">{t("noRole")}</p>
+          ) : (
+            <ul>
+              {user.roles.map((r) => (
+                <li key={`${r.code}-${r.scope_type}-${r.scope_id ?? ""}`}>
+                  {r.name} <span className="muted">({t(`scopes.${r.scope_type}`)})</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="card">
+          <h2>{t("modulesTitle")}</h2>
+          <ul>
+            {user.modules.map((m) => (
+              <li key={m.code}>{m.name}</li>
+            ))}
+          </ul>
+          <p className="muted">{t("comingSoon")}</p>
+        </section>
+
+        <ApiStatus />
+      </div>
+    </>
+  );
+}

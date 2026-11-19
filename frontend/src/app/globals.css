@@ -57,3 +57,31 @@ a { color: var(--accent); }
 .lang-switcher { display: flex; gap: 0.5rem; }
 .lang-switcher a { padding: 0.25rem 0.6rem; border-radius: 999px; text-decoration: none; border: 1px solid var(--border); }
 .lang-switcher a[aria-current="true"] { background: var(--accent); color: var(--card); border-color: var(--accent); }
+
+button {
+  font: inherit;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--card);
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+button.secondary { background: transparent; color: var(--accent); }
+
+.login-card { max-width: 24rem; margin: 2rem auto; }
+.login-card h1 { margin-top: 0; font-size: 1.4rem; }
+.login-card form { display: grid; gap: 0.5rem; }
+.login-card label { font-weight: 600; margin-top: 0.5rem; }
+.login-card input {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  width: 100%;
+}
+.login-card button { margin-top: 1rem; }
+.form-error { color: var(--fail); margin: 0.5rem 0 0; }

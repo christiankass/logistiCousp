@@ -16,6 +16,7 @@ class ApiProblem extends RuntimeException
      * @param  array<string, mixed>  $detailParams  paramètres du message de détail
      * @param  list<array<string, mixed>>  $errors
      * @param  array<string, mixed>  $extra  membres supplémentaires (ex. proposal)
+     * @param  array<string, string>  $headers  en-têtes HTTP (ex. Retry-After)
      */
     public function __construct(
         public readonly string $problemCode,
@@ -23,6 +24,7 @@ class ApiProblem extends RuntimeException
         public readonly array $detailParams = [],
         public readonly array $errors = [],
         public readonly array $extra = [],
+        public readonly array $headers = [],
     ) {
         parent::__construct($problemCode, $status);
     }

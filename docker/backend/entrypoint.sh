@@ -20,6 +20,11 @@ if [ "${SIGLS_RUN_MIGRATIONS:-1}" = "1" ]; then
     sleep 1
   done
   php artisan migrate --database=pgsql_owner --force
+  # Données de démonstration (INSP, COUSP, compte admin@sigls.local),
+  # seulement en développement. Le seeder ne crée rien en double.
+  if [ "${APP_ENV:-local}" = "local" ] && [ "${SIGLS_SEED:-1}" = "1" ]; then
+    php artisan db:seed --database=pgsql_owner --force
+  fi
 fi
 
 exec "$@"

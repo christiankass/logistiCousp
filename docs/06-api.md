@@ -34,12 +34,12 @@ L'API est servie en JSON sur HTTPS, sous le préfixe `/api/v1`. Elle est consomm
 | HTTP | Codes métier |
 | --- | --- |
 | 400 | `VALIDATION` |
-| 401 | `NON_AUTHENTIFIE`, `TOTP_REQUIS` |
-| 403 | `PERMISSION`, `PERIMETRE`, `MODULE_INACTIF`, `SEPARATION_TACHES` |
+| 401 | `NON_AUTHENTIFIE`, `TOTP_REQUIS`, `IDENTIFIANTS_INVALIDES` (même réponse pour une adresse inconnue) |
+| 403 | `COMPTE_INACTIF` (compte suspendu ou désactivé), `PERMISSION`, `PERIMETRE`, `MODULE_INACTIF`, `SEPARATION_TACHES` |
 | 404 | `INTROUVABLE` (aussi renvoyé hors périmètre, pour ne pas révéler l'existence d'une ressource) |
 | 409 | `VERSION`, `ETAT_INVALIDE`, `STOCK_INSUFFISANT`, `STOCK_CHANGED`, `LOT_NON_DISPONIBLE`, `ENTREPOT_GELE`, `VEHICULE_INDISPONIBLE`, `DEJA_AFFECTE`, `IDEMPOTENCE_EN_COURS` (même `Idempotency-Key` encore en traitement) |
 | 422 | `REGLE_METIER` (avec la RG concernée), `IDEMPOTENCE_CONFLIT` (même `Idempotency-Key` réutilisée pour une requête différente) |
-| 429 | Limitation de débit |
+| 429 | `TROP_DE_REQUETES` (limitation de débit), `COMPTE_VERROUILLE` (5 échecs de connexion : 15 min, avec `Retry-After`) |
 
 ## 6.2 Ressources
 
