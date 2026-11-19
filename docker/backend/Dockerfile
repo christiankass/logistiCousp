@@ -16,4 +16,6 @@ RUN chmod +x /usr/local/bin/sigls-entrypoint
 WORKDIR /app
 EXPOSE 8000
 ENTRYPOINT ["sigls-entrypoint"]
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# --no-reload : sans lui, `artisan serve` retire au serveur PHP les variables
+# déjà présentes dans .env (DB_HOST, REDIS_HOST…), qui retombent sur 127.0.0.1.
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]
