@@ -4,6 +4,7 @@ namespace App\Modules\Core\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 use Throwable;
 
@@ -16,8 +17,8 @@ class HealthController
     public function __invoke(): JsonResponse
     {
         $checks = [
-            'database' => $this->check(fn () => DB::select('SELECT 1')),
-            'redis' => $this->check(fn () => Redis::connection()->ping()),
+            'database' => $this->check('database', fn () => DB::select('SELECT 1')),
+            'redis' => $this->check('redis', fn () => Redis::connection()->ping()),
         ];
         $ok = ! in_array('fail', $checks, true);
 
@@ -29,13 +30,16 @@ class HealthController
         ], $ok ? 200 : 503);
     }
 
-    private function check(callable $probe): string
+    private function check(string $name, callable $probe): string
     {
         try {
             $probe();
 
             return 'ok';
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            // La cause reste dans les journaux, jamais dans la réponse publique.
+            Log::warning("Sonde de santé en échec / health probe failed: {$name}", ['error' => $e->getMessage()]);
+
             return 'fail';
         }
     }
