@@ -96,6 +96,8 @@ jobs:
       - name: Migrations = database/schema.sql, puis tests de fumée
         env:
           DB_DATABASE: sigls
+          # pg_dump du serveur PostgreSQL 16 (celui du runner est d'une autre version).
+          PG_DUMP: docker exec ${{ job.services.postgres.id }} pg_dump -U postgres
         run: |
           php artisan migrate --database=pgsql_owner --force
           ../scripts/check-schema-parity.sh
@@ -146,7 +148,9 @@ jobs:
           curl -fsS -o /dev/null -H "Accept-Language: en" http://localhost:3000/en
       - name: Journaux en cas d'échec
         if: failure()
-        run: docker compose logs --no-color --tail=200
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail=200
       - name: Arrêt
         if: always()
         run: docker compose down -v
