@@ -18,7 +18,7 @@ SIGLS est une plateforme commune à l'INSP et au COUSP (RD Congo). Elle centrali
 
 ## Schéma de base de données
 
-`database/schema.sql` est le schéma PostgreSQL 16 de référence. Il compte 68 tables et vues, Il contient les triggers d'immuabilité et de tenue des soldes, ainsi que les fonctions FEFO et de réservation.
+`database/schema.sql` est le schéma PostgreSQL 16 de référence. Il compte 68 tables et vues. Il contient les triggers d'immuabilité et de tenue des soldes, ainsi que les fonctions FEFO et de réservation.
 
 ```bash
 createdb sigls
