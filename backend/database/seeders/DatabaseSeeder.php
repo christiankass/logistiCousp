@@ -54,7 +54,7 @@ class DatabaseSeeder extends Seeder
                 'full_name' => 'Administrateur SIGLS',
                 'email' => $email,
                 'preferred_locale' => 'fr',
-                'password_hash' => password_hash((string) env('SIGLS_DEV_ADMIN_PASSWORD', 'change-me-dev-only'), PASSWORD_ARGON2ID),
+                'password_hash' => password_hash((string) config('sigls.dev_admin_password'), PASSWORD_ARGON2ID),
             ]);
         // La contrainte UNIQUE ne dédoublonne pas scope_id NULL : on vérifie d'abord.
         $adminRole = DB::table('roles')->where('code', 'ADMIN')->value('id');

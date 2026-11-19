@@ -10,6 +10,9 @@ return [
         'app_role' => env('DB_APP_ROLE', 'sigls_app'),
     ],
 
+    // Mot de passe de l'administrateur du jeu de données de développement.
+    'dev_admin_password' => env('SIGLS_DEV_ADMIN_PASSWORD', 'change-me-dev-only'),
+
     'idempotency' => [
         'header' => 'Idempotency-Key',
         'ttl_days' => 7,

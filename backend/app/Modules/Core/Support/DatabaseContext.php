@@ -14,7 +14,7 @@ class DatabaseContext
     public function organizationsOf(int $userId): array
     {
         $row = DB::selectOne('SELECT array_to_string(sigls.user_org_ids(?), \',\') AS ids', [$userId]);
-        $ids = $row?->ids ?? '';
+        $ids = (string) $row->ids;
 
         return $ids === '' ? [] : array_map('intval', explode(',', $ids));
     }

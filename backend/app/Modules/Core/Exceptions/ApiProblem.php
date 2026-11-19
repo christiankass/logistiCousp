@@ -27,6 +27,7 @@ class ApiProblem extends RuntimeException
         parent::__construct($problemCode, $status);
     }
 
+    /** @param  array<string, mixed>  $params */
     public static function forbidden(string $code = 'PERMISSION', array $params = []): self
     {
         return new self($code, 403, $params);
