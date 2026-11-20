@@ -25,8 +25,30 @@ mot de passe `change-me-dev-only` (modifiable avec `SIGLS_DEV_ADMIN_PASSWORD`
 avant le premier démarrage). Après 5 mots de passe erronés, le compte est
 verrouillé 15 minutes.
 
-Si le port 5432 ou 6379 est déjà utilisé sur la machine, choisissez-en un autre :
-`SIGLS_PG_PORT=5433 SIGLS_REDIS_PORT=6380 docker compose up`. Détails : [backend/README.md](backend/README.md) et
+### Ports
+
+Si un port est déjà utilisé par une autre application, créez à côté de
+`docker-compose.yml` un fichier `.env` (non versionné) qui en choisit d'autres :
+
+```dotenv
+SIGLS_WEB_PORT=3010      # PWA (3000 par défaut)
+SIGLS_API_PORT=8010      # API (8000)
+SIGLS_PG_PORT=5434       # PostgreSQL (5432)
+SIGLS_REDIS_PORT=6380    # Redis (6379)
+SIGLS_MAIL_UI_PORT=8026  # Mailpit (8025)
+SIGLS_SMTP_PORT=1026     # SMTP de test (1025)
+SIGLS_S3_PORT=8334       # S3 (8333)
+```
+
+Les adresses changent en conséquence (par exemple http://localhost:3010/fr) ;
+la PWA et l'API restent reliées automatiquement.
+
+### Windows
+
+Le dépôt force les fins de ligne Unix (LF) sur les scripts (`.gitattributes`).
+Un clone fait avant cette règle peut garder des scripts en CRLF, et la base ou
+l'API ne démarrent alors pas : supprimez le dossier et clonez à nouveau, ou
+lancez `git rm --cached -r . && git reset --hard`. Détails : [backend/README.md](backend/README.md) et
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Structure du dépôt
