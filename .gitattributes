@@ -1,0 +1,9 @@
+# Fins de ligne : les scripts exécutés dans les conteneurs Linux doivent
+# rester en LF, même extraits sur Windows (core.autocrlf=true).
+* text=auto
+*.sh text eol=lf
+docker/** text eol=lf
+*.php text eol=lf
+*.sql text eol=lf
+*.yml text eol=lf
+*.json text eol=lf

@@ -1,14 +1,15 @@
 # SIGLS – environnement de développement : `docker compose up`
-#   PWA       http://localhost:3000
-#   API       http://localhost:8000  (santé : /health)
+#   PWA       http://localhost:3000  (SIGLS_WEB_PORT)
+#   API       http://localhost:8000  (SIGLS_API_PORT, santé : /health)
+# Ports déjà pris sur la machine ? Voir « Ports » dans README.md.
 #   Mailpit   http://localhost:8025
 #   S3        http://localhost:8333  (SeaweedFS, compatible S3)
 name: sigls
 
 x-backend-env: &backend-env
   APP_ENV: local
-  APP_URL: http://localhost:8000
-  FRONTEND_URL: http://localhost:3000
+  APP_URL: http://localhost:${SIGLS_API_PORT:-8000}
+  FRONTEND_URL: http://localhost:${SIGLS_WEB_PORT:-3000}
   DB_CONNECTION: pgsql
   DB_HOST: postgres
   DB_PORT: "5432"
@@ -67,11 +68,11 @@ services:
     volumes:
       - s3data:/data
       - ./docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
-    ports: ["8333:8333"]
+    ports: ["${SIGLS_S3_PORT:-8333}:8333"]
 
   mailpit:
     image: axllent/mailpit:v1.34.0
-    ports: ["8025:8025", "1025:1025"]
+    ports: ["${SIGLS_MAIL_UI_PORT:-8025}:8025", "${SIGLS_SMTP_PORT:-1025}:1025"]
 
   backend:
     build:
@@ -80,7 +81,7 @@ services:
     environment: *backend-env
     volumes:
       - ./backend:/app
-    ports: ["8000:8000"]
+    ports: ["${SIGLS_API_PORT:-8000}:8000"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -89,7 +90,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 60
-      start_period: 30s
+      start_period: 600s  # premier démarrage : installation des dépendances PHP
 
   worker:
     build:
@@ -123,12 +124,12 @@ services:
       dockerfile: docker/frontend/Dockerfile
       target: dev
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_API_URL: http://localhost:${SIGLS_API_PORT:-8000}
       WATCHPACK_POLLING: "true"
     volumes:
       - ./frontend:/app
       - frontend_node_modules:/app/node_modules
-    ports: ["3000:3000"]
+    ports: ["${SIGLS_WEB_PORT:-3000}:3000"]
     depends_on:
       backend: { condition: service_healthy }
     healthcheck:
