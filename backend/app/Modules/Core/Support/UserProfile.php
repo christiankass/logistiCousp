@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
  */
 class UserProfile
 {
+    public function __construct(private readonly Access $access) {}
+
     /** @return array<string, mixed> */
     public function of(User $user): array
     {
@@ -52,6 +54,7 @@ class UserProfile
             ],
             'roles' => $roles,
             'modules' => $modules,
+            'capabilities' => $this->access->capabilitiesOf($user->id),
         ];
     }
 }

@@ -25,6 +25,17 @@ mot de passe `change-me-dev-only` (modifiable avec `SIGLS_DEV_ADMIN_PASSWORD`
 avant le premier démarrage). Après 5 mots de passe erronés, le compte est
 verrouillé 15 minutes.
 
+### Module Stocks
+
+Une fois connecté, le bouton « Ouvrir le module Stocks » de l'accueil mène à
+`/fr/stock` (ou `/en/stock`) : stock par entrepôt (par produit ou par lot),
+produits, mouvements (avec annulation motivée), nouvelle entrée (réception ou
+stock initial) et nouvelle sortie (lots proposés selon FEFO). Le jeu de
+démonstration contient 6 produits et un stock de départ dans l'entrepôt
+central INSP de Kinshasa. Les droits suivent le rôle et son périmètre
+(organisation, province, site ou entrepôt) : voir `capabilities` dans
+`backend/config/sigls.php`.
+
 ### Ports
 
 Si un port est déjà utilisé par une autre application, créez à côté de

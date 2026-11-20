@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ApiStatus } from "@/components/ApiStatus";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError, clearSession, fetchMe, loadSession, logout, type Profile } from "@/lib/auth";
 
 type State = { kind: "loading" } | { kind: "ready"; token: string; user: Profile };
@@ -77,6 +77,13 @@ export function Dashboard() {
               <li key={m.code}>{m.name}</li>
             ))}
           </ul>
+          {user.modules.some((m) => m.code === "STK") && (user.capabilities ?? []).includes("stock.read") && (
+            <p>
+              <Link href="/stock" className="button-link">
+                {t("openStock")}
+              </Link>
+            </p>
+          )}
           <p className="muted">{t("comingSoon")}</p>
         </section>
 

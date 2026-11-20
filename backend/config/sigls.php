@@ -18,6 +18,17 @@ return [
         'ttl_days' => 7,
     ],
 
+    // Capacités par rôle (en attendant la matrice paramétrable, US-107).
+    // « * » : tout rôle actif. Le périmètre (organisation, province, site,
+    // entrepôt) est appliqué en plus par App\Modules\Core\Support\Access.
+    'capabilities' => [
+        'stock.read' => ['*'],
+        'stock.receive' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
+        'stock.issue' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
+        'stock.reverse' => ['ADMIN', 'RESP_LOG', 'RESP_ENTREPOT'],
+        'catalog.manage' => ['ADMIN', 'RESP_LOG'],
+    ],
+
     'api' => [
         'prefix' => 'api/v1',
         'organization_header' => 'X-Organization-Id',
