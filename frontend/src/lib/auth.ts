@@ -13,8 +13,12 @@ export type Profile = {
   organization: { id: number; code: string; name: string } | null;
   roles: Role[];
   modules: { code: string; name: string }[];
+  /** Capacités détenues sur au moins un périmètre (stock.read, stock.receive…). */
+  capabilities?: string[];
 };
 export type Session = { token: string; expiresAt: string; user: Profile };
+
+export type FieldError = { field?: string; code?: string; message?: string | null };
 
 /** Erreur Problem Details renvoyée par l'API (titre et détail déjà traduits). */
 export class ApiError extends Error {
@@ -23,8 +27,15 @@ export class ApiError extends Error {
     public readonly code: string,
     public readonly title: string,
     public readonly detail?: string,
+    public readonly errors: FieldError[] = [],
   ) {
     super(detail ?? title);
+  }
+
+  /** Message le plus précis : les messages par champ, sinon le détail, sinon le titre. */
+  get userMessage(): string {
+    const messages = this.errors.map((e) => e.message).filter((m): m is string => !!m);
+    return messages.length ? messages.join(" ") : (this.detail ?? this.title);
   }
 }
 
@@ -69,16 +80,16 @@ export function clearSession(): void {
   }
 }
 
-async function toApiError(res: Response): Promise<ApiError> {
+export async function toApiError(res: Response): Promise<ApiError> {
   try {
-    const body = (await res.json()) as { code?: string; title?: string; detail?: string };
-    return new ApiError(res.status, body.code ?? "ERREUR_INTERNE", body.title ?? res.statusText, body.detail);
+    const body = (await res.json()) as { code?: string; title?: string; detail?: string; errors?: FieldError[] };
+    return new ApiError(res.status, body.code ?? "ERREUR_INTERNE", body.title ?? res.statusText, body.detail, body.errors ?? []);
   } catch {
     return new ApiError(res.status, "ERREUR_INTERNE", res.statusText);
   }
 }
 
-function headers(locale: string, token?: string): Record<string, string> {
+export function headers(locale: string, token?: string): Record<string, string> {
   return {
     Accept: "application/json",
     "Accept-Language": locale,

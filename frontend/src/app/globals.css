@@ -85,3 +85,52 @@ button.secondary { background: transparent; color: var(--accent); }
 }
 .login-card button { margin-top: 1rem; }
 .form-error { color: var(--fail); margin: 0.5rem 0 0; }
+
+/* Module Stocks */
+h1 { font-size: 1.5rem; margin: 1rem 0 0.25rem; }
+.small { font-size: 0.85rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+.tabs a { padding: 0.4rem 0.75rem; border-radius: 0.5rem; text-decoration: none; }
+.tabs a[aria-current="page"] { background: var(--accent); color: var(--card); }
+.button-link { display: inline-block; padding: 0.6rem 1rem; border-radius: 0.5rem; background: var(--accent); color: var(--card); text-decoration: none; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin: 1rem 0; }
+.filters label, .form-grid label { display: grid; gap: 0.25rem; font-weight: 600; font-size: 0.9rem; }
+.filters label.checkbox, .form-grid label.checkbox { display: flex; align-items: center; gap: 0.4rem; font-weight: 400; }
+input, select {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  min-width: 0;
+}
+input[type="checkbox"] { width: 1.1rem; height: 1.1rem; }
+
+.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { padding: 0.55rem 0.7rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+tfoot td { border-bottom: 0; font-weight: 600; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.in { color: var(--ok); }
+td.out { color: var(--fail); }
+tr.inactive td { opacity: 0.6; }
+
+.badge { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.75rem; border: 1px solid var(--border); color: var(--muted); }
+.badge.warn { border-color: #c27c0e; color: #c27c0e; }
+.badge.danger { border-color: var(--fail); color: var(--fail); }
+
+.form-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: 1rem 0; }
+.form-grid h2, .form-grid .wide, .form-grid .checks { grid-column: 1 / -1; }
+.form-grid fieldset { border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.75rem; margin: 0; }
+.form-grid fieldset.checks { display: flex; flex-wrap: wrap; gap: 1rem; }
+.form-grid fieldset.line { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
+.form-grid fieldset.line .grow { flex: 1 1 16rem; }
+.form-grid fieldset.line label { flex: 0 1 10rem; }
+.form-grid fieldset.line label.grow { flex: 1 1 16rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+button.small { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+.form-ok { color: var(--ok); }
+.form-grid label > input, .form-grid label > select { width: 100%; }

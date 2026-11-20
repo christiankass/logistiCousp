@@ -8,7 +8,8 @@ use RuntimeException;
 
 /**
  * Jeu de données de développement : INSP et COUSP, leurs modules, Kinshasa,
- * un site et un entrepôt chacun, et un administrateur plateforme.
+ * un site et un entrepôt chacun, un administrateur plateforme, puis un petit
+ * catalogue et un stock de départ (StockDemoSeeder).
  *
  *   php artisan db:seed --database=pgsql_owner
  */
@@ -66,5 +67,7 @@ class DatabaseSeeder extends Seeder
                 'user_id' => $userId, 'role_id' => $adminRole, 'scope_type' => 'PLATEFORME', 'scope_id' => null,
             ]);
         }
+
+        $this->call(StockDemoSeeder::class, false, ['userId' => (int) $userId, 'organizationId' => (int) $orgs['INSP']]);
     }
 }
