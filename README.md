@@ -6,6 +6,11 @@ SIGLS est une plateforme commune à l'INSP et au COUSP (RD Congo). Elle centrali
 
 Prérequis : Docker et Docker Compose.
 
+**Sous Windows, sans ligne de commande** : double-cliquez sur
+`demarrer-sigls.bat` (mise à jour, ports libres, démarrage, ouverture du
+navigateur) et sur `arreter-sigls.bat` pour arrêter. Mode d'emploi :
+[docs/demarrer-sous-windows.md](docs/demarrer-sous-windows.md).
+
 ```bash
 docker compose up
 ```
