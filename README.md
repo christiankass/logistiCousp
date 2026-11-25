@@ -41,6 +41,19 @@ central INSP de Kinshasa. Les droits suivent le rôle et son périmètre
 (organisation, province, site ou entrepôt) : voir `capabilities` dans
 `backend/config/sigls.php`.
 
+### Module Demandes logistiques
+
+Le bouton « Ouvrir les demandes logistiques » de l'accueil mène à
+`/fr/requests` (ou `/en/requests`). Une demande part en brouillon, puis passe
+dans le circuit de validation de son organisation (chef de service, puis
+responsable logistique ; le directeur général en plus au-delà de 5 000 USD).
+À la dernière étape, le stock est réservé lot par lot (FEFO), tout ou rien ;
+le magasinier prépare et expédie (sorties de stock), puis le demandeur
+confirme la réception. Comptes de démonstration, avec le même mot de passe que
+l'administrateur : `demandeur@sigls.local`, `chef.service@sigls.local`,
+`logistique@sigls.local` et `magasinier@sigls.local`. Une demande soumise
+attend déjà la validation du chef de service.
+
 ### Ports
 
 Si un port est déjà utilisé par une autre application, créez à côté de

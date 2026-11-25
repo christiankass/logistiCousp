@@ -10,7 +10,7 @@ automatiquement sous `/api/v1` par `App\Providers\ModuleServiceProvider`.
 | Core | Utilisateurs, rôles, périmètres, audit, notifications, workflow, socle HTTP (Problem Details, idempotence, langue, contexte RLS) | E0, E1 |
 | Reference | Organisations, sites, entrepôts, produits, catégories | E2, E3 |
 | Stock | Lots, soldes, mouvements, réservations, inventaires, transferts | E4 à E7 |
-| Requests | Demandes logistiques | phase 2 |
+| Requests | Demandes logistiques, circuit de validation, expédition, réception | phase 2 |
 | Procurement | Fournisseurs, demandes d'achat, offres, BC, réceptions | phase 2 |
 | Assets | Patrimoine, affectations, réforme | phase 2 |
 | Fleet | Véhicules, chauffeurs, missions, carburant | phase 3 |
@@ -21,4 +21,6 @@ automatiquement sous `/api/v1` par `App\Providers\ModuleServiceProvider`.
 
 Règles : un module n'accède aux tables d'un autre que par son service public ;
 seul le module Stock écrit dans `stock_balances`, `stock_movements` et
-`stock_reservations`.
+`stock_reservations` (les demandes passent par `StockService` pour réserver,
+expédier et libérer). Les circuits de validation (RG-04) sont dans
+`Core/Workflow`.

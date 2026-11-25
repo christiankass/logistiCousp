@@ -34,6 +34,7 @@ class RequestService
     public function __construct(
         private readonly RequestAccess $access,
         private readonly WorkflowService $workflow,
+        private readonly StockService $stock,
     ) {}
 
     /**
@@ -190,36 +191,9 @@ class RequestService
             $request = $this->lockForExecution($userId, $requestId, $version, 'EN_PREPARATION');
             $this->topUpReservations($userId, $request);
 
-            $reservations = DB::table('stock_reservations as r')
-                ->join('request_items as ri', 'ri.id', '=', 'r.request_item_id')
-                ->join('stock_balances as b', 'b.id', '=', 'r.balance_id')
-                ->where('ri.request_id', $requestId)->where('r.status', 'ACTIVE')
-                ->orderBy('b.warehouse_id')->orderBy('ri.product_id')->orderBy('b.lot_id')
-                ->select('r.id', 'r.quantity', 'r.request_item_id', 'b.warehouse_id', 'b.product_id', 'b.lot_id', 'b.avg_unit_cost', 'b.organization_id')
-                ->lockForUpdate()->get();
-            if ($reservations->isEmpty()) {
+            $shipped = $this->stock->consumeRequestReservations($requestId, (string) $request->number, $userId);
+            if ($shipped === []) {
                 throw $this->invalidState('nothing_to_ship');
-            }
-
-            $shipped = [];
-            foreach ($reservations as $r) {
-                DB::table('stock_reservations')->where('id', $r->id)->update(['status' => 'CONSOMMEE']);
-                DB::table('stock_movements')->insert([
-                    'organization_id' => $r->organization_id,
-                    'warehouse_id' => $r->warehouse_id,
-                    'product_id' => $r->product_id,
-                    'lot_id' => $r->lot_id,
-                    'movement_type' => 'SORTIE_DEMANDE',
-                    'direction' => -1,
-                    'quantity' => $r->quantity,
-                    'unit_cost' => $r->avg_unit_cost,
-                    'source_type' => 'REQUEST_ITEM',
-                    'source_id' => $r->request_item_id,
-                    'reason' => $request->number,
-                    'performed_by' => $userId,
-                    'occurred_at' => now(),
-                ]);
-                $shipped[$r->request_item_id] = ($shipped[$r->request_item_id] ?? 0) + StockService::milli($r->quantity);
             }
             foreach ($shipped as $itemId => $milli) {
                 DB::update('UPDATE request_items SET qty_shipped = qty_shipped + ?, qty_reserved = qty_reserved - ? WHERE id = ?',
@@ -485,9 +459,7 @@ class RequestService
         [$ttl, $priority] = $this->reservationTerms($request);
         foreach ($plan as $itemId => [$warehouseId, $qty]) {
             if ($qty > 0) {
-                DB::select('SELECT sigls.reserve_fefo(?, ?, ?, ?, ?::interval, ?::smallint, ?::date)', [
-                    $itemId, $warehouseId, StockService::fromMilli($qty), $userId, $ttl, $priority, $request->needed_by ?? now()->toDateString(),
-                ]);
+                $this->stock->reserveForRequestItem($itemId, $warehouseId, $qty, $userId, $ttl, $priority, $request->needed_by ?? now()->toDateString());
             }
         }
         foreach ($items as $itemId => $item) {
@@ -546,22 +518,14 @@ class RequestService
         foreach ($items as $item) {
             $missing = StockService::milli($item->qty_approved ?? 0) - StockService::milli($item->qty_reserved) - StockService::milli($item->qty_shipped);
             if ($missing > 0 && $item->source_warehouse_id !== null) {
-                DB::select('SELECT sigls.reserve_fefo(?, ?, ?, ?, ?::interval, ?::smallint, ?::date)', [
-                    $item->id, $item->source_warehouse_id, StockService::fromMilli($missing), $userId, $ttl, $priority, now()->toDateString(),
-                ]);
+                $this->stock->reserveForRequestItem((int) $item->id, (int) $item->source_warehouse_id, $missing, $userId, $ttl, $priority, now()->toDateString());
             }
         }
     }
 
     private function releaseReservations(int $requestId): void
     {
-        $active = DB::table('stock_reservations as r')
-            ->join('request_items as ri', 'ri.id', '=', 'r.request_item_id')
-            ->where('ri.request_id', $requestId)->where('r.status', 'ACTIVE')
-            ->orderBy('r.balance_id')->pluck('r.id');
-        foreach ($active as $id) {
-            DB::table('stock_reservations')->where('id', $id)->update(['status' => 'LIBEREE']);
-        }
+        $this->stock->releaseRequestReservations($requestId);
         DB::table('request_items')->where('request_id', $requestId)->update(['qty_reserved' => 0]);
     }
 
