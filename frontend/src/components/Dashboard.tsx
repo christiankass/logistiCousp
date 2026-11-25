@@ -84,6 +84,13 @@ export function Dashboard() {
               </Link>
             </p>
           )}
+          {user.modules.some((m) => m.code === "DEM") && (user.capabilities ?? []).includes("request.read") && (
+            <p>
+              <Link href="/requests" className="button-link">
+                {t("openRequests")}
+              </Link>
+            </p>
+          )}
           <p className="muted">{t("comingSoon")}</p>
         </section>
 

@@ -189,6 +189,72 @@ class StockService
         });
     }
 
+    /**
+     * Réservation FEFO d'une ligne de demande (RG-21, sigls.reserve_fefo) :
+     * verrouille les soldes, réserve lot par lot et lève STOCK_INSUFFISANT
+     * (SQLSTATE P0002) si la quantité n'est pas couverte. À appeler dans la
+     * transaction de l'appelant, qui décide du tout ou rien.
+     */
+    public function reserveForRequestItem(int $itemId, int $warehouseId, int $milli, int $userId, string $ttl, int $priority, string $deliveryDate): void
+    {
+        DB::select('SELECT sigls.reserve_fefo(?, ?, ?, ?, ?::interval, ?::smallint, ?::date)', [
+            $itemId, $warehouseId, self::fromMilli($milli), $userId, $ttl, $priority, $deliveryDate,
+        ]);
+    }
+
+    /**
+     * Expédition d'une demande (RG-23) : chaque réservation active est
+     * consommée puis devient une sortie SORTIE_DEMANDE du même lot.
+     *
+     * @return array<int, int> quantité expédiée (millièmes) par ligne de demande
+     */
+    public function consumeRequestReservations(int $requestId, string $reference, int $userId): array
+    {
+        $reservations = DB::table('stock_reservations as r')
+            ->join('request_items as ri', 'ri.id', '=', 'r.request_item_id')
+            ->join('stock_balances as b', 'b.id', '=', 'r.balance_id')
+            ->where('ri.request_id', $requestId)->where('r.status', 'ACTIVE')
+            ->orderBy('b.warehouse_id')->orderBy('ri.product_id')->orderBy('b.lot_id')
+            ->select('r.id', 'r.quantity', 'r.request_item_id', 'b.warehouse_id', 'b.product_id', 'b.lot_id', 'b.avg_unit_cost', 'b.organization_id')
+            ->lockForUpdate()->get();
+
+        $shipped = [];
+        foreach ($reservations as $r) {
+            DB::table('stock_reservations')->where('id', $r->id)->update(['status' => 'CONSOMMEE']);
+            $this->insertMovement([
+                'organization_id' => $r->organization_id,
+                'warehouse_id' => $r->warehouse_id,
+                'product_id' => $r->product_id,
+                'lot_id' => $r->lot_id,
+                'movement_type' => 'SORTIE_DEMANDE',
+                'direction' => -1,
+                'quantity' => $r->quantity,
+                'unit_cost' => $r->avg_unit_cost,
+                'source_type' => 'REQUEST_ITEM',
+                'source_id' => $r->request_item_id,
+                'reason' => $reference,
+                'performed_by' => $userId,
+                'occurred_at' => now(),
+            ]);
+            $itemId = (int) $r->request_item_id;
+            $shipped[$itemId] = ($shipped[$itemId] ?? 0) + self::milli($r->quantity);
+        }
+
+        return $shipped;
+    }
+
+    /** Libère les réservations actives d'une demande (annulation). */
+    public function releaseRequestReservations(int $requestId): void
+    {
+        $active = DB::table('stock_reservations as r')
+            ->join('request_items as ri', 'ri.id', '=', 'r.request_item_id')
+            ->where('ri.request_id', $requestId)->where('r.status', 'ACTIVE')
+            ->orderBy('r.balance_id')->pluck('r.id');
+        foreach ($active as $id) {
+            DB::table('stock_reservations')->where('id', $id)->update(['status' => 'LIBEREE']);
+        }
+    }
+
     /** @param  array<string, mixed>  $row */
     private function insertMovement(array $row): int
     {
