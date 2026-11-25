@@ -91,6 +91,14 @@ export function Dashboard() {
               </Link>
             </p>
           )}
+          {user.modules.some((m) => m.code === "ACH") &&
+            ["purchase.read", "purchase.create", "purchase.receive"].some((c) => (user.capabilities ?? []).includes(c)) && (
+              <p>
+                <Link href="/procurement" className="button-link">
+                  {t("openProcurement")}
+                </Link>
+              </p>
+            )}
           <p className="muted">{t("comingSoon")}</p>
         </section>
 
