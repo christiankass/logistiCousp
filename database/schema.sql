@@ -735,7 +735,13 @@ CREATE TABLE purchase_requests (
   currency        CHAR(3) NOT NULL DEFAULT 'USD',
   budget_line     VARCHAR(50),
   created_by      BIGINT NOT NULL REFERENCES users(id),
-  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Ajouts du module ACH (migration 2026_11_25_000001)
+  current_step_id BIGINT REFERENCES workflow_steps(id),           -- étape de validation en cours (RG-04)
+  justification   TEXT,
+  submitted_at    TIMESTAMPTZ,
+  approved_at     TIMESTAMPTZ,
+  cancel_reason   TEXT
 );
 
 CREATE TABLE purchase_request_items (
@@ -778,6 +784,11 @@ CREATE TABLE purchase_orders (
   created_by          BIGINT NOT NULL REFERENCES users(id),
   validated_by        BIGINT REFERENCES users(id),
   created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Ajouts du module ACH (migration 2026_11_25_000001)
+  validated_at        TIMESTAMPTZ,
+  sent_at             TIMESTAMPTZ,
+  closed_at           TIMESTAMPTZ,
+  status_reason       TEXT,                                      -- motif de rejet, d'annulation ou de clôture
   CHECK (validated_by IS NULL OR validated_by <> created_by)    -- RG-02
 );
 CREATE INDEX purchase_orders_supplier_idx ON purchase_orders(supplier_id);

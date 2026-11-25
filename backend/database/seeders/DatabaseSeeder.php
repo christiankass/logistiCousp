@@ -10,7 +10,9 @@ use RuntimeException;
  * Jeu de données de développement : INSP et COUSP, leurs modules, Kinshasa,
  * un site et un entrepôt chacun, un administrateur plateforme, puis un petit
  * catalogue et un stock de départ (StockDemoSeeder), puis des circuits de
- * validation, des comptes de démonstration et une demande (RequestDemoSeeder).
+ * validation, des comptes de démonstration et une demande (RequestDemoSeeder),
+ * puis des fournisseurs, des achats et un bon de commande à réceptionner
+ * (ProcurementDemoSeeder).
  *
  *   php artisan db:seed --database=pgsql_owner
  */
@@ -71,5 +73,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(StockDemoSeeder::class, false, ['userId' => (int) $userId, 'organizationId' => (int) $orgs['INSP']]);
         $this->call(RequestDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
+        $this->call(ProcurementDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
     }
 }
