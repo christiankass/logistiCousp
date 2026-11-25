@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 class Access
 {
     /** @return list<string> rôles autorisés pour une capacité ; ['*'] = tous */
-    private function rolesFor(string $capability): array
+    public function rolesFor(string $capability): array
     {
         // Les codes contiennent des points : lecture du tableau, pas config("a.b.c").
         $all = (array) config('sigls.capabilities', []);

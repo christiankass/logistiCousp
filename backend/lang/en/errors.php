@@ -19,7 +19,7 @@ return [
     'VERSION' => ['title' => 'Stale version', 'detail' => 'The resource was modified in the meantime. Reload it and try again.'],
     'ETAT_INVALIDE' => ['title' => 'Action not possible in this state', 'detail' => 'This action is not possible in the current state.'],
     'STOCK_INSUFFISANT' => ['title' => 'Insufficient stock', 'detail' => 'The requested quantity exceeds the available stock.'],
-    'STOCK_CHANGED' => ['title' => 'Stock has changed'],
+    'STOCK_CHANGED' => ['title' => 'Stock has changed', 'detail' => 'Available stock changed in the meantime: nothing was reserved. Check the new proposal.'],
     'LOT_NON_DISPONIBLE' => ['title' => 'Lot not available', 'detail' => 'This lot is expired, blocked, quarantined or exhausted in this warehouse.'],
     'ENTREPOT_GELE' => ['title' => 'Warehouse frozen', 'detail' => 'A stock count is in progress: issues are suspended.'],
     'VEHICULE_INDISPONIBLE' => ['title' => 'Vehicle unavailable'],

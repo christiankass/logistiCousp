@@ -27,6 +27,23 @@ return [
         'stock.issue' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
         'stock.reverse' => ['ADMIN', 'RESP_LOG', 'RESP_ENTREPOT'],
         'catalog.manage' => ['ADMIN', 'RESP_LOG'],
+
+        // Demandes logistiques (DEM). La lecture suit le périmètre de chaque
+        // rôle ; la validation suit le rôle de l'étape du circuit (RG-04).
+        'request.read' => ['*'],
+        'request.create' => ['DEMANDEUR', 'CHEF_SERVICE', 'RESP_LOG', 'COORD_COUSP', 'DG', 'AGENT_LOG'],
+        'request.approve' => ['CHEF_SERVICE', 'RESP_LOG', 'DG', 'COORD_COUSP', 'RESP_FIN', 'RESP_ENTREPOT'],
+        'request.execute' => ['GEST_STOCK', 'RESP_ENTREPOT', 'AGENT_LOG', 'RESP_LOG'],
+        'request.receive' => ['DEMANDEUR', 'CHEF_SERVICE', 'AGENT_LOG'],
+        'request.manage' => ['RESP_LOG', 'COORD_COUSP', 'DG'],
+    ],
+
+    'requests' => [
+        // Délai d'expiration d'une réservation non prélevée (RG-22).
+        'reservation_ttl_hours' => (int) env('SIGLS_RESERVATION_TTL_HOURS', 168),
+        'emergency_reservation_ttl_hours' => (int) env('SIGLS_EMERGENCY_RESERVATION_TTL_HOURS', 48),
+        // Priorité de réservation (1 = urgence COUSP, RG-50).
+        'priorities' => ['URGENCE' => 1, 'URGENTE' => 2, 'HAUTE' => 3, 'NORMALE' => 5],
     ],
 
     'api' => [

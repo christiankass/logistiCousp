@@ -19,7 +19,7 @@ return [
     'VERSION' => ['title' => 'Version périmée', 'detail' => 'La ressource a été modifiée entre-temps. Rechargez-la puis réessayez.'],
     'ETAT_INVALIDE' => ['title' => 'Action impossible dans cet état', 'detail' => 'Cette action n\'est pas possible dans l\'état actuel.'],
     'STOCK_INSUFFISANT' => ['title' => 'Stock insuffisant', 'detail' => 'La quantité demandée dépasse le stock disponible.'],
-    'STOCK_CHANGED' => ['title' => 'Le stock a changé'],
+    'STOCK_CHANGED' => ['title' => 'Le stock a changé', 'detail' => 'Le stock disponible a changé entre-temps : rien n\'a été réservé. Vérifiez la nouvelle proposition.'],
     'LOT_NON_DISPONIBLE' => ['title' => 'Lot non disponible', 'detail' => 'Ce lot est expiré, bloqué, en quarantaine ou épuisé dans cet entrepôt.'],
     'ENTREPOT_GELE' => ['title' => 'Entrepôt gelé', 'detail' => 'Un inventaire est en cours : les sorties sont suspendues.'],
     'VEHICULE_INDISPONIBLE' => ['title' => 'Véhicule indisponible'],
