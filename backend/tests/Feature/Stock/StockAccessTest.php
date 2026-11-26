@@ -70,6 +70,6 @@ class StockAccessTest extends StockTestCase
         $this->actingWithRole('GEST_STOCK', 'ENTREPOT', $this->whInsp);
 
         $caps = $this->getJson('/api/v1/me')->assertOk()->json('data.capabilities');
-        $this->assertSame(['stock.read', 'stock.receive', 'stock.issue', 'request.read', 'request.execute'], $caps);
+        $this->assertSame(['stock.read', 'stock.receive', 'stock.issue', 'request.read', 'request.execute', 'purchase.read', 'purchase.receive'], $caps);
     }
 }

@@ -36,6 +36,25 @@ return [
         'request.execute' => ['GEST_STOCK', 'RESP_ENTREPOT', 'AGENT_LOG', 'RESP_LOG'],
         'request.receive' => ['DEMANDEUR', 'CHEF_SERVICE', 'AGENT_LOG'],
         'request.manage' => ['RESP_LOG', 'COORD_COUSP', 'DG'],
+
+        // Approvisionnement (ACH). Lecture, préparation des demandes d'achat,
+        // consultations et bons de commande au niveau de l'organisation ;
+        // la validation des demandes d'achat suit le rôle de l'étape (RG-04) ;
+        // la réception suit le périmètre de l'entrepôt de livraison.
+        'purchase.read' => ['ADMIN', 'DG', 'RESP_LOG', 'RESP_FIN', 'AGENT_LOG', 'AUDITEUR', 'COORD_COUSP', 'RESP_ENTREPOT', 'GEST_STOCK'],
+        'purchase.create' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+        'purchase.approve' => ['RESP_LOG', 'RESP_FIN', 'DG', 'COORD_COUSP'],
+        'purchase.validate' => ['RESP_LOG', 'RESP_FIN', 'DG'],
+        'purchase.receive' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
+        'supplier.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+    ],
+
+    'procurement' => [
+        // RG-30 : à partir de ce montant estimé, trois offres au minimum
+        // sont exigées avant d'émettre le bon de commande.
+        'quotation_threshold' => (float) env('SIGLS_QUOTATION_THRESHOLD', 5000),
+        'min_quotations' => 3,
+        'currencies' => ['USD', 'CDF', 'EUR'],
     ],
 
     'requests' => [

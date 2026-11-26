@@ -255,6 +255,45 @@ class StockService
         }
     }
 
+    /**
+     * Entrée en stock d'une livraison fournisseur (module ACH, RG-31) :
+     * prépare les lots (avec leur fournisseur) puis appelle $link pour
+     * chaque ligne, qui enregistre la ligne de livraison et renvoie son
+     * identifiant ; le mouvement RECEPTION porte cette source
+     * (DELIVERY_ITEM). À appeler dans la transaction de l'appelant.
+     *
+     * @param  list<array<string, mixed>>  $lines  product_id, quantity, unit_cost, lot_number, expiry_date, manufacture_date
+     * @param  \Closure(int $index, int $lotId): int  $link
+     * @return list<int> identifiants des mouvements créés
+     */
+    public function receiveDelivery(int $userId, int $warehouseId, ?int $supplierId, array $lines, string $reference, \Closure $link): array
+    {
+        $warehouse = $this->lockWarehouse($warehouseId);
+        $ids = [];
+        foreach ($lines as $i => $line) {
+            $product = $this->product((int) $line['product_id'], "lines.{$i}.product_id");
+            $lotId = $this->receiptLot($product, $line, $i, $supplierId);
+            $sourceId = $link($i, $lotId);
+            $ids[] = $this->insertMovement([
+                'organization_id' => $warehouse->organization_id,
+                'warehouse_id' => $warehouse->id,
+                'product_id' => $product->id,
+                'lot_id' => $lotId,
+                'movement_type' => 'RECEPTION',
+                'direction' => 1,
+                'quantity' => $line['quantity'],
+                'unit_cost' => $line['unit_cost'] ?? null,
+                'source_type' => 'DELIVERY_ITEM',
+                'source_id' => $sourceId,
+                'reason' => $reference,
+                'performed_by' => $userId,
+                'occurred_at' => $line['occurred_at'] ?? now(),
+            ]);
+        }
+
+        return $ids;
+    }
+
     /** @param  array<string, mixed>  $row */
     private function insertMovement(array $row): int
     {
@@ -298,7 +337,7 @@ class StockService
      *
      * @param  array<string, mixed>  $line
      */
-    private function receiptLot(object $product, array $line, int $i): int
+    private function receiptLot(object $product, array $line, int $i, ?int $supplierId = null): int
     {
         $rule = fn (string $code, string $field, array $params = []) => new ApiProblem('REGLE_METIER', 422, [], [[
             'field' => "lines.{$i}.{$field}", 'code' => $code, 'message' => __('stock.rules.'.$code, $params),
@@ -328,6 +367,7 @@ class StockService
             'manufacture_date' => $line['manufacture_date'] ?? null,
             'unit_cost' => $line['unit_cost'] ?? null,
             'currency' => $product->currency,
+            'supplier_id' => $supplierId,
             'status' => $product->requires_qc && $number !== self::NO_LOT ? 'QUARANTAINE' : 'LIBERE',
         ]);
         $lot = DB::table('stock_lots')->where(['product_id' => $product->id, 'lot_number' => $number])->lockForUpdate()->first();
