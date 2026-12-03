@@ -45,6 +45,7 @@ class FleetDemoSeeder extends Seeder
                 'license_categories' => $cats, 'license_valid_to' => now()->addYears(2)->toDateString(),
             ]);
         }
+        /** @var array<string, int> $vehicles */
         $vehicles = [];
         foreach ([
             ['1234AB01', 'Toyota', 'Land Cruiser 78', '4X4', 87450, true],
