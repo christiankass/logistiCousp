@@ -93,13 +93,18 @@ export function AssetDetail({ id }: { id: number }) {
             {d.funding_source && <Fact label={t("detail.funding")}>{d.funding_source}</Fact>}
             {d.warranty_end && <Fact label={t("detail.warranty")}>{date(d.warranty_end)}</Fact>}
           </dl>
-          {d.can.edit && (
-            <p>
+          <p className="actions">
+            {d.can.edit && (
               <Link href={`/assets/${d.id}/edit`} className="button-link secondary">
                 {t("detail.edit")}
               </Link>
-            </p>
-          )}
+            )}
+            {(d.status === "DISPONIBLE" || d.status === "AFFECTE") && session.user.modules.some((m) => m.code === "MNT") && (
+              <Link href={`/maintenance/new?asset=${d.id}`} className="button-link secondary">
+                {t("detail.reportBreakdown")}
+              </Link>
+            )}
+          </p>
         </section>
 
         <section className="card label-card">

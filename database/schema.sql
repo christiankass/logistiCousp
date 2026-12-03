@@ -1065,6 +1065,9 @@ CREATE TABLE maintenance_tickets (
   currency        CHAR(3) NOT NULL DEFAULT 'USD',
   resolution_notes TEXT,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Ajouts du module MNT (migration 2026_12_03_000002)
+  status_reason   TEXT,                                           -- motif d'annulation ou de rejet de la réparation
+  resolved_by     BIGINT REFERENCES users(id),                    -- RG-02 : le valideur est un autre utilisateur
   CHECK ((asset_id IS NULL) <> (vehicle_id IS NULL)),
   CHECK (status NOT IN ('RESOLU','VALIDE') OR resolution_notes IS NOT NULL)
 );

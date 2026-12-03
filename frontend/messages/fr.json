@@ -55,7 +55,8 @@
     "openRequests": "Ouvrir les demandes logistiques",
     "openProcurement": "Ouvrir l'approvisionnement",
     "openAssets": "Ouvrir le patrimoine",
-    "openFleet": "Ouvrir le parc automobile"
+    "openFleet": "Ouvrir le parc automobile",
+    "openMaintenance": "Maintenance"
   },
   "Stock": {
     "loading": "Chargement…",
@@ -717,7 +718,8 @@
       "proposedBy": "Proposée par {name}",
       "approvedBy": "Approuvée par {name} le {date}",
       "awaitingDecision": "En attente de l'approbation d'un responsable autre que l'auteur de la proposition.",
-      "reformed": "Équipement réformé : la fiche est en lecture seule."
+      "reformed": "Équipement réformé : la fiche est en lecture seule.",
+      "reportBreakdown": "Signaler une panne"
     },
     "actions": {
       "title": "Actions",
@@ -945,7 +947,8 @@
       "documentSaved": "Document enregistré.",
       "noMission": "Aucune mission.",
       "immobilize": "Immobiliser",
-      "release": "Remettre en service"
+      "release": "Remettre en service",
+      "reportBreakdown": "Signaler une panne"
     },
     "drivers": {
       "title": "Chauffeurs",
@@ -966,6 +969,209 @@
       "saved": "Chauffeur enregistré.",
       "active": "Actif",
       "edit": "Modifier"
+    }
+  },
+  "Maintenance": {
+    "loading": "Chargement…",
+    "networkError": "Le serveur ne répond pas. Vérifiez votre connexion puis réessayez.",
+    "nav": {
+      "label": "Menu Maintenance",
+      "home": "Accueil",
+      "open": "En cours",
+      "assigned": "Mes interventions",
+      "to_validate": "À valider",
+      "mine": "Mes signalements",
+      "all": "Tous les tickets",
+      "plans": "Plans préventifs",
+      "new": "Signaler une panne"
+    },
+    "views": {
+      "open": "Tickets en cours",
+      "all": "Tous les tickets",
+      "mine": "Mes signalements",
+      "assigned": "Mes interventions",
+      "to_validate": "Réparations à valider"
+    },
+    "viewIntro": {
+      "open": "Pannes et entretiens non encore validés, les plus urgents en premier.",
+      "all": "Tous les tickets de maintenance de votre périmètre, y compris validés et annulés.",
+      "mine": "Les pannes que vous avez signalées et leur avancement.",
+      "assigned": "Les tickets qui vous sont affectés : démarrez les travaux, ajoutez les pièces puis indiquez la résolution.",
+      "to_validate": "Réparations résolues par un autre utilisateur, à approuver ou à renvoyer en atelier."
+    },
+    "status": {
+      "OUVERT": "Ouvert",
+      "AFFECTE": "Affecté",
+      "EN_COURS": "En cours",
+      "EN_ATTENTE_PIECES": "En attente de pièces",
+      "RESOLU": "Résolu",
+      "VALIDE": "Validé",
+      "ANNULE": "Annulé"
+    },
+    "priority": {
+      "BASSE": "Basse",
+      "NORMALE": "Normale",
+      "HAUTE": "Haute",
+      "CRITIQUE": "Critique"
+    },
+    "type": {
+      "CORRECTIVE": "Corrective (panne)",
+      "PREVENTIVE": "Préventive (entretien)"
+    },
+    "kind": {
+      "ASSET": "Équipement",
+      "VEHICLE": "Véhicule"
+    },
+    "targetStatus": {
+      "DISPONIBLE": "Disponible",
+      "AFFECTE": "Affecté",
+      "EN_PANNE": "En panne",
+      "EN_REPARATION": "En réparation",
+      "REFORME": "Réformé",
+      "EN_MISSION": "En mission",
+      "EN_MAINTENANCE": "En maintenance",
+      "IMMOBILISE": "Immobilisé"
+    },
+    "list": {
+      "search": "Rechercher",
+      "searchPlaceholder": "N° de ticket, n° d'inventaire, plaque, description…",
+      "statusFilter": "Statut",
+      "allStatuses": "Tous les statuts",
+      "empty": "Aucun ticket.",
+      "number": "Ticket",
+      "target": "Bien",
+      "problem": "Problème",
+      "technician": "Intervenant",
+      "reported": "Signalé le",
+      "notAssigned": "Non affecté",
+      "loadMore": "Afficher plus"
+    },
+    "form": {
+      "title": "Signaler une panne",
+      "intro": "Décrivez le problème : le gestionnaire de maintenance affectera un technicien.",
+      "kind": "Type de bien",
+      "search": "Rechercher le bien",
+      "searchPlaceholder": {
+        "ASSET": "N° d'inventaire ou désignation",
+        "VEHICLE": "Plaque d'immatriculation"
+      },
+      "choose": "— Choisir —",
+      "type": "Nature de l'intervention",
+      "priority": "Priorité",
+      "description": "Description du problème",
+      "descriptionPlaceholder": "Ce qui ne fonctionne pas, depuis quand, conditions…",
+      "effect": {
+        "ASSET": "L'équipement passera « En panne » jusqu'à la validation de la réparation (RG-45).",
+        "VEHICLE": "Le véhicule sera immobilisé (« En maintenance ») et ne pourra plus partir en mission jusqu'à la validation de la réparation.",
+        "PREVENTIVE": "Un entretien préventif ne change pas le statut du bien avant le début des travaux."
+      },
+      "submit": "Envoyer le signalement",
+      "sending": "Envoi…"
+    },
+    "detail": {
+      "title": "Ticket de maintenance",
+      "back": "Retour aux tickets",
+      "saved": "Ticket {number} : {status}.",
+      "problem": "Problème signalé",
+      "targetStatus": "Statut actuel du bien",
+      "site": "Site",
+      "type": "Nature",
+      "reportedBy": "Signalé par",
+      "previousStatus": "Statut à restaurer",
+      "work": "Intervention",
+      "technician": "Intervenant",
+      "scheduled": "Prévu le",
+      "resolution": "Compte rendu",
+      "resolvedBy": "Résolu par",
+      "validatedBy": "Validé par",
+      "reason": "Motif",
+      "cost": "Coût",
+      "costBreakdown": "Pièces {parts} + main-d'œuvre {labor} = {total}",
+      "validationBlocked": "Vous avez réalisé ou résolu cette réparation : un autre gestionnaire doit la valider (séparation des tâches, RG-02)."
+    },
+    "actions": {
+      "title": "Actions",
+      "assign": "Affecter",
+      "reassign": "Réaffecter",
+      "technician": "Technicien",
+      "noTechnician": "— Aucun (prestataire) —",
+      "load": "{count, plural, =0 {aucun ticket en cours} one {# ticket en cours} other {# tickets en cours}}",
+      "provider": "Prestataire externe",
+      "providerPlaceholder": "Nom de l'entreprise (facultatif)",
+      "scheduled": "Date d'intervention prévue",
+      "assignSubmit": "Enregistrer l'affectation",
+      "start": "Démarrer les travaux",
+      "hold": "En attente de pièces",
+      "resume": "Reprendre les travaux",
+      "resolve": "Résoudre",
+      "notes": "Compte rendu des travaux",
+      "notesPlaceholder": "Ce qui a été fait, pièces remplacées, tests effectués…",
+      "labor": "Main-d'œuvre ({currency})",
+      "resolveSubmit": "Marquer comme résolu",
+      "validate": "Valider la réparation",
+      "validateIntro": "Approuvée, la réparation remet le bien dans son statut antérieur. Rejetée, elle repart en atelier avec votre motif.",
+      "comment": "Commentaire (obligatoire pour un rejet)",
+      "commentPlaceholder": "Ex. : le défaut persiste après essai",
+      "approve": "Approuver",
+      "reject": "Renvoyer en atelier",
+      "cancel": "Annuler le ticket",
+      "reason": "Motif de l'annulation",
+      "cancelSubmit": "Annuler le ticket"
+    },
+    "parts": {
+      "title": "Pièces utilisées",
+      "none": "Aucune pièce enregistrée.",
+      "add": "Ajouter une pièce",
+      "source": "Provenance",
+      "STOCK": "Stock",
+      "EXTERNE": "Achat externe",
+      "warehouse": "Entrepôt",
+      "product": "Article",
+      "choose": "— Choisir —",
+      "available": "{qty} {unit} disponibles",
+      "description": "Désignation",
+      "unitCost": "Coût unitaire",
+      "quantity": "Quantité",
+      "total": "Total",
+      "stockHint": "La pièce sort du stock selon la règle FEFO ; le mouvement porte le numéro du ticket.",
+      "externalHint": "Pièce achetée hors stock : indiquez son coût pour le calcul du coût de la réparation.",
+      "submit": "Ajouter la pièce"
+    },
+    "plans": {
+      "title": "Plans de maintenance préventive",
+      "intro": "Entretiens périodiques par date ou par kilométrage. Chaque matin, les plans échus créent automatiquement leur ticket.",
+      "empty": "Aucun plan préventif.",
+      "name": "Plan",
+      "interval": "Périodicité",
+      "last": "Dernier entretien",
+      "next": "Prochaine échéance",
+      "due": {
+        "OVERDUE": "Échu",
+        "SOON": "Bientôt dû",
+        "OK": "À jour"
+      },
+      "inactive": "Désactivé",
+      "everyDays": "tous les {days} jours",
+      "everyKm": "tous les {km} km",
+      "or": " ou ",
+      "kmProgress": "à {next} km (compteur : {current} km)",
+      "openTicket": "Ticket en cours",
+      "run": "{count, plural, one {Créer le ticket du plan échu} other {Créer les tickets des # plans échus}}",
+      "generated": "{count, plural, =0 {Aucun ticket créé.} one {# ticket préventif créé.} other {# tickets préventifs créés.}}",
+      "deactivate": "Désactiver",
+      "activate": "Réactiver",
+      "deactivated": "Plan « {name} » désactivé.",
+      "activated": "Plan « {name} » réactivé.",
+      "new": "Nouveau plan",
+      "choose": "— Choisir —",
+      "namePlaceholder": "Ex. : Vidange et filtres",
+      "intervalDays": "Tous les … jours",
+      "intervalKm": "Tous les … km",
+      "lastAt": "Dernier entretien le",
+      "lastKm": "Dernier entretien à (km)",
+      "hint": "Indiquez au moins une périodicité. Sans date ni kilométrage du dernier entretien, l'échéance part d'aujourd'hui ou du compteur actuel.",
+      "submit": "Créer le plan",
+      "created": "Plan « {name} » créé."
     }
   }
 }

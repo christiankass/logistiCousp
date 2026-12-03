@@ -55,7 +55,8 @@
     "openRequests": "Open logistics requests",
     "openProcurement": "Open procurement",
     "openAssets": "Open assets",
-    "openFleet": "Open the fleet"
+    "openFleet": "Open the fleet",
+    "openMaintenance": "Maintenance"
   },
   "Stock": {
     "loading": "Loading…",
@@ -717,7 +718,8 @@
       "proposedBy": "Proposed by {name}",
       "approvedBy": "Approved by {name} on {date}",
       "awaitingDecision": "Awaiting approval by a manager other than the author of the proposal.",
-      "reformed": "Equipment disposed of: the record is read-only."
+      "reformed": "Equipment disposed of: the record is read-only.",
+      "reportBreakdown": "Report a breakdown"
     },
     "actions": {
       "title": "Actions",
@@ -945,7 +947,8 @@
       "documentSaved": "Document saved.",
       "noMission": "No trip.",
       "immobilize": "Take off the road",
-      "release": "Put back in service"
+      "release": "Put back in service",
+      "reportBreakdown": "Report a breakdown"
     },
     "drivers": {
       "title": "Drivers",
@@ -966,6 +969,209 @@
       "saved": "Driver saved.",
       "active": "Active",
       "edit": "Edit"
+    }
+  },
+  "Maintenance": {
+    "loading": "Loading…",
+    "networkError": "The server is not responding. Check your connection and try again.",
+    "nav": {
+      "label": "Maintenance menu",
+      "home": "Home",
+      "open": "Open",
+      "assigned": "My jobs",
+      "to_validate": "To validate",
+      "mine": "My reports",
+      "all": "All tickets",
+      "plans": "Preventive plans",
+      "new": "Report a breakdown"
+    },
+    "views": {
+      "open": "Open tickets",
+      "all": "All tickets",
+      "mine": "My reports",
+      "assigned": "My jobs",
+      "to_validate": "Repairs to validate"
+    },
+    "viewIntro": {
+      "open": "Breakdowns and services not yet validated, most urgent first.",
+      "all": "All maintenance tickets in your scope, including validated and cancelled ones.",
+      "mine": "The breakdowns you reported and their progress.",
+      "assigned": "Tickets assigned to you: start the work, add the parts, then record the resolution.",
+      "to_validate": "Repairs resolved by another user, to approve or send back to the workshop."
+    },
+    "status": {
+      "OUVERT": "Open",
+      "AFFECTE": "Assigned",
+      "EN_COURS": "In progress",
+      "EN_ATTENTE_PIECES": "Waiting for parts",
+      "RESOLU": "Resolved",
+      "VALIDE": "Validated",
+      "ANNULE": "Cancelled"
+    },
+    "priority": {
+      "BASSE": "Low",
+      "NORMALE": "Normal",
+      "HAUTE": "High",
+      "CRITIQUE": "Critical"
+    },
+    "type": {
+      "CORRECTIVE": "Corrective (breakdown)",
+      "PREVENTIVE": "Preventive (service)"
+    },
+    "kind": {
+      "ASSET": "Equipment",
+      "VEHICLE": "Vehicle"
+    },
+    "targetStatus": {
+      "DISPONIBLE": "Available",
+      "AFFECTE": "Assigned",
+      "EN_PANNE": "Broken down",
+      "EN_REPARATION": "Under repair",
+      "REFORME": "Disposed of",
+      "EN_MISSION": "On mission",
+      "EN_MAINTENANCE": "In maintenance",
+      "IMMOBILISE": "Off the road"
+    },
+    "list": {
+      "search": "Search",
+      "searchPlaceholder": "Ticket no., inventory no., plate, description…",
+      "statusFilter": "Status",
+      "allStatuses": "All statuses",
+      "empty": "No tickets.",
+      "number": "Ticket",
+      "target": "Item",
+      "problem": "Problem",
+      "technician": "Assigned to",
+      "reported": "Reported on",
+      "notAssigned": "Not assigned",
+      "loadMore": "Show more"
+    },
+    "form": {
+      "title": "Report a breakdown",
+      "intro": "Describe the problem: the maintenance manager will assign a technician.",
+      "kind": "Item type",
+      "search": "Find the item",
+      "searchPlaceholder": {
+        "ASSET": "Inventory number or name",
+        "VEHICLE": "Licence plate"
+      },
+      "choose": "— Choose —",
+      "type": "Kind of work",
+      "priority": "Priority",
+      "description": "Problem description",
+      "descriptionPlaceholder": "What is not working, since when, under which conditions…",
+      "effect": {
+        "ASSET": "The equipment will be marked “Broken down” until the repair is validated (RG-45).",
+        "VEHICLE": "The vehicle will be taken off the road (“In maintenance”) and cannot go on missions until the repair is validated.",
+        "PREVENTIVE": "A preventive service does not change the item's status before work starts."
+      },
+      "submit": "Send the report",
+      "sending": "Sending…"
+    },
+    "detail": {
+      "title": "Maintenance ticket",
+      "back": "Back to tickets",
+      "saved": "Ticket {number}: {status}.",
+      "problem": "Reported problem",
+      "targetStatus": "Current item status",
+      "site": "Site",
+      "type": "Kind",
+      "reportedBy": "Reported by",
+      "previousStatus": "Status to restore",
+      "work": "Work",
+      "technician": "Assigned to",
+      "scheduled": "Scheduled for",
+      "resolution": "Work report",
+      "resolvedBy": "Resolved by",
+      "validatedBy": "Validated by",
+      "reason": "Reason",
+      "cost": "Cost",
+      "costBreakdown": "Parts {parts} + labour {labor} = {total}",
+      "validationBlocked": "You carried out or resolved this repair: another manager must validate it (segregation of duties, RG-02)."
+    },
+    "actions": {
+      "title": "Actions",
+      "assign": "Assign",
+      "reassign": "Reassign",
+      "technician": "Technician",
+      "noTechnician": "— None (provider) —",
+      "load": "{count, plural, =0 {no open ticket} one {# open ticket} other {# open tickets}}",
+      "provider": "External provider",
+      "providerPlaceholder": "Company name (optional)",
+      "scheduled": "Planned date",
+      "assignSubmit": "Save assignment",
+      "start": "Start work",
+      "hold": "Waiting for parts",
+      "resume": "Resume work",
+      "resolve": "Resolve",
+      "notes": "Work report",
+      "notesPlaceholder": "What was done, parts replaced, tests carried out…",
+      "labor": "Labour ({currency})",
+      "resolveSubmit": "Mark as resolved",
+      "validate": "Validate the repair",
+      "validateIntro": "If approved, the item returns to its previous status. If rejected, it goes back to the workshop with your reason.",
+      "comment": "Comment (required to reject)",
+      "commentPlaceholder": "E.g. the fault persists after testing",
+      "approve": "Approve",
+      "reject": "Send back to workshop",
+      "cancel": "Cancel the ticket",
+      "reason": "Reason for cancelling",
+      "cancelSubmit": "Cancel the ticket"
+    },
+    "parts": {
+      "title": "Parts used",
+      "none": "No parts recorded.",
+      "add": "Add a part",
+      "source": "Source",
+      "STOCK": "Stock",
+      "EXTERNE": "External purchase",
+      "warehouse": "Warehouse",
+      "product": "Item",
+      "choose": "— Choose —",
+      "available": "{qty} {unit} available",
+      "description": "Description",
+      "unitCost": "Unit cost",
+      "quantity": "Quantity",
+      "total": "Total",
+      "stockHint": "The part is issued from stock using FEFO; the movement carries the ticket number.",
+      "externalHint": "Part bought outside the stock: enter its cost so the repair cost is complete.",
+      "submit": "Add the part"
+    },
+    "plans": {
+      "title": "Preventive maintenance plans",
+      "intro": "Periodic services by date or mileage. Every morning, due plans automatically create their ticket.",
+      "empty": "No preventive plans.",
+      "name": "Plan",
+      "interval": "Interval",
+      "last": "Last service",
+      "next": "Next due",
+      "due": {
+        "OVERDUE": "Overdue",
+        "SOON": "Due soon",
+        "OK": "Up to date"
+      },
+      "inactive": "Deactivated",
+      "everyDays": "every {days} days",
+      "everyKm": "every {km} km",
+      "or": " or ",
+      "kmProgress": "at {next} km (odometer: {current} km)",
+      "openTicket": "Open ticket",
+      "run": "{count, plural, one {Create the ticket for the overdue plan} other {Create tickets for the # overdue plans}}",
+      "generated": "{count, plural, =0 {No ticket created.} one {# preventive ticket created.} other {# preventive tickets created.}}",
+      "deactivate": "Deactivate",
+      "activate": "Reactivate",
+      "deactivated": "Plan “{name}” deactivated.",
+      "activated": "Plan “{name}” reactivated.",
+      "new": "New plan",
+      "choose": "— Choose —",
+      "namePlaceholder": "E.g. Oil and filter change",
+      "intervalDays": "Every … days",
+      "intervalKm": "Every … km",
+      "lastAt": "Last service on",
+      "lastKm": "Last service at (km)",
+      "hint": "Set at least one interval. Without a last service date or mileage, the schedule starts today or from the current odometer.",
+      "submit": "Create the plan",
+      "created": "Plan “{name}” created."
     }
   }
 }

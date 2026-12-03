@@ -67,6 +67,13 @@ export function VehicleDetail({ id }: { id: number }) {
         {[d.brand, d.model].filter(Boolean).join(" ")} · {t(`vehicleType.${d.vehicle_type}`)} ·{" "}
         {d.available_for_missions ? t("vehicles.available") : t("vehicles.unavailable")}
       </p>
+      {d.status !== "REFORME" && session.user.modules.some((m) => m.code === "MNT") && (
+        <p>
+          <Link href={`/maintenance/new?vehicle=${d.id}`} className="button-link secondary">
+            {t("vehicle.reportBreakdown")}
+          </Link>
+        </p>
+      )}
       <Alerts notice={notice} error={error} />
       <div className="grid">
         <section className="card">

@@ -65,6 +65,16 @@ return [
         'mission.plan' => ['RESP_LOG', 'AGENT_LOG', 'COORD_COUSP'],
         'mission.drive' => ['CHAUFFEUR', 'AGENT_LOG', 'RESP_LOG'],
         'fuel.record' => ['CHAUFFEUR', 'AGENT_LOG', 'RESP_LOG'],
+
+        // Maintenance (MNT). Les tickets suivent le site de l'équipement ou
+        // le site d'attache du véhicule. Tout utilisateur peut signaler une
+        // panne sur un bien qu'il voit ; le gestionnaire affecte et valide,
+        // le technicien répare. Le valideur n'est ni le technicien ni
+        // l'auteur de la résolution (RG-02).
+        'maintenance.read' => ['*'],
+        'maintenance.report' => ['*'],
+        'maintenance.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+        'maintenance.work' => ['TECHNICIEN', 'AGENT_LOG', 'RESP_LOG'],
     ],
 
     'procurement' => [
@@ -84,6 +94,14 @@ return [
         'vehicle_types' => ['BERLINE', '4X4', 'PICKUP', 'MINIBUS', 'CAMION', 'MOTO', 'AMBULANCE', 'BATEAU'],
         'fuel_types' => ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE'],
         'document_types' => ['ASSURANCE', 'CONTROLE_TECHNIQUE', 'VIGNETTE', 'CARTE_ROSE', 'AUTORISATION'],
+    ],
+
+    'maintenance' => [
+        'priorities' => ['BASSE', 'NORMALE', 'HAUTE', 'CRITIQUE'],
+        // Échéance proche : un plan est signalé « bientôt dû » dans ce délai
+        // (jours) ou cette distance (km).
+        'due_soon_days' => 14,
+        'due_soon_km' => 1000,
     ],
 
     'requests' => [
