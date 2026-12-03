@@ -55,6 +55,16 @@ return [
         'asset.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
         'asset.dispose' => ['RESP_LOG', 'AGENT_LOG'],
         'asset.dispose.approve' => ['DG', 'RESP_FIN', 'RESP_LOG'],
+
+        // Parc automobile (FLT). Véhicules et missions suivent le site
+        // d'attache du véhicule ou de départ de la mission ; les chauffeurs
+        // voient en plus les missions qui leur sont confiées.
+        'fleet.read' => ['*'],
+        'fleet.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+        'mission.request' => ['DEMANDEUR', 'CHEF_SERVICE', 'RESP_LOG', 'AGENT_LOG', 'COORD_COUSP', 'DG'],
+        'mission.plan' => ['RESP_LOG', 'AGENT_LOG', 'COORD_COUSP'],
+        'mission.drive' => ['CHAUFFEUR', 'AGENT_LOG', 'RESP_LOG'],
+        'fuel.record' => ['CHAUFFEUR', 'AGENT_LOG', 'RESP_LOG'],
     ],
 
     'procurement' => [
@@ -63,6 +73,17 @@ return [
         'quotation_threshold' => (float) env('SIGLS_QUOTATION_THRESHOLD', 5000),
         'min_quotations' => 3,
         'currencies' => ['USD', 'CDF', 'EUR'],
+    ],
+
+    'fleet' => [
+        // RG-43 : écart de consommation (L/100 km) au-delà duquel un plein
+        // est signalé comme anomalie, par rapport à la moyenne du véhicule.
+        'fuel_anomaly_ratio' => (float) env('SIGLS_FUEL_ANOMALY_RATIO', 0.30),
+        // Documents exigés pour qu'un véhicule parte en mission (RG-44).
+        'required_documents' => ['ASSURANCE', 'CONTROLE_TECHNIQUE'],
+        'vehicle_types' => ['BERLINE', '4X4', 'PICKUP', 'MINIBUS', 'CAMION', 'MOTO', 'AMBULANCE', 'BATEAU'],
+        'fuel_types' => ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE'],
+        'document_types' => ['ASSURANCE', 'CONTROLE_TECHNIQUE', 'VIGNETTE', 'CARTE_ROSE', 'AUTORISATION'],
     ],
 
     'requests' => [

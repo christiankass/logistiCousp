@@ -988,6 +988,9 @@ CREATE TABLE missions (
   returned_at      TIMESTAMPTZ,
   distance_km      INTEGER GENERATED ALWAYS AS (odometer_end - odometer_start) STORED,
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Ajouts du module FLT (migration 2026_12_03_000001)
+  status_reason    TEXT,                                          -- motif de rejet ou d'annulation
+  odometer_note    TEXT,                                          -- motif d'un compteur de départ inférieur au dernier relevé
   CHECK (NOT isempty(planned_period)),
   CHECK (odometer_end IS NULL OR odometer_end >= odometer_start),           -- RG-43
   CHECK (status NOT IN ('PLANIFIEE','EN_COURS','TERMINEE','CLOTUREE') OR (vehicle_id IS NOT NULL AND driver_id IS NOT NULL)),

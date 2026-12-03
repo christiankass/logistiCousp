@@ -13,7 +13,8 @@ use RuntimeException;
  * validation, des comptes de démonstration et une demande (RequestDemoSeeder),
  * puis des fournisseurs, des achats et un bon de commande à réceptionner
  * (ProcurementDemoSeeder), puis des équipements du patrimoine
- * (AssetDemoSeeder).
+ * (AssetDemoSeeder), puis des véhicules, chauffeurs et missions
+ * (FleetDemoSeeder).
  *
  *   php artisan db:seed --database=pgsql_owner
  */
@@ -76,5 +77,6 @@ class DatabaseSeeder extends Seeder
         $this->call(RequestDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(ProcurementDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(AssetDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
+        $this->call(FleetDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
     }
 }

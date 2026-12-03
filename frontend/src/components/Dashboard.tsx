@@ -106,6 +106,13 @@ export function Dashboard() {
               </Link>
             </p>
           )}
+          {user.modules.some((m) => m.code === "FLT") && ["fleet.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/fleet" className="button-link">
+                {t("openFleet")}
+              </Link>
+            </p>
+          )}
           <p className="muted">{t("comingSoon")}</p>
         </section>
 
