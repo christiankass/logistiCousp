@@ -147,3 +147,13 @@ h1 .badge { vertical-align: middle; font-size: 0.8rem; }
 .history li { margin-bottom: 0.5rem; }
 td.num input { width: 6rem; text-align: right; }
 .form-grid label.checkbox > input { width: auto; }
+
+/* Patrimoine : étiquette QR imprimable */
+.asset-label { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.5rem; }
+.asset-label img.qr { background: #fff; border-radius: 0.25rem; }
+@media print {
+  body * { visibility: hidden; }
+  .label-card, .label-card .asset-label, .label-card .asset-label * { visibility: visible; }
+  .label-card { position: absolute; inset: 0 auto auto 0; border: 0; }
+  .label-card h2, .label-card p, .label-card button { display: none; }
+}

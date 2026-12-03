@@ -47,6 +47,14 @@ return [
         'purchase.validate' => ['RESP_LOG', 'RESP_FIN', 'DG'],
         'purchase.receive' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
         'supplier.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+
+        // Patrimoine (PAT). Lecture et gestion suivent le site de
+        // l'équipement ; la réforme est proposée par un gestionnaire et
+        // approuvée par un autre utilisateur (RG-02, RG-41).
+        'asset.read' => ['*'],
+        'asset.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+        'asset.dispose' => ['RESP_LOG', 'AGENT_LOG'],
+        'asset.dispose.approve' => ['DG', 'RESP_FIN', 'RESP_LOG'],
     ],
 
     'procurement' => [

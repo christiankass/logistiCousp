@@ -99,6 +99,13 @@ export function Dashboard() {
                 </Link>
               </p>
             )}
+          {user.modules.some((m) => m.code === "PAT") && (user.capabilities ?? []).includes("asset.read") && (
+            <p>
+              <Link href="/assets" className="button-link">
+                {t("openAssets")}
+              </Link>
+            </p>
+          )}
           <p className="muted">{t("comingSoon")}</p>
         </section>
 
