@@ -20,7 +20,7 @@ use Illuminate\Validation\Rule;
  */
 class AuditLogController
 {
-    public const ACTIONS = ['INSERT', 'UPDATE', 'DELETE'];
+    public const ACTIONS = ['INSERT', 'UPDATE', 'DELETE', 'EXPORT'];
 
     /** Colonnes techniques qui ne constituent pas un changement métier. */
     private const IGNORED = ['updated_at', 'version'];

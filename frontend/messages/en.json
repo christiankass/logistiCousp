@@ -60,7 +60,8 @@
     "openEmergencies": "COUSP emergencies",
     "openAudit": "Audit log",
     "openWorkflows": "Approval workflows",
-    "openTransfers": "Transfers and stock counts"
+    "openTransfers": "Transfers and stock counts",
+    "openReports": "Dashboards"
   },
   "Stock": {
     "loading": "Loading…",
@@ -1456,7 +1457,8 @@
     "action": {
       "INSERT": "Created",
       "UPDATE": "Changed",
-      "DELETE": "Deleted"
+      "DELETE": "Deleted",
+      "EXPORT": "Export"
     },
     "entity": {
       "organizations": "Organization",
@@ -1486,7 +1488,8 @@
       "emergency_operations": "Emergency operation",
       "approvals": "Approval decision",
       "workflow_definitions": "Approval workflow",
-      "workflow_steps": "Workflow step"
+      "workflow_steps": "Workflow step",
+      "reports": "Report exports"
     },
     "audit": {
       "title": "Audit log",
@@ -1699,6 +1702,115 @@
       "rejected": "Transfer rejected.",
       "cancel": "Cancel the transfer",
       "cancelled": "Transfer cancelled."
+    }
+  },
+  "Reports": {
+    "loading": "Loading…",
+    "networkError": "The server is not responding. Check your connection and try again.",
+    "title": "Dashboards",
+    "intro": "Logistics indicators for your scope, filtered by period, province, site, warehouse, department and category.",
+    "filters": "Indicator filters",
+    "from": "From",
+    "to": "To",
+    "all": "All",
+    "apply": "Apply",
+    "reset": "Reset",
+    "filter": {
+      "organization_id": "Organisation",
+      "province_id": "Province",
+      "site_id": "Site",
+      "warehouse_id": "Warehouse",
+      "department_id": "Department",
+      "category_id": "Category"
+    },
+    "periodNote": "Period from {from} to {to}. Stock, fleet and equipment indicators show the current position.",
+    "notAvailable": "No data",
+    "days": "{n, plural, one {# day} other {# days}}",
+    "targetAtLeast": "Target: at least {value}",
+    "targetAtMost": "Target: at most {value}",
+    "snapshot": "Current position",
+    "period": "Over the period",
+    "tone": {
+      "ok": "On target",
+      "warn": "Watch",
+      "danger": "Off target"
+    },
+    "indicator": {
+      "stock_availability": "Stock availability",
+      "stockout": "Stock-out rate",
+      "expiring_value": "Batches expiring within 90 days",
+      "request_satisfaction": "Request fill rate",
+      "processing_time": "Average lead time",
+      "fefo_compliance": "FEFO compliance",
+      "fleet_availability": "Fleet availability",
+      "maintenance_rate": "Equipment broken down or under repair"
+    },
+    "detail": {
+      "available": "{n} of {total} item(s) available",
+      "out": "{n} of {total} item(s) out of stock",
+      "lots": "{n} batch(es)",
+      "closed": "{n} closed request(s)",
+      "delivered": "{n} delivered request(s)",
+      "fefo": "{n} of {total} issue(s) compliant",
+      "vehicles": "{n} of {total} vehicle(s) available or on mission",
+      "assets": "{n} of {total} item(s) of equipment"
+    },
+    "costs": {
+      "title": "Logistics cost for the period",
+      "purchases": "Purchases received",
+      "fuel": "Fuel",
+      "maintenance": "Maintenance (labour and parts)",
+      "empty": "No costs over the period.",
+      "note": "Amounts by currency, not converted."
+    },
+    "consumption": {
+      "title": "Fuel consumption",
+      "type": "Vehicle type",
+      "vehicles": "Vehicles",
+      "rate": "L/100 km",
+      "empty": "Not enough refuels over the period to work out consumption."
+    },
+    "vehicleType": {
+      "BERLINE": "Saloon",
+      "4X4": "4x4",
+      "PICKUP": "Pick-up",
+      "MINIBUS": "Minibus",
+      "CAMION": "Truck",
+      "MOTO": "Motorbike",
+      "AMBULANCE": "Ambulance",
+      "BATEAU": "Boat"
+    },
+    "warehouses": {
+      "title": "Stock by warehouse",
+      "empty": "No warehouse in this scope.",
+      "warehouse": "Warehouse",
+      "references": "Items",
+      "out": "Out of stock",
+      "availability": "Availability",
+      "value": "Stock value",
+      "expiring": "Expiring within 90 days"
+    },
+    "exports": {
+      "title": "Exports",
+      "intro": "Exports use the filters applied, in the interface language, and are recorded in the audit log.",
+      "report": {
+        "indicators": "Indicators",
+        "warehouses": "Stock by warehouse",
+        "stock-at-date": "Stock position at a date"
+      },
+      "hint": {
+        "indicators": "All the indicators above, with their targets.",
+        "warehouses": "The table by warehouse.",
+        "stock-at-date": "Quantities by batch rebuilt from movements (today if no date)."
+      },
+      "date": "Date",
+      "format": {
+        "csv": "CSV",
+        "xlsx": "Excel"
+      },
+      "download": "Download {report} as {format}",
+      "preparing": "Preparing…",
+      "done": "File {name} downloaded."
     }
   }
 }

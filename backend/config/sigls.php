@@ -99,6 +99,22 @@ return [
         // Socle : journal d'audit (RG-03) et paramétrage des circuits (RG-04).
         'audit.read' => ['ADMIN', 'AUDITEUR', 'DG'],
         'workflow.manage' => ['ADMIN'],
+        // Tableaux de bord et exports (BI, §5.7).
+        'report.read' => ['ADMIN', 'DG', 'RESP_LOG', 'RESP_FIN', 'COORD_COUSP', 'AUDITEUR'],
+        'report.export' => ['ADMIN', 'DG', 'RESP_LOG', 'RESP_FIN', 'COORD_COUSP', 'AUDITEUR'],
+    ],
+
+    'bi' => [
+        // Cibles affichées sur le tableau de bord (taux entre 0 et 1, délai en jours).
+        'targets' => [
+            'stock_availability' => 0.95,
+            'stockout' => 0.05,
+            'request_satisfaction' => 0.9,
+            'processing_time' => 5,
+            'fefo_compliance' => 0.95,
+            'fleet_availability' => 0.8,
+            'maintenance_rate' => 0.1,
+        ],
     ],
 
     'stock' => [

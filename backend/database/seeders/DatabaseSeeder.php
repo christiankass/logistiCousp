@@ -85,6 +85,7 @@ class DatabaseSeeder extends Seeder
         $this->call(MaintenanceDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(EmergencyDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(StockOpsDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
+        $this->call(ReportingDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(SocleDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
     }
 }
