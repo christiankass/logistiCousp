@@ -99,6 +99,48 @@ export function Dashboard() {
                 </Link>
               </p>
             )}
+          {user.modules.some((m) => m.code === "PAT") && (user.capabilities ?? []).includes("asset.read") && (
+            <p>
+              <Link href="/assets" className="button-link">
+                {t("openAssets")}
+              </Link>
+            </p>
+          )}
+          {user.modules.some((m) => m.code === "FLT") && ["fleet.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/fleet" className="button-link">
+                {t("openFleet")}
+              </Link>
+            </p>
+          )}
+          {user.modules.some((m) => m.code === "MNT") && ["maintenance.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/maintenance" className="button-link">
+                {t("openMaintenance")}
+              </Link>
+            </p>
+          )}
+          {user.modules.some((m) => m.code === "URG") && ["emergency.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/emergencies" className="button-link">
+                {t("openEmergencies")}
+              </Link>
+            </p>
+          )}
+          {user.modules.some((m) => m.code === "SOC") && ["audit.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/admin/audit" className="button-link">
+                {t("openAudit")}
+              </Link>
+            </p>
+          )}
+          {user.modules.some((m) => m.code === "SOC") && ["workflow.manage"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/admin/workflows" className="button-link">
+                {t("openWorkflows")}
+              </Link>
+            </p>
+          )}
           <p className="muted">{t("comingSoon")}</p>
         </section>
 

@@ -27,6 +27,16 @@ return [
         'stock.issue' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
         'stock.reverse' => ['ADMIN', 'RESP_LOG', 'RESP_ENTREPOT'],
         'catalog.manage' => ['ADMIN', 'RESP_LOG'],
+        // Inventaires (RG-17) : ouverture et comptage, validation par un
+        // autre utilisateur, visa financier au-delà du seuil de valeur.
+        'inventory.manage' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT', 'AGENT_LOG'],
+        'inventory.validate' => ['ADMIN', 'RESP_LOG', 'RESP_ENTREPOT'],
+        'inventory.finance' => ['ADMIN', 'RESP_FIN'],
+        // Transferts (RG-16) : création, validation par le responsable de
+        // l'entrepôt source ; l'expédition demande stock.issue sur la source,
+        // la réception stock.receive sur la destination.
+        'transfer.create' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
+        'transfer.validate' => ['ADMIN', 'RESP_LOG', 'RESP_ENTREPOT'],
 
         // Demandes logistiques (DEM). La lecture suit le périmètre de chaque
         // rôle ; la validation suit le rôle de l'étape du circuit (RG-04).
@@ -47,6 +57,56 @@ return [
         'purchase.validate' => ['RESP_LOG', 'RESP_FIN', 'DG'],
         'purchase.receive' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
         'supplier.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+
+        // Patrimoine (PAT). Lecture et gestion suivent le site de
+        // l'équipement ; la réforme est proposée par un gestionnaire et
+        // approuvée par un autre utilisateur (RG-02, RG-41).
+        'asset.read' => ['*'],
+        'asset.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+        'asset.dispose' => ['RESP_LOG', 'AGENT_LOG'],
+        'asset.dispose.approve' => ['DG', 'RESP_FIN', 'RESP_LOG'],
+
+        // Parc automobile (FLT). Véhicules et missions suivent le site
+        // d'attache du véhicule ou de départ de la mission ; les chauffeurs
+        // voient en plus les missions qui leur sont confiées.
+        'fleet.read' => ['*'],
+        'fleet.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+        'mission.request' => ['DEMANDEUR', 'CHEF_SERVICE', 'RESP_LOG', 'AGENT_LOG', 'COORD_COUSP', 'DG'],
+        'mission.plan' => ['RESP_LOG', 'AGENT_LOG', 'COORD_COUSP'],
+        'mission.drive' => ['CHAUFFEUR', 'AGENT_LOG', 'RESP_LOG'],
+        'fuel.record' => ['CHAUFFEUR', 'AGENT_LOG', 'RESP_LOG'],
+
+        // Maintenance (MNT). Les tickets suivent le site de l'équipement ou
+        // le site d'attache du véhicule. Tout utilisateur peut signaler une
+        // panne sur un bien qu'il voit ; le gestionnaire affecte et valide,
+        // le technicien répare. Le valideur n'est ni le technicien ni
+        // l'auteur de la résolution (RG-02).
+        'maintenance.read' => ['*'],
+        'maintenance.report' => ['*'],
+        'maintenance.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+        'maintenance.work' => ['TECHNICIEN', 'AGENT_LOG', 'RESP_LOG'],
+
+        // Urgences (URG), au niveau de l'organisation (module actif au
+        // COUSP). Le coordonnateur ouvre et pilote l'opération et seul
+        // il préempte le stock (RG-50) ; la logistique évalue les besoins,
+        // déploie les équipes et suit les expéditions.
+        'emergency.read' => ['*'],
+        'emergency.manage' => ['ADMIN', 'COORD_COUSP', 'DG'],
+        'emergency.contribute' => ['COORD_COUSP', 'RESP_LOG', 'AGENT_LOG'],
+        'emergency.preempt' => ['COORD_COUSP'],
+        'shipment.manage' => ['COORD_COUSP', 'RESP_LOG', 'AGENT_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
+        'shipment.track' => ['COORD_COUSP', 'RESP_LOG', 'AGENT_LOG', 'GEST_STOCK', 'RESP_ENTREPOT', 'CHAUFFEUR'],
+        // Socle : journal d'audit (RG-03) et paramétrage des circuits (RG-04).
+        'audit.read' => ['ADMIN', 'AUDITEUR', 'DG'],
+        'workflow.manage' => ['ADMIN'],
+    ],
+
+    'stock' => [
+        // US-704 : au-delà de cette valeur absolue d'écarts (USD), le
+        // responsable financier valide l'inventaire.
+        'inventory_finance_threshold' => (float) env('SIGLS_INVENTORY_FINANCE_THRESHOLD', 1000),
+        // US-604 : transferts en transit depuis plus de N jours signalés.
+        'transfer_late_days' => 5,
     ],
 
     'procurement' => [
@@ -55,6 +115,30 @@ return [
         'quotation_threshold' => (float) env('SIGLS_QUOTATION_THRESHOLD', 5000),
         'min_quotations' => 3,
         'currencies' => ['USD', 'CDF', 'EUR'],
+    ],
+
+    'fleet' => [
+        // RG-43 : écart de consommation (L/100 km) au-delà duquel un plein
+        // est signalé comme anomalie, par rapport à la moyenne du véhicule.
+        'fuel_anomaly_ratio' => (float) env('SIGLS_FUEL_ANOMALY_RATIO', 0.30),
+        // Documents exigés pour qu'un véhicule parte en mission (RG-44).
+        'required_documents' => ['ASSURANCE', 'CONTROLE_TECHNIQUE'],
+        'vehicle_types' => ['BERLINE', '4X4', 'PICKUP', 'MINIBUS', 'CAMION', 'MOTO', 'AMBULANCE', 'BATEAU'],
+        'fuel_types' => ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE'],
+        'document_types' => ['ASSURANCE', 'CONTROLE_TECHNIQUE', 'VIGNETTE', 'CARTE_ROSE', 'AUTORISATION'],
+    ],
+
+    'maintenance' => [
+        'priorities' => ['BASSE', 'NORMALE', 'HAUTE', 'CRITIQUE'],
+        // Échéance proche : un plan est signalé « bientôt dû » dans ce délai
+        // (jours) ou cette distance (km).
+        'due_soon_days' => 14,
+        'due_soon_km' => 1000,
+    ],
+
+    'emergency' => [
+        'hazards' => ['CHOLERA', 'EBOLA', 'MPOX', 'ROUGEOLE', 'COVID19', 'PALUDISME', 'INONDATION', 'DEPLACEMENT', 'AUTRE'],
+        'team_roles' => ['COORDINATION', 'LOGISTIQUE', 'EPIDEMIOLOGIE', 'PRISE_EN_CHARGE', 'LABORATOIRE', 'WASH', 'COMMUNICATION'],
     ],
 
     'requests' => [

@@ -3,6 +3,7 @@
 namespace App\Modules\Requests\Services;
 
 use App\Modules\Core\Exceptions\ApiProblem;
+use App\Modules\Core\Support\Notifier;
 use App\Modules\Core\Workflow\WorkflowService;
 use App\Modules\Requests\Support\RequestAccess;
 use App\Modules\Stock\Services\StockService;
@@ -35,6 +36,7 @@ class RequestService
         private readonly RequestAccess $access,
         private readonly WorkflowService $workflow,
         private readonly StockService $stock,
+        private readonly Notifier $notifier,
     ) {}
 
     /**
@@ -152,6 +154,7 @@ class RequestService
                 if ($next !== null) {
                     // Niveau suivant : le statut reste EN_VALIDATION.
                     DB::table('logistics_requests')->where('id', $requestId)->update(['current_step_id' => $next->id]);
+                    $this->notifyApprovers($requestId);
 
                     return;
                 }
@@ -457,9 +460,15 @@ class RequestService
         // Ordre global (entrepôt, produit) : pas d'interblocage entre deux approbations.
         uksort($plan, fn ($a, $b) => [$plan[$a][0], $items[$a]->product_id] <=> [$plan[$b][0], $items[$b]->product_id]);
         [$ttl, $priority] = $this->reservationTerms($request);
+        $operation = $request->emergency_operation_id === null ? null : (int) $request->emergency_operation_id;
         foreach ($plan as $itemId => [$warehouseId, $qty]) {
             if ($qty > 0) {
+                // Le stock retenu pour l'opération (préemption) sert d'abord ses propres demandes.
+                $held = $operation === null ? 0 : $this->stock->releaseOperationHold($operation, $warehouseId, (int) $items[$itemId]->product_id);
                 $this->stock->reserveForRequestItem($itemId, $warehouseId, $qty, $userId, $ttl, $priority, $request->needed_by ?? now()->toDateString());
+                if ($held > $qty) {
+                    $this->stock->preemptForOperation($operation, $warehouseId, (int) $items[$itemId]->product_id, $held - $qty, $userId, $ttl, false);
+                }
             }
         }
         foreach ($items as $itemId => $item) {
@@ -507,6 +516,20 @@ class RequestService
             $total += ($milli / 1000) * (float) ($price ?? 0);
         }
         DB::table('purchase_requests')->where('id', $prId)->update(['estimated_amount' => round($total, 2)]);
+    }
+
+    /**
+     * RG-50 : demande privée de sa réservation par une préemption
+     * d'urgence. Elle revient à la dernière étape de son circuit, où le
+     * valideur décide à nouveau sur le stock disponible.
+     */
+    public function returnToArbitration(int $requestId, string $reason): void
+    {
+        $step = DB::table('approvals as a')->join('workflow_steps as st', 'st.id', '=', 'a.workflow_step_id')
+            ->where(['a.document_type' => self::DOCUMENT_TYPE, 'a.document_id' => $requestId])
+            ->orderByDesc('a.id')->value('st.workflow_id');
+        $last = $step === null ? null : DB::table('workflow_steps')->where('workflow_id', $step)->orderByDesc('step_order')->value('id');
+        $this->transition($requestId, 'EN_VALIDATION', $reason, ['current_step_id' => $last, 'approved_at' => null]);
     }
 
     /** Refait les réservations expirées (RG-22) avant préparation ou expédition. */
@@ -608,7 +631,15 @@ class RequestService
             throw $this->rule('preferred_warehouse_id', 'ENTREPOT_INVALIDE');
         }
 
+        // Demande rattachée à une opération d'urgence en cours de la même organisation (RG-50, RG-51).
+        $operation = isset($input['emergency_operation_id']) ? (int) $input['emergency_operation_id'] : null;
+        if ($operation !== null && ! DB::table('emergency_operations')->where(['id' => $operation, 'organization_id' => $orgId])
+            ->whereIn('status', ['PREPARATION', 'ACTIVE', 'DESESCALADE'])->exists()) {
+            throw $this->rule('emergency_operation_id', 'URGENCE_INVALIDE');
+        }
+
         return [
+            'emergency_operation_id' => $operation,
             'destination_site_id' => $site->id,
             'preferred_warehouse_id' => $warehouseId,
             'priority' => $input['priority'] ?? 'NORMALE',
@@ -678,6 +709,42 @@ class RequestService
         DB::select("SELECT set_config('app.transition_reason', ?, true)", [$reason ?? '']);
         DB::table('logistics_requests')->where('id', $requestId)->update(['status' => $to] + $extra);
         DB::select("SELECT set_config('app.transition_reason', '', true)");
+        $this->notifyTransition($requestId, $to, $reason);
+    }
+
+    /** Notifications du circuit : valideurs de l'étape en cours, puis demandeur à chaque décision. */
+    private function notifyTransition(int $requestId, string $to, ?string $reason): void
+    {
+        if ($to === 'EN_VALIDATION') {
+            $this->notifyApprovers($requestId);
+
+            return;
+        }
+        $template = ['APPROUVEE' => 'approved', 'REJETEE' => 'rejected', 'BROUILLON' => 'returned', 'EXPEDIEE' => 'shipped'][$to] ?? null;
+        if ($template === null) {
+            return;
+        }
+        $request = DB::table('logistics_requests')->where('id', $requestId)->first(['number', 'requester_id']);
+        $this->notifier->send([(int) $request->requester_id], 'VALIDATION', "request.{$template}",
+            ['number' => $request->number, 'reason' => $reason ?? '—'], "/requests/{$requestId}",
+            $to === 'REJETEE' ? 'ATTENTION' : 'INFO');
+    }
+
+    /** Prévient les utilisateurs qui peuvent décider sur l'étape en cours (périmètre compris). */
+    public function notifyApprovers(int $requestId): void
+    {
+        $request = DB::table('logistics_requests as lr')->join('users as u', 'u.id', '=', 'lr.requester_id')
+            ->join('sites as s', 's.id', '=', 'lr.destination_site_id')->join('workflow_steps as st', 'st.id', '=', 'lr.current_step_id')
+            ->where('lr.id', $requestId)->where('lr.status', 'EN_VALIDATION')
+            ->first(['lr.number', 'lr.current_step_id', 'lr.emergency_operation_id', 'u.full_name', 's.name as site', 'st.name as step', 'st.approver_role_id']);
+        if ($request === null) {
+            return;
+        }
+        $approvers = DB::table('user_role_scopes')->where('role_id', $request->approver_role_id)->distinct()->orderBy('user_id')->pluck('user_id')
+            ->map(fn ($id) => (int) $id)->filter(fn (int $id) => $this->access->canDecide($id, $requestId))->values()->all();
+        $this->notifier->send($approvers, 'VALIDATION', 'request.to_validate',
+            ['number' => $request->number, 'requester' => $request->full_name, 'destination' => $request->site, 'step' => $request->step],
+            "/requests/{$requestId}", $request->emergency_operation_id !== null ? 'CRITIQUE' : 'ATTENTION');
     }
 
     private function text(mixed $value): ?string

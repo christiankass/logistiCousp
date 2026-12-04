@@ -11,8 +11,10 @@ export function flatten(obj, prefix = "") {
   return out;
 }
 
+// Seuls les noms d'arguments comptent ({name}, {count, plural, …}) : le
+// texte des branches ICU ({# ticket}, {aucun …}) diffère d'une langue à l'autre.
 function placeholders(text) {
-  return [...new Set([...String(text).matchAll(/\{\s*([a-zA-Z0-9_]+)/g)].map((m) => m[1]))].sort();
+  return [...new Set([...String(text).matchAll(/\{\s*([a-zA-Z0-9_]+)\s*[,}]/g)].map((m) => m[1]))].sort();
 }
 
 /** @param {Record<string, object>} catalogs ex. { fr: {...}, en: {...} } */

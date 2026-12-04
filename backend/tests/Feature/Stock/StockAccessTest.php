@@ -70,6 +70,12 @@ class StockAccessTest extends StockTestCase
         $this->actingWithRole('GEST_STOCK', 'ENTREPOT', $this->whInsp);
 
         $caps = $this->getJson('/api/v1/me')->assertOk()->json('data.capabilities');
-        $this->assertSame(['stock.read', 'stock.receive', 'stock.issue', 'request.read', 'request.execute', 'purchase.read', 'purchase.receive'], $caps);
+        foreach (['stock.read', 'stock.receive', 'stock.issue', 'request.read', 'request.execute', 'purchase.read', 'purchase.receive'] as $cap) {
+            $this->assertContains($cap, $caps);
+        }
+        // Les capacités des autres rôles n'apparaissent pas.
+        foreach (['stock.reverse', 'catalog.manage', 'request.approve', 'purchase.create', 'asset.manage', 'fleet.manage'] as $cap) {
+            $this->assertNotContains($cap, $caps);
+        }
     }
 }

@@ -10,6 +10,7 @@ return [
         'LIGNES_REQUISES' => 'Ajoutez au moins une ligne avant de soumettre la demande.',
         'PRODUIT_INVALIDE' => 'Produit inconnu ou inactif.',
         'PRODUIT_EN_DOUBLE' => 'Ce produit figure déjà sur une autre ligne de la demande.',
+        'URGENCE_INVALIDE' => 'L\'opération d\'urgence est inconnue, close ou d\'une autre organisation.',
         'SITE_INVALIDE' => 'Le site de destination est inconnu, inactif ou d\'une autre organisation.',
         'ENTREPOT_INVALIDE' => 'Cet entrepôt est inconnu, inactif ou d\'une autre organisation.',
         'ORGANISATION_DIFFERENTE' => 'La direction doit appartenir à la même organisation que la demande.',

@@ -1,8 +1,11 @@
 <?php
 
+use App\Modules\Core\Http\Controllers\AuditLogController;
 use App\Modules\Core\Http\Controllers\AuthController;
 use App\Modules\Core\Http\Controllers\MeController;
 use App\Modules\Core\Http\Controllers\MetaController;
+use App\Modules\Core\Http\Controllers\NotificationController;
+use App\Modules\Core\Http\Controllers\WorkflowController;
 use Illuminate\Support\Facades\Route;
 
 // Préfixe /api/v1 et groupe « api » ajoutés par ModuleServiceProvider.
@@ -16,4 +19,20 @@ Route::post('/auth/login', [AuthController::class, 'login'])
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->name('core.auth.logout');
     Route::get('/me', MeController::class)->name('core.me');
+
+    // Notifications de l'utilisateur connecté.
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('core.notifications.index');
+    Route::get('/notifications/unread-count', [NotificationController::class, 'count'])->name('core.notifications.count');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('core.notifications.read_all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->whereNumber('id')->name('core.notifications.read');
+
+    // Journal d'audit (RG-03).
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('core.audit.index');
+    Route::get('/audit-logs/options', [AuditLogController::class, 'options'])->name('core.audit.options');
+
+    // Circuits de validation (RG-04).
+    Route::get('/admin/workflows', [WorkflowController::class, 'index'])->name('core.workflows.index');
+    Route::get('/admin/workflows/options', [WorkflowController::class, 'options'])->name('core.workflows.options');
+    Route::post('/admin/workflows', [WorkflowController::class, 'store'])->middleware('idempotent')->name('core.workflows.store');
+    Route::patch('/admin/workflows/{id}', [WorkflowController::class, 'update'])->whereNumber('id')->name('core.workflows.update');
 });
