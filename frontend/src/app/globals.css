@@ -153,8 +153,21 @@ td.num input { width: 6rem; text-align: right; }
 .asset-label { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.5rem; }
 .asset-label img.qr { background: #fff; border-radius: 0.25rem; }
 @media print {
-  body * { visibility: hidden; }
+  body:has(.label-card) * { visibility: hidden; }
   .label-card, .label-card .asset-label, .label-card .asset-label * { visibility: visible; }
   .label-card { position: absolute; inset: 0 auto auto 0; border: 0; }
   .label-card h2, .label-card p, .label-card button { display: none; }
+}
+
+/* Urgences : couverture des besoins, indicateurs du rapport, suivi d'expédition */
+.coverage { display: inline-flex; gap: 0.4rem; align-items: center; white-space: nowrap; }
+.coverage meter { width: 5rem; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.kpis .card p { margin: 0.2rem 0; }
+.kpi { font-size: 1.6rem; font-weight: 700; }
+.timeline { list-style: none; padding-left: 0.75rem; border-left: 2px solid var(--border, #ccc); }
+.timeline li { margin: 0 0 0.75rem; padding-left: 0.5rem; }
+@media print {
+  .no-print, nav, header { display: none !important; }
+  .card { break-inside: avoid; }
 }

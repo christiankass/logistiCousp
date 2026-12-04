@@ -56,7 +56,8 @@
     "openProcurement": "Open procurement",
     "openAssets": "Open assets",
     "openFleet": "Open the fleet",
-    "openMaintenance": "Maintenance"
+    "openMaintenance": "Maintenance",
+    "openEmergencies": "COUSP emergencies"
   },
   "Stock": {
     "loading": "Loading…",
@@ -1172,6 +1173,246 @@
       "hint": "Set at least one interval. Without a last service date or mileage, the schedule starts today or from the current odometer.",
       "submit": "Create the plan",
       "created": "Plan “{name}” created."
+    }
+  },
+  "Emergency": {
+    "loading": "Loading…",
+    "networkError": "The server is not responding. Check your connection and try again.",
+    "nav": {
+      "label": "Emergencies menu",
+      "home": "Home",
+      "operations": "Operations",
+      "shipments": "Shipments",
+      "new": "Open an operation"
+    },
+    "status": {
+      "PREPARATION": "Preparation",
+      "ACTIVE": "Active",
+      "DESESCALADE": "De-escalation",
+      "CLOTUREE": "Closed"
+    },
+    "shipmentStatus": {
+      "PREPAREE": "Prepared",
+      "EN_TRANSIT": "In transit",
+      "LIVREE": "Delivered",
+      "LIVREE_AVEC_ECART": "Delivered with discrepancy",
+      "PERDUE": "Lost"
+    },
+    "hazard": {
+      "CHOLERA": "Cholera",
+      "EBOLA": "Ebola",
+      "MPOX": "Mpox",
+      "ROUGEOLE": "Measles",
+      "COVID19": "COVID-19",
+      "PALUDISME": "Malaria",
+      "INONDATION": "Flood",
+      "DEPLACEMENT": "Population displacement",
+      "AUTRE": "Other"
+    },
+    "teamRole": {
+      "COORDINATION": "Coordination",
+      "LOGISTIQUE": "Logistics",
+      "EPIDEMIOLOGIE": "Epidemiology",
+      "PRISE_EN_CHARGE": "Case management",
+      "LABORATOIRE": "Laboratory",
+      "WASH": "Water, sanitation, hygiene",
+      "COMMUNICATION": "Risk communication"
+    },
+    "requestStatus": {
+      "BROUILLON": "Draft",
+      "SOUMISE": "Submitted",
+      "EN_VALIDATION": "Under review",
+      "APPROUVEE": "Approved",
+      "EN_PREPARATION": "Being prepared",
+      "EXPEDIEE": "Shipped",
+      "LIVREE": "Delivered",
+      "PARTIELLEMENT_SERVIE": "Partially served",
+      "CLOTUREE": "Closed",
+      "REJETEE": "Rejected",
+      "ANNULEE": "Cancelled"
+    },
+    "list": {
+      "title": "Emergency operations",
+      "intro": "Response to epidemics and disasters: needs, reserved stock, teams and deliveries.",
+      "statusFilter": "Status",
+      "open": "Ongoing",
+      "allStatuses": "All statuses",
+      "empty": "No operations.",
+      "since": "Since {date}",
+      "coordinator": "Coordinated by {name}",
+      "counts": "{requests, plural, =0 {no requests} one {# request} other {# requests}} · {deployed, plural, =0 {nobody deployed} one {# person deployed} other {# people deployed}}"
+    },
+    "form": {
+      "title": "Open an emergency operation",
+      "intro": "The code is generated from the year, hazard and province. COUSP coordinators are notified.",
+      "organization": "Organization",
+      "choose": "— Choose —",
+      "name": "Title",
+      "namePlaceholder": "E.g. Kinshasa cholera response",
+      "hazard": "Hazard",
+      "province": "Province",
+      "phase": "Starting phase",
+      "zone": "Affected area",
+      "zonePlaceholder": "Health zones, localities…",
+      "effect": "Once opened, you can record needs, reserve stock (pre-emption) and deploy teams.",
+      "sending": "Sending…",
+      "submit": "Open the operation"
+    },
+    "detail": {
+      "back": "Operations",
+      "hazard": "Hazard",
+      "province": "Province",
+      "coordinator": "Coordinator",
+      "started": "Started",
+      "ended": "Ended",
+      "zone": "Area",
+      "closingNotes": "Closing notes",
+      "report": "Operation report"
+    },
+    "needs": {
+      "title": "Needs and coverage",
+      "intro": "Quantities the response needs, compared with requests, approvals and shipments.",
+      "empty": "No needs recorded.",
+      "product": "Item",
+      "needed": "Needed",
+      "requested": "Requested",
+      "approved": "Approved",
+      "shipped": "Shipped",
+      "held": "Reserved",
+      "coverage": "Coverage",
+      "stock": "Available stock",
+      "stockLine": "{warehouse}: {available}",
+      "preemptable": "{qty} can be pre-empted",
+      "deleted": "Need {product} deleted.",
+      "delete": "Delete",
+      "add": "Add or change a need",
+      "choose": "— Choose —",
+      "addHint": "Entering an item already listed replaces its quantity.",
+      "submit": "Save",
+      "saved": "Need {product} saved."
+    },
+    "holds": {
+      "title": "Stock reserved for the operation",
+      "line": "{qty} {unit} of {product} at {warehouse}",
+      "until": "until {date}"
+    },
+    "resources": {
+      "requests": "Linked requests",
+      "missions": "Missions",
+      "shipments": "Shipments",
+      "none": "None yet.",
+      "newShipment": "New shipment"
+    },
+    "team": {
+      "title": "Deployed teams",
+      "empty": "Nobody is deployed.",
+      "member": "Person",
+      "role": "Role",
+      "period": "Period",
+      "deployed": "Deployed",
+      "range": "{from} to {to}",
+      "since": "Since {from}",
+      "released": "{name} released.",
+      "release": "Release",
+      "saved": "{name} deployed.",
+      "add": "Deploy a person",
+      "from": "From",
+      "to": "To (optional)",
+      "submit": "Deploy"
+    },
+    "phase": {
+      "title": "Operation phase",
+      "done": "Operation moved to “{status}”.",
+      "to": {
+        "PREPARATION": "Back to preparation",
+        "ACTIVE": "Activate the response",
+        "DESESCALADE": "Move to de-escalation"
+      },
+      "closingNotes": "Closing notes",
+      "closingPlaceholder": "Summary, lessons learned, remaining stock (at least 10 characters)…",
+      "close": "Close the operation"
+    },
+    "preempt": {
+      "title": "Pre-empt stock (RG-50)",
+      "intro": "Reserves stock for the operation with top priority. If available stock is not enough, reservations held by ordinary approved requests are released and those requests go back for arbitration.",
+      "product": "Item",
+      "warehouse": "Warehouse",
+      "quantity": "Quantity",
+      "capacity": "Available: {available} {unit} · can be pre-empted from ordinary requests: {preemptable} {unit}",
+      "submit": "Pre-empt",
+      "done": "{held} {unit} reserved for the operation.",
+      "doneWithRequests": "{held} {unit} reserved for the operation. Requests sent back for arbitration: {requests}."
+    },
+    "mobilize": {
+      "title": "Mobilize stock",
+      "intro": "Creates an urgent request for the quantities still to cover and submits it to the approval workflow right away.",
+      "department": "Requesting department",
+      "warehouse": "Preferred warehouse",
+      "justification": "Justification",
+      "justificationPlaceholder": "Situation, affected population…",
+      "noNeeds": "All needs are already covered by requests.",
+      "items": "Quantities to request",
+      "remaining": "{qty} {unit} left",
+      "submit": "Create the urgent request",
+      "done": "Request {number} created and submitted."
+    },
+    "report": {
+      "back": "Back to the operation",
+      "print": "Print",
+      "title": "Operation report {code}",
+      "period": "Period",
+      "generated": "Generated on",
+      "requests": "Requests",
+      "stockValue": "Value of stock shipped",
+      "missions": "Missions",
+      "distance": "{km} km travelled",
+      "team": "People deployed",
+      "personDays": "{days} person-days",
+      "needs": "Needs and coverage",
+      "fuel": "Fuel",
+      "fuelLine": "{liters} L · {cost}",
+      "shipments": "Shipments by status"
+    },
+    "shipments": {
+      "title": "Shipments",
+      "intro": "Delivery of approved requests through to receipt, with checkpoints along the way.",
+      "empty": "No shipments.",
+      "number": "Shipment",
+      "status": "Status",
+      "request": "Request",
+      "destination": "Destination",
+      "transport": "Transport",
+      "lastLocation": "Last location",
+      "dispatched": "Dispatched",
+      "waybill": "Waybill",
+      "create": "Create a shipment",
+      "noCandidates": "No approved request is waiting to be shipped.",
+      "choose": "— Choose —",
+      "mission": "Fleet mission",
+      "noMission": "No mission (external carrier)",
+      "carrier": "Carrier",
+      "createHint": "Pick a fleet mission or, failing that, enter the carrier.",
+      "submit": "Create the shipment"
+    },
+    "shipment": {
+      "back": "Shipments",
+      "operation": "Operation",
+      "delivered": "Delivery",
+      "receivedBy": "Received by",
+      "items": "Contents",
+      "timeline": "Tracking",
+      "record": "Record a tracking step",
+      "newStatus": "Step",
+      "checkpoint": "Checkpoint",
+      "location": "Location",
+      "locationPlaceholder": "Town, checkpoint, warehouse…",
+      "locate": "Use my location",
+      "located": "Location: {lat}, {lng}",
+      "noGeolocation": "Location is not available on this device.",
+      "note": "Note (optional)",
+      "noteRequired": "Describe the discrepancy or loss",
+      "submit": "Save",
+      "saved": "Step “{status}” saved."
     }
   }
 }

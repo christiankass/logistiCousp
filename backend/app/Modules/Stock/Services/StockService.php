@@ -300,6 +300,94 @@ class StockService
         return (int) DB::table('stock_movements')->insertGetId($row);
     }
 
+    /**
+     * RG-50 : préemption pour une opération d'urgence. Si le disponible ne
+     * couvre pas la quantité, les réservations ordinaires (priorité > 1)
+     * des demandes encore APPROUVEE (jamais EN_PREPARATION) sont libérées,
+     * les plus récentes d'abord, demande par demande. Le stock est ensuite
+     * retenu pour l'opération (priorité 1), lot par lot en FEFO. Sans
+     * $preempt, seul le disponible est retenu. À appeler dans la
+     * transaction de l'appelant.
+     *
+     * @return array{held:int, released_requests:list<int>} quantité retenue (millièmes) et demandes privées de leur réservation
+     */
+    public function preemptForOperation(int $operationId, int $warehouseId, int $productId, int $milli, int $userId, string $ttl, bool $preempt = true): array
+    {
+        $warehouse = $this->lockWarehouse($warehouseId);
+        if ($warehouse->is_frozen) {
+            throw new ApiProblem('ENTREPOT_GELE', 409);
+        }
+        DB::select('SELECT id FROM stock_balances WHERE warehouse_id = ? AND product_id = ? ORDER BY lot_id FOR UPDATE', [$warehouseId, $productId]);
+        $available = $this->availableMilli($productId, $warehouseId);
+
+        $released = [];
+        if ($preempt && $available < $milli) {
+            $victims = DB::select(<<<'SQL'
+                SELECT lr.id, SUM(r.quantity) AS qty
+                  FROM stock_reservations r
+                  JOIN stock_balances b ON b.id = r.balance_id
+                  JOIN request_items ri ON ri.id = r.request_item_id
+                  JOIN logistics_requests lr ON lr.id = ri.request_id
+                 WHERE r.status = 'ACTIVE' AND r.priority > 1 AND b.warehouse_id = ? AND b.product_id = ?
+                   AND lr.status = 'APPROUVEE'
+                 GROUP BY lr.id
+                 ORDER BY MAX(r.created_at) DESC, lr.id DESC
+                SQL, [$warehouseId, $productId]);
+            foreach ($victims as $victim) {
+                if ($available >= $milli) {
+                    break;
+                }
+                DB::table('logistics_requests')->where('id', $victim->id)->lockForUpdate()->first();
+                $this->releaseRequestReservations((int) $victim->id);
+                DB::table('request_items')->where('request_id', $victim->id)->update(['qty_reserved' => 0]);
+                $released[] = (int) $victim->id;
+                $available += self::milli($victim->qty);
+            }
+            $available = $this->availableMilli($productId, $warehouseId);
+        }
+
+        $held = 0;
+        $wanted = min($milli, $available);
+        foreach (DB::select('SELECT * FROM fefo_candidates(?, ?)', [$productId, $warehouseId]) as $c) {
+            if ($held >= $wanted) {
+                break;
+            }
+            $take = min(self::milli($c->qty_available), $wanted - $held);
+            DB::table('stock_reservations')->insert([
+                'organization_id' => $warehouse->organization_id, 'balance_id' => $c->balance_id, 'emergency_operation_id' => $operationId,
+                'quantity' => self::fromMilli($take), 'priority' => 1, 'expires_at' => DB::raw("now() + interval '{$ttl}'"), 'created_by' => $userId,
+            ]);
+            $held += $take;
+        }
+
+        return ['held' => $held, 'released_requests' => $released];
+    }
+
+    /**
+     * Libère le stock retenu pour une opération sur un produit et un
+     * entrepôt (avant de le réserver pour une demande de l'opération).
+     *
+     * @return int quantité libérée (millièmes)
+     */
+    public function releaseOperationHold(int $operationId, int $warehouseId, int $productId): int
+    {
+        $holds = DB::table('stock_reservations as r')->join('stock_balances as b', 'b.id', '=', 'r.balance_id')
+            ->where(['r.emergency_operation_id' => $operationId, 'r.status' => 'ACTIVE', 'b.warehouse_id' => $warehouseId, 'b.product_id' => $productId])
+            ->whereNull('r.request_item_id')->orderBy('r.balance_id')->get(['r.id', 'r.quantity']);
+        $total = 0;
+        foreach ($holds as $h) {
+            DB::table('stock_reservations')->where('id', $h->id)->update(['status' => 'LIBEREE']);
+            $total += self::milli($h->quantity);
+        }
+
+        return $total;
+    }
+
+    private function availableMilli(int $productId, int $warehouseId): int
+    {
+        return array_sum(array_map(fn ($c) => self::milli($c->qty_available), DB::select('SELECT * FROM fefo_candidates(?, ?)', [$productId, $warehouseId])));
+    }
+
     private function lockWarehouse(int $id): object
     {
         $warehouse = DB::selectOne(

@@ -75,6 +75,17 @@ return [
         'maintenance.report' => ['*'],
         'maintenance.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
         'maintenance.work' => ['TECHNICIEN', 'AGENT_LOG', 'RESP_LOG'],
+
+        // Urgences (URG), au niveau de l'organisation (module actif au
+        // COUSP). Le coordonnateur ouvre et pilote l'opération et seul
+        // il préempte le stock (RG-50) ; la logistique évalue les besoins,
+        // déploie les équipes et suit les expéditions.
+        'emergency.read' => ['*'],
+        'emergency.manage' => ['ADMIN', 'COORD_COUSP', 'DG'],
+        'emergency.contribute' => ['COORD_COUSP', 'RESP_LOG', 'AGENT_LOG'],
+        'emergency.preempt' => ['COORD_COUSP'],
+        'shipment.manage' => ['COORD_COUSP', 'RESP_LOG', 'AGENT_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
+        'shipment.track' => ['COORD_COUSP', 'RESP_LOG', 'AGENT_LOG', 'GEST_STOCK', 'RESP_ENTREPOT', 'CHAUFFEUR'],
     ],
 
     'procurement' => [
@@ -102,6 +113,11 @@ return [
         // (jours) ou cette distance (km).
         'due_soon_days' => 14,
         'due_soon_km' => 1000,
+    ],
+
+    'emergency' => [
+        'hazards' => ['CHOLERA', 'EBOLA', 'MPOX', 'ROUGEOLE', 'COVID19', 'PALUDISME', 'INONDATION', 'DEPLACEMENT', 'AUTRE'],
+        'team_roles' => ['COORDINATION', 'LOGISTIQUE', 'EPIDEMIOLOGIE', 'PRISE_EN_CHARGE', 'LABORATOIRE', 'WASH', 'COMMUNICATION'],
     ],
 
     'requests' => [

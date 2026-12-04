@@ -680,7 +680,8 @@ INSERT INTO request_transitions VALUES
   ('EN_PREPARATION','EXPEDIEE'),
   ('EXPEDIEE','LIVREE'),
   ('LIVREE','PARTIELLEMENT_SERVIE'), ('LIVREE','CLOTUREE'),
-  ('PARTIELLEMENT_SERVIE','EN_PREPARATION'), ('PARTIELLEMENT_SERVIE','CLOTUREE');
+  ('PARTIELLEMENT_SERVIE','EN_PREPARATION'), ('PARTIELLEMENT_SERVIE','CLOTUREE'),
+  ('APPROUVEE','EN_VALIDATION');   -- RG-50 : réservation préemptée, retour en arbitrage (migration 2026_12_03_000003)
 
 CREATE FUNCTION check_request_transition() RETURNS trigger
 LANGUAGE plpgsql AS $$
@@ -1099,6 +1100,9 @@ CREATE TABLE emergency_operations (
   ended_at        TIMESTAMPTZ,
   coordinator_id  BIGINT NOT NULL REFERENCES users(id),
   final_report_attachment_id BIGINT,
+  -- Ajouts du module URG (migration 2026_12_03_000003)
+  closing_notes   TEXT,                                           -- bilan de fin d'intervention (RG-51)
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (status <> 'CLOTUREE' OR ended_at IS NOT NULL)
 );
 
@@ -1145,6 +1149,9 @@ CREATE TABLE shipments (
   dispatched_at   TIMESTAMPTZ,
   delivered_at    TIMESTAMPTZ,
   received_by_name VARCHAR(200),
+  -- Ajouts du module URG (migration 2026_12_03_000003)
+  created_by      BIGINT REFERENCES users(id),
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (request_id IS NOT NULL OR transfer_id IS NOT NULL)
 );
 

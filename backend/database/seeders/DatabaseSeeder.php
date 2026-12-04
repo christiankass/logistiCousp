@@ -15,7 +15,8 @@ use RuntimeException;
  * (ProcurementDemoSeeder), puis des équipements du patrimoine
  * (AssetDemoSeeder), puis des véhicules, chauffeurs et missions
  * (FleetDemoSeeder), puis des tickets et plans de maintenance
- * (MaintenanceDemoSeeder).
+ * (MaintenanceDemoSeeder), puis une opération d'urgence du COUSP avec
+ * ses besoins, équipes, demandes et une expédition (EmergencyDemoSeeder).
  *
  *   php artisan db:seed --database=pgsql_owner
  */
@@ -80,5 +81,6 @@ class DatabaseSeeder extends Seeder
         $this->call(AssetDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(FleetDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(MaintenanceDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
+        $this->call(EmergencyDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
     }
 }

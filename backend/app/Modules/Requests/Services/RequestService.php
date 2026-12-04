@@ -457,9 +457,15 @@ class RequestService
         // Ordre global (entrepôt, produit) : pas d'interblocage entre deux approbations.
         uksort($plan, fn ($a, $b) => [$plan[$a][0], $items[$a]->product_id] <=> [$plan[$b][0], $items[$b]->product_id]);
         [$ttl, $priority] = $this->reservationTerms($request);
+        $operation = $request->emergency_operation_id === null ? null : (int) $request->emergency_operation_id;
         foreach ($plan as $itemId => [$warehouseId, $qty]) {
             if ($qty > 0) {
+                // Le stock retenu pour l'opération (préemption) sert d'abord ses propres demandes.
+                $held = $operation === null ? 0 : $this->stock->releaseOperationHold($operation, $warehouseId, (int) $items[$itemId]->product_id);
                 $this->stock->reserveForRequestItem($itemId, $warehouseId, $qty, $userId, $ttl, $priority, $request->needed_by ?? now()->toDateString());
+                if ($held > $qty) {
+                    $this->stock->preemptForOperation($operation, $warehouseId, (int) $items[$itemId]->product_id, $held - $qty, $userId, $ttl, false);
+                }
             }
         }
         foreach ($items as $itemId => $item) {
@@ -507,6 +513,20 @@ class RequestService
             $total += ($milli / 1000) * (float) ($price ?? 0);
         }
         DB::table('purchase_requests')->where('id', $prId)->update(['estimated_amount' => round($total, 2)]);
+    }
+
+    /**
+     * RG-50 : demande privée de sa réservation par une préemption
+     * d'urgence. Elle revient à la dernière étape de son circuit, où le
+     * valideur décide à nouveau sur le stock disponible.
+     */
+    public function returnToArbitration(int $requestId, string $reason): void
+    {
+        $step = DB::table('approvals as a')->join('workflow_steps as st', 'st.id', '=', 'a.workflow_step_id')
+            ->where(['a.document_type' => self::DOCUMENT_TYPE, 'a.document_id' => $requestId])
+            ->orderByDesc('a.id')->value('st.workflow_id');
+        $last = $step === null ? null : DB::table('workflow_steps')->where('workflow_id', $step)->orderByDesc('step_order')->value('id');
+        $this->transition($requestId, 'EN_VALIDATION', $reason, ['current_step_id' => $last, 'approved_at' => null]);
     }
 
     /** Refait les réservations expirées (RG-22) avant préparation ou expédition. */
@@ -608,7 +628,15 @@ class RequestService
             throw $this->rule('preferred_warehouse_id', 'ENTREPOT_INVALIDE');
         }
 
+        // Demande rattachée à une opération d'urgence en cours de la même organisation (RG-50, RG-51).
+        $operation = isset($input['emergency_operation_id']) ? (int) $input['emergency_operation_id'] : null;
+        if ($operation !== null && ! DB::table('emergency_operations')->where(['id' => $operation, 'organization_id' => $orgId])
+            ->whereIn('status', ['PREPARATION', 'ACTIVE', 'DESESCALADE'])->exists()) {
+            throw $this->rule('emergency_operation_id', 'URGENCE_INVALIDE');
+        }
+
         return [
+            'emergency_operation_id' => $operation,
             'destination_site_id' => $site->id,
             'preferred_warehouse_id' => $warehouseId,
             'priority' => $input['priority'] ?? 'NORMALE',

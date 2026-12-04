@@ -120,6 +120,13 @@ export function Dashboard() {
               </Link>
             </p>
           )}
+          {user.modules.some((m) => m.code === "URG") && ["emergency.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/emergencies" className="button-link">
+                {t("openEmergencies")}
+              </Link>
+            </p>
+          )}
           <p className="muted">{t("comingSoon")}</p>
         </section>
 

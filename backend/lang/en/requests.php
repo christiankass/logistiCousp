@@ -10,6 +10,7 @@ return [
         'LIGNES_REQUISES' => 'Add at least one line before submitting the request.',
         'PRODUIT_INVALIDE' => 'Unknown or inactive product.',
         'PRODUIT_EN_DOUBLE' => 'This product is already on another line of the request.',
+        'URGENCE_INVALIDE' => 'The emergency operation is unknown, closed or belongs to another organisation.',
         'SITE_INVALIDE' => 'The destination site is unknown, inactive or belongs to another organization.',
         'ENTREPOT_INVALIDE' => 'This warehouse is unknown, inactive or belongs to another organization.',
         'ORGANISATION_DIFFERENTE' => 'The department must belong to the same organization as the request.',

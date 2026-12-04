@@ -56,7 +56,8 @@
     "openProcurement": "Ouvrir l'approvisionnement",
     "openAssets": "Ouvrir le patrimoine",
     "openFleet": "Ouvrir le parc automobile",
-    "openMaintenance": "Maintenance"
+    "openMaintenance": "Maintenance",
+    "openEmergencies": "Urgences COUSP"
   },
   "Stock": {
     "loading": "Chargement…",
@@ -1172,6 +1173,246 @@
       "hint": "Indiquez au moins une périodicité. Sans date ni kilométrage du dernier entretien, l'échéance part d'aujourd'hui ou du compteur actuel.",
       "submit": "Créer le plan",
       "created": "Plan « {name} » créé."
+    }
+  },
+  "Emergency": {
+    "loading": "Chargement…",
+    "networkError": "Le serveur ne répond pas. Vérifiez votre connexion puis réessayez.",
+    "nav": {
+      "label": "Menu Urgences",
+      "home": "Accueil",
+      "operations": "Opérations",
+      "shipments": "Expéditions",
+      "new": "Ouvrir une opération"
+    },
+    "status": {
+      "PREPARATION": "Préparation",
+      "ACTIVE": "Active",
+      "DESESCALADE": "Désescalade",
+      "CLOTUREE": "Clôturée"
+    },
+    "shipmentStatus": {
+      "PREPAREE": "Préparée",
+      "EN_TRANSIT": "En transit",
+      "LIVREE": "Livrée",
+      "LIVREE_AVEC_ECART": "Livrée avec écart",
+      "PERDUE": "Perdue"
+    },
+    "hazard": {
+      "CHOLERA": "Choléra",
+      "EBOLA": "Ebola",
+      "MPOX": "Mpox",
+      "ROUGEOLE": "Rougeole",
+      "COVID19": "COVID-19",
+      "PALUDISME": "Paludisme",
+      "INONDATION": "Inondation",
+      "DEPLACEMENT": "Déplacement de population",
+      "AUTRE": "Autre"
+    },
+    "teamRole": {
+      "COORDINATION": "Coordination",
+      "LOGISTIQUE": "Logistique",
+      "EPIDEMIOLOGIE": "Épidémiologie",
+      "PRISE_EN_CHARGE": "Prise en charge",
+      "LABORATOIRE": "Laboratoire",
+      "WASH": "Eau, hygiène, assainissement",
+      "COMMUNICATION": "Communication des risques"
+    },
+    "requestStatus": {
+      "BROUILLON": "Brouillon",
+      "SOUMISE": "Soumise",
+      "EN_VALIDATION": "En validation",
+      "APPROUVEE": "Approuvée",
+      "EN_PREPARATION": "En préparation",
+      "EXPEDIEE": "Expédiée",
+      "LIVREE": "Livrée",
+      "PARTIELLEMENT_SERVIE": "Partiellement servie",
+      "CLOTUREE": "Clôturée",
+      "REJETEE": "Rejetée",
+      "ANNULEE": "Annulée"
+    },
+    "list": {
+      "title": "Opérations d'urgence",
+      "intro": "Riposte aux épidémies et catastrophes : besoins, stocks réservés, équipes et acheminements.",
+      "statusFilter": "Statut",
+      "open": "En cours",
+      "allStatuses": "Tous les statuts",
+      "empty": "Aucune opération.",
+      "since": "Depuis le {date}",
+      "coordinator": "Coordination : {name}",
+      "counts": "{requests, plural, =0 {aucune demande} one {# demande} other {# demandes}} · {deployed, plural, =0 {personne déployée} one {# personne déployée} other {# personnes déployées}}"
+    },
+    "form": {
+      "title": "Ouvrir une opération d'urgence",
+      "intro": "Le code est généré à partir de l'année, de l'aléa et de la province. Les coordonnateurs COUSP sont prévenus.",
+      "organization": "Organisation",
+      "choose": "— Choisir —",
+      "name": "Intitulé",
+      "namePlaceholder": "Ex. Riposte choléra Kinshasa",
+      "hazard": "Aléa",
+      "province": "Province",
+      "phase": "Phase de départ",
+      "zone": "Zone concernée",
+      "zonePlaceholder": "Zones de santé, localités…",
+      "effect": "À l'ouverture, vous pourrez saisir les besoins, réserver le stock (préemption) et déployer les équipes.",
+      "sending": "Envoi…",
+      "submit": "Ouvrir l'opération"
+    },
+    "detail": {
+      "back": "Opérations",
+      "hazard": "Aléa",
+      "province": "Province",
+      "coordinator": "Coordination",
+      "started": "Début",
+      "ended": "Fin",
+      "zone": "Zone",
+      "closingNotes": "Notes de clôture",
+      "report": "Rapport de l'opération"
+    },
+    "needs": {
+      "title": "Besoins et couverture",
+      "intro": "Quantités nécessaires à la riposte, comparées aux demandes, approbations et expéditions.",
+      "empty": "Aucun besoin saisi.",
+      "product": "Article",
+      "needed": "Besoin",
+      "requested": "Demandé",
+      "approved": "Approuvé",
+      "shipped": "Expédié",
+      "held": "Réservé",
+      "coverage": "Couverture",
+      "stock": "Stock disponible",
+      "stockLine": "{warehouse} : {available}",
+      "preemptable": "{qty} préemptables",
+      "deleted": "Besoin {product} supprimé.",
+      "delete": "Supprimer",
+      "add": "Ajouter ou modifier un besoin",
+      "choose": "— Choisir —",
+      "addHint": "Saisir un article déjà listé remplace sa quantité.",
+      "submit": "Enregistrer",
+      "saved": "Besoin {product} enregistré."
+    },
+    "holds": {
+      "title": "Stock réservé pour l'opération",
+      "line": "{qty} {unit} de {product} à {warehouse}",
+      "until": "jusqu'au {date}"
+    },
+    "resources": {
+      "requests": "Demandes liées",
+      "missions": "Missions",
+      "shipments": "Expéditions",
+      "none": "Aucune pour l'instant.",
+      "newShipment": "Nouvelle expédition"
+    },
+    "team": {
+      "title": "Équipes déployées",
+      "empty": "Personne n'est déployé.",
+      "member": "Personne",
+      "role": "Rôle",
+      "period": "Période",
+      "deployed": "Déployé",
+      "range": "Du {from} au {to}",
+      "since": "Depuis le {from}",
+      "released": "{name} libéré(e).",
+      "release": "Libérer",
+      "saved": "{name} déployé(e).",
+      "add": "Déployer une personne",
+      "from": "Du",
+      "to": "Au (facultatif)",
+      "submit": "Déployer"
+    },
+    "phase": {
+      "title": "Phase de l'opération",
+      "done": "Opération passée en « {status} ».",
+      "to": {
+        "PREPARATION": "Revenir en préparation",
+        "ACTIVE": "Activer la riposte",
+        "DESESCALADE": "Passer en désescalade"
+      },
+      "closingNotes": "Notes de clôture",
+      "closingPlaceholder": "Bilan, leçons apprises, stocks restants (10 caractères minimum)…",
+      "close": "Clôturer l'opération"
+    },
+    "preempt": {
+      "title": "Préempter du stock (RG-50)",
+      "intro": "Réserve en priorité absolue du stock pour l'opération. Si le disponible ne suffit pas, les réservations de demandes ordinaires approuvées sont libérées et ces demandes repassent en arbitrage.",
+      "product": "Article",
+      "warehouse": "Entrepôt",
+      "quantity": "Quantité",
+      "capacity": "Disponible : {available} {unit} · préemptable sur des demandes ordinaires : {preemptable} {unit}",
+      "submit": "Préempter",
+      "done": "{held} {unit} réservés pour l'opération.",
+      "doneWithRequests": "{held} {unit} réservés pour l'opération. Demandes renvoyées en arbitrage : {requests}."
+    },
+    "mobilize": {
+      "title": "Mobiliser le stock",
+      "intro": "Crée une demande urgente pour les quantités restant à couvrir, soumise immédiatement au circuit de validation.",
+      "department": "Service demandeur",
+      "warehouse": "Entrepôt préféré",
+      "justification": "Justification",
+      "justificationPlaceholder": "Situation, populations touchées…",
+      "noNeeds": "Tous les besoins sont déjà couverts par des demandes.",
+      "items": "Quantités à demander",
+      "remaining": "reste {qty} {unit}",
+      "submit": "Créer la demande urgente",
+      "done": "Demande {number} créée et soumise."
+    },
+    "report": {
+      "back": "Retour à l'opération",
+      "print": "Imprimer",
+      "title": "Rapport d'opération {code}",
+      "period": "Période",
+      "generated": "Généré le",
+      "requests": "Demandes",
+      "stockValue": "Valeur du stock expédié",
+      "missions": "Missions",
+      "distance": "{km} km parcourus",
+      "team": "Personnes déployées",
+      "personDays": "{days} personnes-jours",
+      "needs": "Besoins et couverture",
+      "fuel": "Carburant",
+      "fuelLine": "{liters} L · {cost}",
+      "shipments": "Expéditions par statut"
+    },
+    "shipments": {
+      "title": "Expéditions",
+      "intro": "Acheminement des demandes approuvées jusqu'à leur réception, avec les points de passage.",
+      "empty": "Aucune expédition.",
+      "number": "Expédition",
+      "status": "Statut",
+      "request": "Demande",
+      "destination": "Destination",
+      "transport": "Transport",
+      "lastLocation": "Dernière position",
+      "dispatched": "Départ",
+      "waybill": "Lettre de voiture",
+      "create": "Créer une expédition",
+      "noCandidates": "Aucune demande approuvée n'attend d'expédition.",
+      "choose": "— Choisir —",
+      "mission": "Mission du parc",
+      "noMission": "Pas de mission (transporteur externe)",
+      "carrier": "Transporteur",
+      "createHint": "Indiquez une mission du parc automobile ou, à défaut, le transporteur.",
+      "submit": "Créer l'expédition"
+    },
+    "shipment": {
+      "back": "Expéditions",
+      "operation": "Opération",
+      "delivered": "Livraison",
+      "receivedBy": "Réceptionné par",
+      "items": "Contenu",
+      "timeline": "Suivi",
+      "record": "Enregistrer un point de suivi",
+      "newStatus": "Étape",
+      "checkpoint": "Point de passage",
+      "location": "Lieu",
+      "locationPlaceholder": "Ville, poste, entrepôt…",
+      "locate": "Utiliser ma position",
+      "located": "Position : {lat}, {lng}",
+      "noGeolocation": "Position indisponible sur cet appareil.",
+      "note": "Note (facultatif)",
+      "noteRequired": "Description de l'écart ou de la perte",
+      "submit": "Enregistrer",
+      "saved": "Étape « {status} » enregistrée."
     }
   }
 }
