@@ -3,6 +3,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { NotificationBell } from "@/components/socle/NotificationBell";
 import { resolveLocale, routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -40,7 +41,10 @@ export default async function LocaleLayout({ children, params }: Props) {
             <div>
               <strong>{t("name")}</strong> <span className="muted">{t("organizations")}</span>
             </div>
-            <LanguageSwitcher />
+            <div className="topbar-actions">
+              <NotificationBell />
+              <LanguageSwitcher />
+            </div>
           </header>
           <main className="container">{children}</main>
         </NextIntlClientProvider>

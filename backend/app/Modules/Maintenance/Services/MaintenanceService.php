@@ -6,6 +6,7 @@ use App\Modules\Assets\Services\AssetService;
 use App\Modules\Assets\Support\AssetAccess;
 use App\Modules\Core\Exceptions\ApiProblem;
 use App\Modules\Core\Support\Access;
+use App\Modules\Core\Support\Notifier;
 use App\Modules\Fleet\Services\VehicleService;
 use App\Modules\Fleet\Support\FleetAccess;
 use App\Modules\Maintenance\Support\MaintenanceAccess;
@@ -43,6 +44,7 @@ class MaintenanceService
         private readonly FleetAccess $fleetAccess,
         private readonly StockService $stock,
         private readonly Access $stockAccess,
+        private readonly Notifier $notifier,
     ) {}
 
     /**
@@ -92,6 +94,11 @@ class MaintenanceService
                 'technician_id' => $technician, 'external_provider' => $provider === '' ? null : $provider,
                 'scheduled_for' => $input['scheduled_for'] ?? null, 'status' => 'AFFECTE',
             ]);
+            if ($technician !== null && (int) $technician !== $userId) {
+                $this->notifier->send([(int) $technician], 'MAINTENANCE', 'maintenance.assigned',
+                    ['number' => $ticket->number, 'target' => $this->targetLabel($ticket), 'description' => mb_substr((string) $ticket->description, 0, 200)],
+                    "/maintenance/{$id}", $ticket->priority === 'CRITIQUE' ? 'CRITIQUE' : 'INFO');
+            }
         });
     }
 
@@ -195,6 +202,16 @@ class MaintenanceService
                 'status' => 'RESOLU', 'resolution_notes' => trim($notes), 'labor_cost' => $laborCost, 'currency' => $currency,
                 'resolved_at' => now(), 'resolved_by' => $userId, 'status_reason' => null,
             ], fn ($v, $k) => $v !== null || $k === 'status_reason', ARRAY_FILTER_USE_BOTH));
+            // RG-45 : un gestionnaire du site, autre que l'intervenant, valide.
+            $site = $this->access->siteOf($ticket);
+            $managers = array_values(array_filter(
+                $this->notifier->usersWithRoles((int) $ticket->organization_id, $this->stockAccess->rolesFor('maintenance.manage')),
+                fn (int $id) => $id !== $userId && $id !== (int) $ticket->technician_id && $this->access->canOnSite($id, $site, 'maintenance.manage'),
+            ));
+            $this->notifier->send($managers, 'MAINTENANCE', 'maintenance.resolved',
+                ['number' => $ticket->number, 'target' => $this->targetLabel($ticket),
+                    'technician' => (string) DB::table('users')->where('id', $userId)->value('full_name')],
+                "/maintenance/{$id}");
         });
     }
 
@@ -501,6 +518,14 @@ class MaintenanceService
             ->orderByRaw("CASE r.code WHEN 'RESP_LOG' THEN 0 ELSE 1 END")->orderBy('u.id')->value('u.id');
 
         return $id === null ? null : (int) $id;
+    }
+
+    /** N° d'inventaire ou plaque du bien, pour les notifications. */
+    private function targetLabel(object $ticket): string
+    {
+        return $ticket->asset_id !== null
+            ? (string) DB::table('assets')->where('id', $ticket->asset_id)->value('inventory_number')
+            : (string) DB::table('vehicles')->where('id', $ticket->vehicle_id)->value('plate_number');
     }
 
     private function label(mixed $name): string

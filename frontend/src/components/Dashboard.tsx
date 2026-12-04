@@ -127,6 +127,20 @@ export function Dashboard() {
               </Link>
             </p>
           )}
+          {user.modules.some((m) => m.code === "SOC") && ["audit.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/admin/audit" className="button-link">
+                {t("openAudit")}
+              </Link>
+            </p>
+          )}
+          {user.modules.some((m) => m.code === "SOC") && ["workflow.manage"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/admin/workflows" className="button-link">
+                {t("openWorkflows")}
+              </Link>
+            </p>
+          )}
           <p className="muted">{t("comingSoon")}</p>
         </section>
 

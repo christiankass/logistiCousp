@@ -171,3 +171,20 @@ td.num input { width: 6rem; text-align: right; }
   .no-print, nav, header { display: none !important; }
   .card { break-inside: avoid; }
 }
+
+/* Socle : cloche, notifications, journal d'audit, circuits */
+.topbar-actions { display: flex; gap: 0.75rem; align-items: center; }
+.bell { position: relative; display: inline-flex; padding: 0.3rem; color: var(--accent); border-radius: 999px; }
+.bell-count { position: absolute; top: -0.2rem; right: -0.45rem; min-width: 1.15rem; padding: 0 0.3rem; border-radius: 999px;
+  background: var(--fail); color: #fff; font-size: 0.7rem; font-weight: 700; line-height: 1.15rem; text-align: center; }
+.notifications { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.notifications li p { margin: 0.2rem 0; }
+.notifications li.unread { border-left: 4px solid var(--accent); }
+.notifications li.read { opacity: 0.75; }
+table.audit td { vertical-align: top; }
+.nowrap { white-space: nowrap; }
+.changes { margin: 0; padding-left: 1rem; font-size: 0.85rem; }
+.changes del { color: var(--fail); }
+.changes ins { color: var(--ok); text-decoration: none; }
+.steps { padding-left: 1.25rem; }
+.card.inactive { opacity: 0.7; }

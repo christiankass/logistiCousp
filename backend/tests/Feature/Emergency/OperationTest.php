@@ -54,7 +54,7 @@ class OperationTest extends EmergencyTestCase
         // La demande ordinaire repasse en arbitrage, son auteur est prévenu.
         $this->as($this->field)->getJson("/api/v1/requests/{$victim}")->assertJsonPath('data.status', 'EN_VALIDATION');
         $this->assertSame(0.0, (float) $this->owner(fn () => DB::table('request_items')->where('request_id', $victim)->value('qty_reserved')));
-        $this->assertSame('emergency.preempted', $this->notificationsOf($this->field)[0]->template_key);
+        $this->assertSame(['request.approved', 'emergency.preempted'], array_column($this->notificationsOf($this->field), 'template_key'));
         $this->assertSame(50.0, $this->reservedQty($this->whCousp, $this->gloves));
 
         // La demande d'urgence puise dans le stock retenu ; le reliquat reste retenu.

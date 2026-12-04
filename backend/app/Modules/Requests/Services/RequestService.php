@@ -3,6 +3,7 @@
 namespace App\Modules\Requests\Services;
 
 use App\Modules\Core\Exceptions\ApiProblem;
+use App\Modules\Core\Support\Notifier;
 use App\Modules\Core\Workflow\WorkflowService;
 use App\Modules\Requests\Support\RequestAccess;
 use App\Modules\Stock\Services\StockService;
@@ -35,6 +36,7 @@ class RequestService
         private readonly RequestAccess $access,
         private readonly WorkflowService $workflow,
         private readonly StockService $stock,
+        private readonly Notifier $notifier,
     ) {}
 
     /**
@@ -152,6 +154,7 @@ class RequestService
                 if ($next !== null) {
                     // Niveau suivant : le statut reste EN_VALIDATION.
                     DB::table('logistics_requests')->where('id', $requestId)->update(['current_step_id' => $next->id]);
+                    $this->notifyApprovers($requestId);
 
                     return;
                 }
@@ -706,6 +709,42 @@ class RequestService
         DB::select("SELECT set_config('app.transition_reason', ?, true)", [$reason ?? '']);
         DB::table('logistics_requests')->where('id', $requestId)->update(['status' => $to] + $extra);
         DB::select("SELECT set_config('app.transition_reason', '', true)");
+        $this->notifyTransition($requestId, $to, $reason);
+    }
+
+    /** Notifications du circuit : valideurs de l'étape en cours, puis demandeur à chaque décision. */
+    private function notifyTransition(int $requestId, string $to, ?string $reason): void
+    {
+        if ($to === 'EN_VALIDATION') {
+            $this->notifyApprovers($requestId);
+
+            return;
+        }
+        $template = ['APPROUVEE' => 'approved', 'REJETEE' => 'rejected', 'BROUILLON' => 'returned', 'EXPEDIEE' => 'shipped'][$to] ?? null;
+        if ($template === null) {
+            return;
+        }
+        $request = DB::table('logistics_requests')->where('id', $requestId)->first(['number', 'requester_id']);
+        $this->notifier->send([(int) $request->requester_id], 'VALIDATION', "request.{$template}",
+            ['number' => $request->number, 'reason' => $reason ?? '—'], "/requests/{$requestId}",
+            $to === 'REJETEE' ? 'ATTENTION' : 'INFO');
+    }
+
+    /** Prévient les utilisateurs qui peuvent décider sur l'étape en cours (périmètre compris). */
+    public function notifyApprovers(int $requestId): void
+    {
+        $request = DB::table('logistics_requests as lr')->join('users as u', 'u.id', '=', 'lr.requester_id')
+            ->join('sites as s', 's.id', '=', 'lr.destination_site_id')->join('workflow_steps as st', 'st.id', '=', 'lr.current_step_id')
+            ->where('lr.id', $requestId)->where('lr.status', 'EN_VALIDATION')
+            ->first(['lr.number', 'lr.current_step_id', 'lr.emergency_operation_id', 'u.full_name', 's.name as site', 'st.name as step', 'st.approver_role_id']);
+        if ($request === null) {
+            return;
+        }
+        $approvers = DB::table('user_role_scopes')->where('role_id', $request->approver_role_id)->distinct()->orderBy('user_id')->pluck('user_id')
+            ->map(fn ($id) => (int) $id)->filter(fn (int $id) => $this->access->canDecide($id, $requestId))->values()->all();
+        $this->notifier->send($approvers, 'VALIDATION', 'request.to_validate',
+            ['number' => $request->number, 'requester' => $request->full_name, 'destination' => $request->site, 'step' => $request->step],
+            "/requests/{$requestId}", $request->emergency_operation_id !== null ? 'CRITIQUE' : 'ATTENTION');
     }
 
     private function text(mixed $value): ?string

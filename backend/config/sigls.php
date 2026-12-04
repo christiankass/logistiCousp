@@ -86,6 +86,9 @@ return [
         'emergency.preempt' => ['COORD_COUSP'],
         'shipment.manage' => ['COORD_COUSP', 'RESP_LOG', 'AGENT_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
         'shipment.track' => ['COORD_COUSP', 'RESP_LOG', 'AGENT_LOG', 'GEST_STOCK', 'RESP_ENTREPOT', 'CHAUFFEUR'],
+        // Socle : journal d'audit (RG-03) et paramétrage des circuits (RG-04).
+        'audit.read' => ['ADMIN', 'AUDITEUR', 'DG'],
+        'workflow.manage' => ['ADMIN'],
     ],
 
     'procurement' => [

@@ -22,4 +22,36 @@ return [
             'body' => 'L\'expédition :number (:status) a été reçue par :receiver.',
         ],
     ],
+    'request' => [
+        'to_validate' => [
+            'title' => 'Demande :number à valider',
+            'body' => ':requester demande du matériel pour :destination.',
+        ],
+        'approved' => [
+            'title' => 'Demande :number approuvée',
+            'body' => 'Votre demande est approuvée ; le stock est réservé en attendant la préparation.',
+        ],
+        'rejected' => [
+            'title' => 'Demande :number rejetée',
+            'body' => 'Motif : :reason',
+        ],
+        'returned' => [
+            'title' => 'Demande :number renvoyée pour correction',
+            'body' => 'Motif : :reason. Modifiez-la puis soumettez-la de nouveau.',
+        ],
+        'shipped' => [
+            'title' => 'Demande :number expédiée',
+            'body' => 'Le matériel est en route. Confirmez la réception à l\'arrivée.',
+        ],
+    ],
+    'maintenance' => [
+        'assigned' => [
+            'title' => 'Intervention :number affectée',
+            'body' => ':target : :description',
+        ],
+        'resolved' => [
+            'title' => 'Réparation :number à valider',
+            'body' => ':target : réparation déclarée terminée par :technician.',
+        ],
+    ],
 ];

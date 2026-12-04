@@ -22,4 +22,36 @@ return [
             'body' => 'Shipment :number (:status) was received by :receiver.',
         ],
     ],
+    'request' => [
+        'to_validate' => [
+            'title' => 'Request :number to approve',
+            'body' => ':requester is requesting supplies for :destination.',
+        ],
+        'approved' => [
+            'title' => 'Request :number approved',
+            'body' => 'Your request is approved; stock is reserved until it is prepared.',
+        ],
+        'rejected' => [
+            'title' => 'Request :number rejected',
+            'body' => 'Reason: :reason',
+        ],
+        'returned' => [
+            'title' => 'Request :number sent back for changes',
+            'body' => 'Reason: :reason. Edit it and submit it again.',
+        ],
+        'shipped' => [
+            'title' => 'Request :number shipped',
+            'body' => 'The supplies are on their way. Confirm receipt when they arrive.',
+        ],
+    ],
+    'maintenance' => [
+        'assigned' => [
+            'title' => 'Job :number assigned to you',
+            'body' => ':target: :description',
+        ],
+        'resolved' => [
+            'title' => 'Repair :number to validate',
+            'body' => ':target: repair reported as done by :technician.',
+        ],
+    ],
 ];
