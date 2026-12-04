@@ -12,14 +12,14 @@ export const AUDITED = [
   "organizations", "sites", "warehouses", "users", "user_role_scopes", "products", "stock_lots", "stock_balances", "stock_movements",
   "stock_reservations", "inventories", "transfers", "logistics_requests", "request_items", "purchase_requests", "purchase_orders",
   "deliveries", "assets", "asset_assignments", "asset_disposals", "vehicles", "missions", "fuel_records", "maintenance_tickets",
-  "emergency_operations", "approvals", "workflow_definitions", "workflow_steps",
+  "emergency_operations", "approvals", "workflow_definitions", "workflow_steps", "reports",
 ] as const;
 type Audited = (typeof AUDITED)[number];
 const isAudited = (e: string): e is Audited => (AUDITED as readonly string[]).includes(e);
 
 type Filters = { entity: string; entity_id: string; user_id: string; action: string; from: string; to: string };
 const EMPTY: Filters = { entity: "", entity_id: "", user_id: "", action: "", from: "", to: "" };
-const actionTone = { INSERT: "ok", UPDATE: "warn", DELETE: "danger" } as const;
+const actionTone = { INSERT: "ok", UPDATE: "warn", DELETE: "danger", EXPORT: undefined } as const;
 
 function show(value: unknown): string {
   if (value === null || value === undefined) return "∅";

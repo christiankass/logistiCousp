@@ -60,7 +60,8 @@
     "openEmergencies": "Urgences COUSP",
     "openAudit": "Journal d'audit",
     "openWorkflows": "Circuits de validation",
-    "openTransfers": "Transferts et inventaires"
+    "openTransfers": "Transferts et inventaires",
+    "openReports": "Tableaux de bord"
   },
   "Stock": {
     "loading": "Chargement…",
@@ -1456,7 +1457,8 @@
     "action": {
       "INSERT": "Création",
       "UPDATE": "Modification",
-      "DELETE": "Suppression"
+      "DELETE": "Suppression",
+      "EXPORT": "Export"
     },
     "entity": {
       "organizations": "Organisation",
@@ -1486,7 +1488,8 @@
       "emergency_operations": "Opération d'urgence",
       "approvals": "Décision de validation",
       "workflow_definitions": "Circuit de validation",
-      "workflow_steps": "Étape de circuit"
+      "workflow_steps": "Étape de circuit",
+      "reports": "Exports de rapports"
     },
     "audit": {
       "title": "Journal d'audit",
@@ -1699,6 +1702,115 @@
       "rejected": "Transfert rejeté.",
       "cancel": "Annuler le transfert",
       "cancelled": "Transfert annulé."
+    }
+  },
+  "Reports": {
+    "loading": "Chargement…",
+    "networkError": "Le serveur ne répond pas. Vérifiez votre connexion puis réessayez.",
+    "title": "Tableaux de bord",
+    "intro": "Indicateurs logistiques de votre périmètre, filtrables par période, province, site, entrepôt, direction et catégorie.",
+    "filters": "Filtres des indicateurs",
+    "from": "Du",
+    "to": "Au",
+    "all": "Tous",
+    "apply": "Appliquer",
+    "reset": "Réinitialiser",
+    "filter": {
+      "organization_id": "Organisation",
+      "province_id": "Province",
+      "site_id": "Site",
+      "warehouse_id": "Entrepôt",
+      "department_id": "Direction",
+      "category_id": "Catégorie"
+    },
+    "periodNote": "Période du {from} au {to}. Les indicateurs de stock, de parc et d'équipements montrent l'état actuel.",
+    "notAvailable": "Pas de données",
+    "days": "{n, plural, one {# jour} other {# jours}}",
+    "targetAtLeast": "Cible : au moins {value}",
+    "targetAtMost": "Cible : au plus {value}",
+    "snapshot": "État actuel",
+    "period": "Sur la période",
+    "tone": {
+      "ok": "Atteint",
+      "warn": "À surveiller",
+      "danger": "Hors cible"
+    },
+    "indicator": {
+      "stock_availability": "Disponibilité du stock",
+      "stockout": "Taux de rupture",
+      "expiring_value": "Lots expirant sous 90 jours",
+      "request_satisfaction": "Satisfaction des demandes",
+      "processing_time": "Délai moyen de traitement",
+      "fefo_compliance": "Respect FEFO",
+      "fleet_availability": "Disponibilité du parc",
+      "maintenance_rate": "Équipements en panne ou en réparation"
+    },
+    "detail": {
+      "available": "{n} référence(s) disponible(s) sur {total}",
+      "out": "{n} référence(s) en rupture sur {total}",
+      "lots": "{n} lot(s) concerné(s)",
+      "closed": "{n} demande(s) clôturée(s)",
+      "delivered": "{n} demande(s) livrée(s)",
+      "fefo": "{n} sortie(s) conforme(s) sur {total}",
+      "vehicles": "{n} véhicule(s) disponible(s) ou en mission sur {total}",
+      "assets": "{n} équipement(s) sur {total}"
+    },
+    "costs": {
+      "title": "Coût logistique de la période",
+      "purchases": "Achats reçus",
+      "fuel": "Carburant",
+      "maintenance": "Maintenance (main-d'œuvre et pièces)",
+      "empty": "Aucun coût sur la période.",
+      "note": "Montants par devise, sans conversion."
+    },
+    "consumption": {
+      "title": "Consommation de carburant",
+      "type": "Type de véhicule",
+      "vehicles": "Véhicules",
+      "rate": "L/100 km",
+      "empty": "Pas assez de pleins sur la période pour calculer une consommation."
+    },
+    "vehicleType": {
+      "BERLINE": "Berline",
+      "4X4": "4x4",
+      "PICKUP": "Pick-up",
+      "MINIBUS": "Minibus",
+      "CAMION": "Camion",
+      "MOTO": "Moto",
+      "AMBULANCE": "Ambulance",
+      "BATEAU": "Bateau"
+    },
+    "warehouses": {
+      "title": "Stock par entrepôt",
+      "empty": "Aucun entrepôt dans ce périmètre.",
+      "warehouse": "Entrepôt",
+      "references": "Références",
+      "out": "En rupture",
+      "availability": "Disponibilité",
+      "value": "Valeur du stock",
+      "expiring": "Expire sous 90 jours"
+    },
+    "exports": {
+      "title": "Exports",
+      "intro": "Les exports reprennent les filtres appliqués, dans la langue de l'interface, et sont tracés dans le journal d'audit.",
+      "report": {
+        "indicators": "Indicateurs",
+        "warehouses": "Stock par entrepôt",
+        "stock-at-date": "État du stock à une date"
+      },
+      "hint": {
+        "indicators": "Tous les indicateurs ci-dessus, avec leurs cibles.",
+        "warehouses": "Le tableau par entrepôt.",
+        "stock-at-date": "Quantités par lot reconstituées à partir des mouvements (aujourd'hui si aucune date)."
+      },
+      "date": "Date",
+      "format": {
+        "csv": "CSV",
+        "xlsx": "Excel"
+      },
+      "download": "Télécharger {report} au format {format}",
+      "preparing": "Préparation…",
+      "done": "Fichier {name} téléchargé."
     }
   }
 }

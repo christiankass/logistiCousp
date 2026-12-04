@@ -12,7 +12,7 @@ export type AppNotification = {
   link: string | null; read_at: string | null; created_at: string;
 };
 
-export type AuditAction = "INSERT" | "UPDATE" | "DELETE";
+export type AuditAction = "INSERT" | "UPDATE" | "DELETE" | "EXPORT";
 export type AuditEntry = {
   id: number; action: AuditAction; entity: string; entity_id: number | null; organization_code: string | null;
   user: { id: number; full_name: string } | null; ip_address: string | null; request_id: string | null; created_at: string;
