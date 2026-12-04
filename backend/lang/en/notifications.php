@@ -54,4 +54,18 @@ return [
             'body' => ':target: repair reported as done by :technician.',
         ],
     ],
+    'transfer' => [
+        'to_validate' => [
+            'title' => 'Transfer :number to validate',
+            'body' => 'Stock transfer to :destination, waiting for your validation.',
+        ],
+        'shipped' => [
+            'title' => 'Transfer :number on its way',
+            'body' => 'Stock is arriving from :source. Receive it and report any differences.',
+        ],
+        'discrepancy' => [
+            'title' => 'Difference on receipt of transfer :number',
+            'body' => 'The recipient received a different quantity from what was shipped; the reason is on the transfer.',
+        ],
+    ],
 ];

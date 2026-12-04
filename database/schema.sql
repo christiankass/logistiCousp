@@ -550,7 +550,10 @@ CREATE TABLE inventories (
   closed_at       TIMESTAMPTZ,
   created_by      BIGINT NOT NULL REFERENCES users(id),
   validated_by    BIGINT REFERENCES users(id),
-  CHECK (validated_by IS NULL OR validated_by <> created_by)   -- RG-02
+  CHECK (validated_by IS NULL OR validated_by <> created_by),  -- RG-02
+  notes           TEXT,
+  submitted_at    TIMESTAMPTZ,
+  status_reason   TEXT
 );
 CREATE UNIQUE INDEX inventories_one_open_per_wh ON inventories(warehouse_id) WHERE status IN ('OUVERT','COMPTAGE','A_VALIDER');
 
@@ -563,7 +566,8 @@ CREATE TABLE inventory_lines (
   counted_by    BIGINT REFERENCES users(id),
   counted_at    TIMESTAMPTZ,
   variance_reason TEXT,
-  UNIQUE (inventory_id, lot_id)
+  UNIQUE (inventory_id, lot_id),
+  unit_cost     NUMERIC(16,4) CHECK (unit_cost >= 0)           -- coût moyen à l'ouverture, pour valoriser l'écart
 );
 
 -- Transferts entre entrepôts (RG-16)
@@ -581,7 +585,13 @@ CREATE TABLE transfers (
   received_at           TIMESTAMPTZ,
   created_by            BIGINT NOT NULL REFERENCES users(id),
   created_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (source_warehouse_id <> dest_warehouse_id)
+  CHECK (source_warehouse_id <> dest_warehouse_id),
+  validated_by          BIGINT REFERENCES users(id),
+  shipped_by            BIGINT REFERENCES users(id),
+  received_by           BIGINT REFERENCES users(id),
+  notes                 TEXT,
+  status_reason         TEXT,
+  CONSTRAINT transfers_validator_check CHECK (validated_by IS NULL OR validated_by <> created_by)  -- RG-02
 );
 
 CREATE TABLE transfer_lines (
@@ -591,7 +601,8 @@ CREATE TABLE transfer_lines (
   qty_shipped   NUMERIC(14,3) NOT NULL CHECK (qty_shipped > 0),
   qty_received  NUMERIC(14,3) CHECK (qty_received >= 0),
   discrepancy_reason TEXT,
-  CHECK (qty_received IS NULL OR qty_received = qty_shipped OR discrepancy_reason IS NOT NULL)
+  CHECK (qty_received IS NULL OR qty_received = qty_shipped OR discrepancy_reason IS NOT NULL),
+  unit_cost     NUMERIC(16,4) CHECK (unit_cost >= 0)           -- coût moyen à l'expédition, repris à l'entrée (RG-16)
 );
 
 -- ---------------------------------------------------------------------
@@ -1383,6 +1394,15 @@ SELECT s.organization_id, s.warehouse_id, s.product_id, 'ATTENTION', 'PEREMPTION
    AND s.expiry_date IS NOT NULL
    AND s.expiry_date < CURRENT_DATE + COALESCE(t.expiry_alert_days, 90);
 
+-- Entrepôts actifs de toutes les organisations, pour choisir la destination
+-- d'un transfert (INSP <-> COUSP). Vue du propriétaire : hors RLS.
+CREATE VIEW v_transfer_warehouses AS
+SELECT w.id, w.code, w.name, w.organization_id, o.code AS organization_code, w.site_id
+  FROM warehouses w
+  JOIN organizations o ON o.id = w.organization_id
+  JOIN sites s ON s.id = w.site_id
+ WHERE w.is_active AND s.is_active AND o.is_active;
+
 -- ---------------------------------------------------------------------
 -- 14. Fonctions métier de référence (cf. docs/05-algorithmes.md)
 -- ---------------------------------------------------------------------
@@ -1533,6 +1553,12 @@ BEGIN
     EXECUTE format('CREATE POLICY %I_org_isolation ON %I USING (organization_id = ANY (current_org_ids())) WITH CHECK (organization_id = ANY (current_org_ids()))', t, t);
   END LOOP;
 END $$;
+
+-- Un transfert entre organisations est visible de l'expéditeur et du destinataire (RG-16).
+DROP POLICY transfers_org_isolation ON transfers;
+CREATE POLICY transfers_org_isolation ON transfers
+  USING (organization_id = ANY (current_org_ids()) OR dest_organization_id = ANY (current_org_ids()))
+  WITH CHECK (organization_id = ANY (current_org_ids()) OR dest_organization_id = ANY (current_org_ids()));
 
 -- ---------------------------------------------------------------------
 -- 16. Données de référence minimales

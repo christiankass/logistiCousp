@@ -388,7 +388,7 @@ class StockService
         return array_sum(array_map(fn ($c) => self::milli($c->qty_available), DB::select('SELECT * FROM fefo_candidates(?, ?)', [$productId, $warehouseId])));
     }
 
-    private function lockWarehouse(int $id): object
+    public function lockWarehouse(int $id): object
     {
         $warehouse = DB::selectOne(
             'SELECT w.*, s.is_active AS site_active FROM warehouses w JOIN sites s ON s.id = w.site_id WHERE w.id = ? FOR UPDATE OF w',
@@ -406,7 +406,7 @@ class StockService
         return $warehouse;
     }
 
-    private function product(int $id, string $field): object
+    public function product(int $id, string $field): object
     {
         $product = DB::table('products')->where('id', $id)->first();
         if ($product === null || ! $product->is_active) {
@@ -509,7 +509,7 @@ class StockService
      * @param  \Closure(): T  $operation
      * @return T
      */
-    private function guard(\Closure $operation): mixed
+    public function guard(\Closure $operation): mixed
     {
         try {
             return DB::transaction($operation);

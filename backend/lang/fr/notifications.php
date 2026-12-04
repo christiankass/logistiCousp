@@ -54,4 +54,18 @@ return [
             'body' => ':target : réparation déclarée terminée par :technician.',
         ],
     ],
+    'transfer' => [
+        'to_validate' => [
+            'title' => 'Transfert :number à valider',
+            'body' => 'Transfert de stock vers :destination, en attente de votre validation.',
+        ],
+        'shipped' => [
+            'title' => 'Transfert :number en route',
+            'body' => 'Du stock arrive de :source. Réceptionnez-le et déclarez les écarts éventuels.',
+        ],
+        'discrepancy' => [
+            'title' => 'Écart à la réception du transfert :number',
+            'body' => 'Le destinataire a reçu une quantité différente de l\'expédié ; le motif est indiqué sur le transfert.',
+        ],
+    ],
 ];

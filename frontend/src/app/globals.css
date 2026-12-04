@@ -188,3 +188,9 @@ table.audit td { vertical-align: top; }
 .changes ins { color: var(--ok); text-decoration: none; }
 .steps { padding-left: 1.25rem; }
 .card.inactive { opacity: 0.7; }
+
+/* Stocks : inventaires et transferts */
+.alert-text { color: var(--fail); }
+.checklist { display: grid; gap: 0.25rem 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.line { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin-bottom: 0.5rem; }
+.line label { flex: 1 1 12rem; }

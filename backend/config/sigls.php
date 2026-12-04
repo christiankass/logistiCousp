@@ -27,6 +27,16 @@ return [
         'stock.issue' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
         'stock.reverse' => ['ADMIN', 'RESP_LOG', 'RESP_ENTREPOT'],
         'catalog.manage' => ['ADMIN', 'RESP_LOG'],
+        // Inventaires (RG-17) : ouverture et comptage, validation par un
+        // autre utilisateur, visa financier au-delà du seuil de valeur.
+        'inventory.manage' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT', 'AGENT_LOG'],
+        'inventory.validate' => ['ADMIN', 'RESP_LOG', 'RESP_ENTREPOT'],
+        'inventory.finance' => ['ADMIN', 'RESP_FIN'],
+        // Transferts (RG-16) : création, validation par le responsable de
+        // l'entrepôt source ; l'expédition demande stock.issue sur la source,
+        // la réception stock.receive sur la destination.
+        'transfer.create' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
+        'transfer.validate' => ['ADMIN', 'RESP_LOG', 'RESP_ENTREPOT'],
 
         // Demandes logistiques (DEM). La lecture suit le périmètre de chaque
         // rôle ; la validation suit le rôle de l'étape du circuit (RG-04).
@@ -89,6 +99,14 @@ return [
         // Socle : journal d'audit (RG-03) et paramétrage des circuits (RG-04).
         'audit.read' => ['ADMIN', 'AUDITEUR', 'DG'],
         'workflow.manage' => ['ADMIN'],
+    ],
+
+    'stock' => [
+        // US-704 : au-delà de cette valeur absolue d'écarts (USD), le
+        // responsable financier valide l'inventaire.
+        'inventory_finance_threshold' => (float) env('SIGLS_INVENTORY_FINANCE_THRESHOLD', 1000),
+        // US-604 : transferts en transit depuis plus de N jours signalés.
+        'transfer_late_days' => 5,
     ],
 
     'procurement' => [
