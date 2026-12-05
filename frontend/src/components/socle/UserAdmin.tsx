@@ -130,7 +130,7 @@ export function UserAdmin() {
                       </span>
                     ))}
                   </td>
-                  <td><Badge tone={STATUS_TONE[u.status]}>{t(`userStatus.${u.status}`)}</Badge></td>
+                  <td><StatusBadges t={t} user={u} /></td>
                   <td className="small">{u.last_login_at ? format.dateTime(new Date(u.last_login_at), { dateStyle: "short", timeStyle: "short" }) : t("users.never")}</td>
                   <td>
                     <button type="button" className="secondary small" onClick={() => { setNotice(null); setSelected(u); }}>
@@ -148,6 +148,22 @@ export function UserAdmin() {
 }
 
 type T = ReturnType<typeof useTranslations<"Socle">>;
+
+/** Statut du compte, motif d'une suspension automatique et mot de passe provisoire. */
+function StatusBadges({ t, user }: { t: T; user: AdminUser }) {
+  const inactive = user.status === "SUSPENDU" && user.status_reason === "INACTIVITE";
+  return (
+    <>
+      <Badge tone={STATUS_TONE[user.status]}>{inactive ? t("users.suspendedInactive") : t(`userStatus.${user.status}`)}</Badge>
+      {user.must_change_password && (
+        <>
+          {" "}
+          <Badge>{t("users.temporaryPassword")}</Badge>
+        </>
+      )}
+    </>
+  );
+}
 
 function scopeText(t: T, type: ScopeType, label: string | null): string {
   return type === "PLATEFORME" || !label ? t(`scopeType.${type}`) : `${label} (${t(`scopeType.${type}`).toLowerCase()})`;
@@ -360,7 +376,7 @@ function UserEditor({ ctx, options, user, onClose, onSaved }: {
   return (
     <section className="card">
       <h2>
-        {user.full_name} <Badge>{user.organization.code}</Badge> <Badge tone={STATUS_TONE[user.status]}>{t(`userStatus.${user.status}`)}</Badge>
+        {user.full_name} <Badge>{user.organization.code}</Badge> <StatusBadges t={t} user={user} />
       </h2>
       <Alerts error={error} />
       <form className="form-grid" onSubmit={save}>
@@ -378,6 +394,7 @@ function UserEditor({ ctx, options, user, onClose, onSaved }: {
         </label>
         <label>
           {t("users.newPassword")}
+          {user.must_change_password && <span className="small muted">{t("users.temporaryPasswordHint")}</span>}
           <input type="password" minLength={12} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("users.keepPassword")} />
         </label>
         <div className="wide">

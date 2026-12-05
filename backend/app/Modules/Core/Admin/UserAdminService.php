@@ -18,6 +18,10 @@ use Illuminate\Support\Facades\Hash;
  * - Un compte n'est jamais supprimé : il est suspendu ou désactivé, son
  *   historique reste (RG-05). Suspendre, désactiver ou changer le mot de
  *   passe révoque les jetons en cours.
+ * - Un mot de passe fixé par l'administrateur (création ou réinitialisation)
+ *   est provisoire : l'utilisateur doit le changer à sa connexion suivante.
+ * - Tout changement de statut note sa date et son motif : une réactivation
+ *   redonne au compte 90 jours avant la suspension pour inactivité (RG-05).
  * - Un administrateur ne peut ni se désactiver lui-même ni retirer ses
  *   propres rôles d'administrateur (on ne se coupe pas l'accès).
  * - Les modifications entrent au journal d'audit par les triggers des
@@ -94,6 +98,7 @@ class UserAdminService
                 'preferred_locale' => $input['preferred_locale'] ?? config('sigls.default_locale'),
                 'password_hash' => Hash::make($input['password']),
                 'password_changed_at' => now(),
+                'must_change_password' => true,
                 'status' => 'ACTIF',
             ]);
             foreach ($input['roles'] ?? [] as $i => $role) {
@@ -137,11 +142,15 @@ class UserAdminService
                     throw $this->rule('status', 'ACTION_SUR_SOI');
                 }
                 $row['status'] = $input['status'];
+                $row['status_changed_at'] = now();
+                $row['status_reason'] = $input['status'] === 'ACTIF' ? null : 'ADMINISTRATEUR';
                 $revoke = $input['status'] !== 'ACTIF';
             }
             if (isset($input['password'])) {
                 $row['password_hash'] = Hash::make($input['password']);
                 $row['password_changed_at'] = now();
+                // Mot de passe provisoire, sauf si l'administrateur change le sien.
+                $row['must_change_password'] = (int) $user->id !== $adminId;
                 $revoke = $revoke || (int) $user->id !== $adminId;
             }
             if ($row !== []) {

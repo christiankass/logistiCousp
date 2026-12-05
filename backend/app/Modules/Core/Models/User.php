@@ -18,6 +18,8 @@ use Laravel\Sanctum\HasApiTokens;
  * @property CarbonImmutable|null $last_login_at
  * @property string $preferred_locale
  * @property string $status
+ * @property string|null $status_reason
+ * @property bool $must_change_password
  */
 class User extends Authenticatable
 {
@@ -40,6 +42,8 @@ class User extends Authenticatable
         return [
             'last_login_at' => 'immutable_datetime',
             'password_changed_at' => 'immutable_datetime',
+            'status_changed_at' => 'immutable_datetime',
+            'must_change_password' => 'boolean',
         ];
     }
 

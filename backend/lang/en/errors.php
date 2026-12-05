@@ -8,6 +8,8 @@ return [
     'IDENTIFIANTS_INVALIDES' => ['title' => 'Invalid credentials', 'detail' => 'The email address or password is incorrect.'],
     'COMPTE_VERROUILLE' => ['title' => 'Account temporarily locked', 'detail' => 'Too many failed attempts. Try again in :minutes min.'],
     'COMPTE_INACTIF' => ['title' => 'Inactive account', 'detail' => 'This account is suspended or deactivated. Contact your administrator.'],
+    'COMPTE_SUSPENDU_INACTIVITE' => ['title' => 'Account suspended for inactivity', 'detail' => 'This account was suspended after :days days without signing in. Ask your administrator to reactivate it.'],
+    'MOT_DE_PASSE_A_CHANGER' => ['title' => 'Password change required', 'detail' => 'Choose a new password before continuing.'],
     'TOTP_REQUIS' => ['title' => 'Second factor required', 'detail' => 'Enter the code from your authenticator app.'],
     'PERMISSION' => ['title' => 'Action not allowed', 'detail' => 'Your role does not allow this action.'],
     'PERIMETRE' => ['title' => 'Outside your scope', 'detail' => 'This organization is not part of your scopes.'],

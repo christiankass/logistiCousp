@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ApiStatus } from "@/components/ApiStatus";
 import { Link, useRouter } from "@/i18n/navigation";
-import { ApiError, clearSession, fetchMe, loadSession, logout, type Profile } from "@/lib/auth";
+import { ApiError, clearSession, fetchMe, loadSession, logout, saveSession, type Profile } from "@/lib/auth";
 
 type State = { kind: "loading" } | { kind: "ready"; token: string; user: Profile };
 
@@ -21,10 +21,19 @@ export function Dashboard() {
       router.replace("/login");
       return;
     }
+    // Mot de passe provisoire : il faut d'abord en choisir un nouveau.
+    if (session.user.must_change_password) {
+      router.replace("/password");
+      return;
+    }
     setState({ kind: "ready", token: session.token, user: session.user });
     // Profil rafraîchi dans la langue affichée ; jeton refusé : retour à la connexion.
     fetchMe(session.token, locale)
-      .then((user) => setState({ kind: "ready", token: session.token, user }))
+      .then((user) => {
+        saveSession({ ...session, user });
+        if (user.must_change_password) router.replace("/password");
+        else setState({ kind: "ready", token: session.token, user });
+      })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) {
           clearSession();
@@ -49,6 +58,9 @@ export function Dashboard() {
           {user.email}
           {user.organization && ` · ${user.organization.code} – ${user.organization.name}`}
         </p>
+        <Link href="/password" className="button-link secondary">
+          {t("changePassword")}
+        </Link>{" "}
         <button type="button" className="secondary" onClick={onLogout}>
           {t("logout")}
         </button>

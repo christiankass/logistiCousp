@@ -35,6 +35,23 @@
     "submitting": "Signing in…",
     "networkError": "The server cannot be reached. Check your connection and try again."
   },
+  "Password": {
+    "pageTitle": "Password – SIGLS",
+    "title": "Change my password",
+    "intro": "Choose a new password for your SIGLS account.",
+    "required": "Your current password is temporary: it was set by an administrator. Choose a new one, known only to you, before continuing.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm the new password",
+    "hint": "At least 12 characters, with letters and digits, different from the current one.",
+    "mismatch": "The two new passwords do not match.",
+    "submit": "Change password",
+    "submitting": "Saving…",
+    "done": "Password changed. Your other devices have been signed out.",
+    "back": "Back to home",
+    "logout": "Sign out",
+    "networkError": "The server cannot be reached. Check your connection and try again."
+  },
   "Dashboard": {
     "loading": "Loading…",
     "welcome": "Hello, {name}",
@@ -63,7 +80,8 @@
     "openTransfers": "Transfers and stock counts",
     "openReports": "Dashboards",
     "openUsers": "User accounts",
-    "openModules": "Modules by organisation"
+    "openModules": "Modules by organisation",
+    "changePassword": "Change my password"
   },
   "Stock": {
     "loading": "Loading…",
@@ -1462,7 +1480,8 @@
       "INSERT": "Created",
       "UPDATE": "Changed",
       "DELETE": "Deleted",
-      "EXPORT": "Export"
+      "EXPORT": "Export",
+      "SUSPENSION_AUTO": "Automatic suspension"
     },
     "entity": {
       "organizations": "Organization",
@@ -1594,7 +1613,7 @@
       "scope": "Scope",
       "noScope": "Nothing available",
       "password": "Initial password",
-      "passwordHint": "At least 12 characters, with letters and digits. Give it to the user through a secure channel.",
+      "passwordHint": "At least 12 characters, with letters and digits. It is temporary: the user will change it at first sign-in. Share it through a secure channel.",
       "firstRole": "First role",
       "grantNow": "Grant a role when creating the account",
       "saving": "Saving…",
@@ -1629,7 +1648,10 @@
       "grant": "Grant",
       "saved": "Account for {name} saved.",
       "granted": "Role granted to {name}.",
-      "revoked": "Role removed from {name}."
+      "revoked": "Role removed from {name}.",
+      "suspendedInactive": "Suspended (inactivity)",
+      "temporaryPassword": "Temporary password",
+      "temporaryPasswordHint": "The user will have to choose a new password at their next sign-in."
     },
     "userStatus": {
       "ACTIF": "Active",

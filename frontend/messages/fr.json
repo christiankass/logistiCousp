@@ -35,6 +35,23 @@
     "submitting": "Connexion…",
     "networkError": "Le serveur est injoignable. Vérifiez votre connexion puis réessayez."
   },
+  "Password": {
+    "pageTitle": "Mot de passe – SIGLS",
+    "title": "Changer mon mot de passe",
+    "intro": "Choisissez un nouveau mot de passe pour votre compte SIGLS.",
+    "required": "Votre mot de passe actuel est provisoire : il a été fixé par un administrateur. Choisissez-en un nouveau, connu de vous seul, avant de continuer.",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "confirm": "Confirmer le nouveau mot de passe",
+    "hint": "12 caractères au moins, avec des lettres et des chiffres, différent de l'actuel.",
+    "mismatch": "Les deux nouveaux mots de passe ne sont pas identiques.",
+    "submit": "Changer le mot de passe",
+    "submitting": "Enregistrement…",
+    "done": "Mot de passe changé. Vos autres appareils ont été déconnectés.",
+    "back": "Retour à l'accueil",
+    "logout": "Se déconnecter",
+    "networkError": "Le serveur est injoignable. Vérifiez votre connexion puis réessayez."
+  },
   "Dashboard": {
     "loading": "Chargement…",
     "welcome": "Bonjour, {name}",
@@ -63,7 +80,8 @@
     "openTransfers": "Transferts et inventaires",
     "openReports": "Tableaux de bord",
     "openUsers": "Comptes utilisateurs",
-    "openModules": "Modules par organisation"
+    "openModules": "Modules par organisation",
+    "changePassword": "Changer mon mot de passe"
   },
   "Stock": {
     "loading": "Chargement…",
@@ -1462,7 +1480,8 @@
       "INSERT": "Création",
       "UPDATE": "Modification",
       "DELETE": "Suppression",
-      "EXPORT": "Export"
+      "EXPORT": "Export",
+      "SUSPENSION_AUTO": "Suspension automatique"
     },
     "entity": {
       "organizations": "Organisation",
@@ -1594,7 +1613,7 @@
       "scope": "Périmètre",
       "noScope": "Aucun choix disponible",
       "password": "Mot de passe initial",
-      "passwordHint": "12 caractères au moins, avec des lettres et des chiffres. Communiquez-le à l'utilisateur par un canal sûr.",
+      "passwordHint": "12 caractères au moins, avec des lettres et des chiffres. Il est provisoire : l'utilisateur le changera à sa première connexion. Communiquez-le par un canal sûr.",
       "firstRole": "Premier rôle",
       "grantNow": "Attribuer un rôle dès la création",
       "saving": "Enregistrement…",
@@ -1629,7 +1648,10 @@
       "grant": "Attribuer",
       "saved": "Compte de {name} enregistré.",
       "granted": "Rôle attribué à {name}.",
-      "revoked": "Rôle retiré à {name}."
+      "revoked": "Rôle retiré à {name}.",
+      "suspendedInactive": "Suspendu (inactivité)",
+      "temporaryPassword": "Mot de passe provisoire",
+      "temporaryPasswordHint": "L'utilisateur devra choisir un nouveau mot de passe à sa prochaine connexion."
     },
     "userStatus": {
       "ACTIF": "Actif",

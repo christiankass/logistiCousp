@@ -54,6 +54,12 @@ return [
             'body' => ':target : réparation déclarée terminée par :technician.',
         ],
     ],
+    'account' => [
+        'suspended_inactive' => [
+            'title' => 'Compte de :name suspendu',
+            'body' => 'Le compte :email a été suspendu automatiquement après :days jours sans connexion (RG-05). Réactivez-le dans l\'administration des comptes si besoin.',
+        ],
+    ],
     'transfer' => [
         'to_validate' => [
             'title' => 'Transfert :number à valider',

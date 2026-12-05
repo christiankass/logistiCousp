@@ -4,6 +4,7 @@ use App\Modules\Core\Exceptions\ApiProblem;
 use App\Modules\Core\Http\Controllers\HealthController;
 use App\Modules\Core\Http\Middleware\AssignRequestId;
 use App\Modules\Core\Http\Middleware\EnsureIdempotency;
+use App\Modules\Core\Http\Middleware\EnsurePasswordChanged;
 use App\Modules\Core\Http\Middleware\SetDatabaseContext;
 use App\Modules\Core\Http\Middleware\SetLocale;
 use App\Modules\Core\Support\ProblemDetails;
@@ -24,7 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Globaux : les erreurs hors route (404) sont aussi traduites.
         $middleware->prepend([AssignRequestId::class, SetLocale::class]);
-        $middleware->api(append: [SetDatabaseContext::class]);
+        // Mot de passe à changer : seules /me, /auth/password et /auth/logout restent ouvertes.
+        $middleware->api(append: [SetDatabaseContext::class, EnsurePasswordChanged::class]);
         $middleware->alias([
             'idempotent' => EnsureIdempotency::class,
         ]);

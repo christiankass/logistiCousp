@@ -20,6 +20,8 @@ Route::post('/auth/login', [AuthController::class, 'login'])
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->name('core.auth.logout');
+    // Changement de son mot de passe (obligatoire à la 1re connexion et après une réinitialisation).
+    Route::post('/auth/password', [AuthController::class, 'changePassword'])->middleware('throttle:10,1')->name('core.auth.password');
     Route::get('/me', MeController::class)->name('core.me');
 
     // Notifications de l'utilisateur connecté.

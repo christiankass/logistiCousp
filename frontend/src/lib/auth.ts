@@ -15,6 +15,8 @@ export type Profile = {
   modules: { code: string; name: string }[];
   /** Capacités détenues sur au moins un périmètre (stock.read, stock.receive…). */
   capabilities?: string[];
+  /** Mot de passe provisoire (1re connexion, réinitialisation) : à changer avant toute autre action. */
+  must_change_password?: boolean;
 };
 export type Session = { token: string; expiresAt: string; user: Profile };
 
@@ -109,6 +111,33 @@ export async function login(email: string, password: string, locale: string): Pr
   const session = { token: body.token, expiresAt: body.expires_at, user: body.user };
   saveSession(session);
   return session;
+}
+
+/** Page où envoyer l'utilisateur après la connexion ou au chargement d'un écran. */
+export function homeFor(user: Profile): "/" | "/password" {
+  return user.must_change_password ? "/password" : "/";
+}
+
+/**
+ * Change le mot de passe de l'utilisateur connecté (POST /auth/password) et
+ * met à jour le profil de la session : les autres jetons sont révoqués côté
+ * API, celui-ci reste valable.
+ */
+export async function changePassword(
+  session: Session,
+  locale: string,
+  input: { current_password: string; password: string; password_confirmation: string },
+): Promise<Session> {
+  const res = await fetch(`${API_URL}/api/v1/auth/password`, {
+    method: "POST",
+    headers: headers(locale, session.token),
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw await toApiError(res);
+  const user = ((await res.json()) as { data: Profile }).data;
+  const updated = { ...session, user };
+  saveSession(updated);
+  return updated;
 }
 
 export async function fetchMe(token: string, locale: string): Promise<Profile> {

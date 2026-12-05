@@ -10,6 +10,13 @@ return [
         'app_role' => env('DB_APP_ROLE', 'sigls_app'),
     ],
 
+    // Sécurité des comptes : suspension automatique d'un compte sans
+    // connexion depuis ce nombre de jours (RG-05), tâche planifiée
+    // sigls:accounts-suspend-inactive.
+    'accounts' => [
+        'inactivity_days' => (int) env('SIGLS_ACCOUNT_INACTIVITY_DAYS', 90),
+    ],
+
     // Mot de passe de l'administrateur du jeu de données de développement.
     'dev_admin_password' => env('SIGLS_DEV_ADMIN_PASSWORD', 'change-me-dev-only'),
 
