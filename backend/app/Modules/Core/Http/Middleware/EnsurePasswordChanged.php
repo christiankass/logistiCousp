@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Http\Middleware;
 
 use App\Modules\Core\Exceptions\ApiProblem;
+use App\Modules\Core\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +22,7 @@ class EnsurePasswordChanged
     public function handle(Request $request, Closure $next): Response
     {
         $user = auth('sanctum')->user();
-        if ($user !== null && (bool) $user->must_change_password
+        if ($user instanceof User && $user->must_change_password
             && ! in_array($request->route()?->getName(), self::ALLOWED, true)) {
             throw new ApiProblem('MOT_DE_PASSE_A_CHANGER', 403);
         }

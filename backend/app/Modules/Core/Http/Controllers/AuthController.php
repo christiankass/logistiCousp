@@ -14,7 +14,6 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
-use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * POST /auth/login, /auth/logout et /auth/password (US-101, docs/06-api.md §6.1).
@@ -119,9 +118,10 @@ class AuthController
                 'password_changed_at' => now(),
                 'must_change_password' => false,
             ])->save();
-            $current = $user->currentAccessToken();
+            // Jeton courant gardé (null pour un jeton transitoire, ex. Sanctum::actingAs).
+            $currentId = data_get($user->currentAccessToken(), 'id');
             $user->tokens()
-                ->when($current instanceof PersonalAccessToken, fn ($q) => $q->where('id', '<>', $current->getKey()))
+                ->when($currentId !== null, fn ($q) => $q->where('id', '<>', $currentId))
                 ->delete();
         });
 
