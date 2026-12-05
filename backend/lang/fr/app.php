@@ -12,6 +12,7 @@ return [
         'idempotency_pruned' => ':count clés d\'idempotence expirées supprimées.',
         'reservations_expired' => ':count ligne(s) de demande dont la réservation a expiré (stock libéré).',
         'maintenance_generated' => ':count ticket(s) de maintenance préventive créé(s).',
+        'accounts_suspended' => ':count compte(s) suspendu(s) après :days jours d\'inactivité (RG-05).',
     ],
     'workflow' => [
         'TRANCHE_INVALIDE' => 'Le montant maximum doit être supérieur au montant minimum.',
@@ -32,6 +33,8 @@ return [
         'PERIMETRE_HORS_ORGANISATION' => 'Ce périmètre est hors des organisations que vous administrez.',
         'PLATEFORME_RESERVEE' => 'Seul un administrateur de la plateforme peut attribuer un rôle sur toute la plateforme.',
         'DATES_INVALIDES' => 'La date de fin doit suivre la date de début.',
+        'MOT_DE_PASSE_ACTUEL_INCORRECT' => 'Le mot de passe actuel est incorrect.',
+        'MOT_DE_PASSE_IDENTIQUE' => 'Le nouveau mot de passe doit être différent de l\'actuel.',
     ],
     'modules' => [
         'MODULE_SOCLE' => 'Le socle ne peut pas être désactivé : il porte la connexion et l\'administration.',

@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { ApiError, loadSession, login } from "@/lib/auth";
+import { ApiError, homeFor, loadSession, login } from "@/lib/auth";
 
 export function LoginForm() {
   const t = useTranslations("Login");
@@ -15,7 +15,8 @@ export function LoginForm() {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    if (loadSession()) router.replace("/");
+    const session = loadSession();
+    if (session) router.replace(homeFor(session.user));
   }, [router]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -23,8 +24,9 @@ export function LoginForm() {
     setError(null);
     setPending(true);
     try {
-      await login(email.trim(), password, locale);
-      router.replace("/");
+      const session = await login(email.trim(), password, locale);
+      // Mot de passe provisoire : écran de changement avant tout le reste.
+      router.replace(homeFor(session.user));
     } catch (e) {
       setError(e instanceof ApiError ? (e.detail ?? e.title) : t("networkError"));
       setPending(false);

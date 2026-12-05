@@ -200,6 +200,7 @@ class UserAdminController
                 'department' => $u->department_id === null ? null : ['id' => (int) $u->department_id, 'code' => $u->department_code, 'name' => $u->department_name],
                 'matricule' => $u->matricule, 'full_name' => $u->full_name, 'email' => $u->email, 'phone' => $u->phone,
                 'preferred_locale' => $u->preferred_locale, 'status' => $u->status,
+                'status_reason' => $u->status_reason, 'must_change_password' => (bool) $u->must_change_password,
                 'last_login_at' => $u->last_login_at === null ? null : (string) $u->last_login_at,
                 'created_at' => (string) $u->created_at,
                 'roles' => $roles->get($id, collect())->map(fn ($r) => [

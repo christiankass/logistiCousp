@@ -52,6 +52,22 @@ describe("LoginForm", () => {
     expect(fetchMock.mock.calls[0][1].headers["Accept-Language"]).toBe("fr");
   });
 
+  it("envoie vers le changement de mot de passe quand il est provisoire", async () => {
+    const expires = new Date(Date.now() + 3600_000).toISOString();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ token: "1|abc", expires_at: expires, user: { ...user, must_change_password: true } }), { status: 200 }),
+      ),
+    );
+    renderIn("fr");
+
+    fill("admin@sigls.local", "provisoire-2026");
+    fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/password"));
+  });
+
   it("shows the translated API error in English", async () => {
     vi.stubGlobal(
       "fetch",

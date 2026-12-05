@@ -54,6 +54,12 @@ return [
             'body' => ':target: repair reported as done by :technician.',
         ],
     ],
+    'account' => [
+        'suspended_inactive' => [
+            'title' => 'Account of :name suspended',
+            'body' => 'The account :email was suspended automatically after :days days without signing in (RG-05). Reactivate it in account administration if needed.',
+        ],
+    ],
     'transfer' => [
         'to_validate' => [
             'title' => 'Transfer :number to validate',

@@ -166,7 +166,10 @@ CREATE TABLE users (
   last_login_at     TIMESTAMPTZ,
   password_changed_at TIMESTAMPTZ,
   created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  must_change_password BOOLEAN NOT NULL DEFAULT FALSE,  -- 1re connexion ou réinitialisation par un administrateur
+  status_changed_at TIMESTAMPTZ,                        -- dernier changement de statut (réactivation incluse)
+  status_reason     TEXT CHECK (status_reason IN ('INACTIVITE','ADMINISTRATEUR'))  -- INACTIVITE : suspension automatique (RG-05)
 );
 
 CREATE TABLE roles (

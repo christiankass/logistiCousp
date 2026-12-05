@@ -8,6 +8,8 @@ return [
     'IDENTIFIANTS_INVALIDES' => ['title' => 'Identifiants incorrects', 'detail' => 'L\'adresse e-mail ou le mot de passe est incorrect.'],
     'COMPTE_VERROUILLE' => ['title' => 'Compte temporairement verrouillé', 'detail' => 'Trop de tentatives échouées. Réessayez dans :minutes min.'],
     'COMPTE_INACTIF' => ['title' => 'Compte inactif', 'detail' => 'Ce compte est suspendu ou désactivé. Contactez votre administrateur.'],
+    'COMPTE_SUSPENDU_INACTIVITE' => ['title' => 'Compte suspendu pour inactivité', 'detail' => 'Ce compte a été suspendu après :days jours sans connexion. Demandez à votre administrateur de le réactiver.'],
+    'MOT_DE_PASSE_A_CHANGER' => ['title' => 'Mot de passe à changer', 'detail' => 'Choisissez un nouveau mot de passe avant de continuer.'],
     'TOTP_REQUIS' => ['title' => 'Second facteur requis', 'detail' => 'Saisissez le code de votre application d\'authentification.'],
     'PERMISSION' => ['title' => 'Action non autorisée', 'detail' => 'Votre rôle ne permet pas cette action.'],
     'PERIMETRE' => ['title' => 'Hors de votre périmètre', 'detail' => 'Cette organisation ne fait pas partie de vos périmètres.'],

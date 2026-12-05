@@ -2,6 +2,7 @@
 
 namespace App\Modules\Core\Http\Controllers;
 
+use App\Modules\Core\Admin\InactiveAccountSuspender;
 use App\Modules\Core\Auth\LoginGuard;
 use App\Modules\Core\Exceptions\ApiProblem;
 use App\Modules\Core\Models\User;
@@ -10,10 +11,12 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 
 /**
- * POST /auth/login et /auth/logout (US-101, docs/06-api.md §6.1).
+ * POST /auth/login, /auth/logout et /auth/password (US-101, docs/06-api.md §6.1).
  *
  * La connexion renvoie un jeton Sanctum valable 12 h, à envoyer ensuite en
  * « Authorization: Bearer … ». Le second facteur TOTP (US-102) viendra
@@ -61,6 +64,11 @@ class AuthController
 
         if ($user->status !== 'ACTIF') {
             $this->guard->record($email, $user->id, false, LoginGuard::REASON_INACTIVE, $ip, $agent);
+            // RG-05 : message dédié quand la suspension vient de l'inactivité.
+            if ($user->status === 'SUSPENDU' && $user->status_reason === InactiveAccountSuspender::REASON) {
+                throw new ApiProblem('COMPTE_SUSPENDU_INACTIVITE', 403,
+                    detailParams: ['days' => (int) config('sigls.accounts.inactivity_days', 90)]);
+            }
             throw new ApiProblem(LoginGuard::REASON_INACTIVE, 403);
         }
 
@@ -81,6 +89,45 @@ class AuthController
         ]);
     }
 
+    /**
+     * POST /auth/password : l'utilisateur connecté change son mot de passe.
+     * Obligatoire à la première connexion et après une réinitialisation par
+     * un administrateur (must_change_password) : tant que ce n'est pas fait,
+     * EnsurePasswordChanged refuse les autres routes. Les autres jetons du
+     * compte sont révoqués ; celui de la requête reste valable.
+     */
+    public function changePassword(Request $request, UserProfile $profile): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string', 'max:1000'],
+            'password' => ['required', 'string', 'max:200', 'confirmed', Password::min(12)->letters()->numbers()],
+        ]);
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! Hash::check($data['current_password'], $user->password_hash)) {
+            throw $this->passwordRule('current_password', 'MOT_DE_PASSE_ACTUEL_INCORRECT');
+        }
+        if (Hash::check($data['password'], $user->password_hash)) {
+            throw $this->passwordRule('password', 'MOT_DE_PASSE_IDENTIQUE');
+        }
+
+        DB::transaction(function () use ($user, $data) {
+            $user->forceFill([
+                'password_hash' => Hash::make($data['password']),
+                'password_changed_at' => now(),
+                'must_change_password' => false,
+            ])->save();
+            // Jeton courant gardé (null pour un jeton transitoire, ex. Sanctum::actingAs).
+            $currentId = data_get($user->currentAccessToken(), 'id');
+            $user->tokens()
+                ->when($currentId !== null, fn ($q) => $q->where('id', '<>', $currentId))
+                ->delete();
+        });
+
+        return response()->json(['data' => $profile->of($user->refresh())]);
+    }
+
     public function logout(Request $request): Response
     {
         /** @var User $user */
@@ -89,5 +136,12 @@ class AuthController
         $user->currentAccessToken()->delete();
 
         return response()->noContent();
+    }
+
+    private function passwordRule(string $field, string $code): ApiProblem
+    {
+        return new ApiProblem('REGLE_METIER', 422, [], [[
+            'field' => $field, 'code' => $code, 'message' => __("app.users.{$code}"),
+        ]]);
     }
 }

@@ -19,7 +19,7 @@ const isAudited = (e: string): e is Audited => (AUDITED as readonly string[]).in
 
 type Filters = { entity: string; entity_id: string; user_id: string; action: string; from: string; to: string };
 const EMPTY: Filters = { entity: "", entity_id: "", user_id: "", action: "", from: "", to: "" };
-const actionTone = { INSERT: "ok", UPDATE: "warn", DELETE: "danger", EXPORT: undefined } as const;
+const actionTone = { INSERT: "ok", UPDATE: "warn", DELETE: "danger", EXPORT: undefined, SUSPENSION_AUTO: "warn" } as const;
 
 function show(value: unknown): string {
   if (value === null || value === undefined) return "∅";

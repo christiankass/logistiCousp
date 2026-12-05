@@ -11,6 +11,7 @@ return [
         'i18n_ok' => 'Translations complete: :count keys in French and English.',
         'idempotency_pruned' => ':count expired idempotency keys deleted.',
         'reservations_expired' => ':count request line(s) whose reservation expired (stock released).',
+        'accounts_suspended' => ':count account(s) suspended after :days days of inactivity (RG-05).',
         'maintenance_generated' => ':count preventive maintenance ticket(s) created.',
     ],
     'workflow' => [
@@ -32,6 +33,8 @@ return [
         'PERIMETRE_HORS_ORGANISATION' => 'This scope is outside the organisations you administer.',
         'PLATEFORME_RESERVEE' => 'Only a platform administrator can grant a role on the whole platform.',
         'DATES_INVALIDES' => 'The end date must come after the start date.',
+        'MOT_DE_PASSE_ACTUEL_INCORRECT' => 'The current password is incorrect.',
+        'MOT_DE_PASSE_IDENTIQUE' => 'The new password must be different from the current one.',
     ],
     'modules' => [
         'MODULE_SOCLE' => 'The core module cannot be disabled: it handles sign-in and administration.',

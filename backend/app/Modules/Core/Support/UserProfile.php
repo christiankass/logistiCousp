@@ -49,6 +49,8 @@ class UserProfile
             'full_name' => $user->full_name,
             'email' => $user->email,
             'preferred_locale' => $user->preferredLocale(),
+            // Mot de passe à changer avant toute autre action (1re connexion, réinitialisation).
+            'must_change_password' => (bool) $user->must_change_password,
             'organization' => $organization === null ? null : [
                 'id' => (int) $organization->id, 'code' => $organization->code, 'name' => $organization->name,
             ],

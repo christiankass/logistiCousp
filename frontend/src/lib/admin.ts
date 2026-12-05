@@ -18,6 +18,10 @@ export type RoleScope = {
 export type AdminUser = {
   id: number; organization: { id: number; code: string }; department: { id: number; code: string; name: string } | null;
   matricule: string | null; full_name: string; email: string; phone: string | null; preferred_locale: "fr" | "en"; status: UserStatus;
+  /** INACTIVITE : suspension automatique après 90 jours sans connexion (RG-05). */
+  status_reason?: "INACTIVITE" | "ADMINISTRATEUR" | null;
+  /** Mot de passe provisoire, à changer à la prochaine connexion. */
+  must_change_password?: boolean;
   last_login_at: string | null; created_at: string; roles: RoleScope[];
 };
 export type Place = { id: number; organization_id: number; code: string; name: string };
