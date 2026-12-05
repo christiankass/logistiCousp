@@ -50,15 +50,15 @@ L'API est servie en JSON sur HTTPS, sous le préfixe `/api/v1`. Elle est consomm
 | POST | `/auth/login`, `/auth/totp`, `/auth/logout` | Session | — |
 | GET | `/me` | Profil, rôles × périmètres, modules actifs, langue préférée | — |
 | PATCH | `/me/preferences` | Changer de langue (`fr` ou `en`) | — |
-| GET, POST, PATCH | `/users`, `/users/{id}` | Comptes | `user.manage` |
-| POST | `/users/{id}/role-scopes` ; DELETE `/users/{id}/role-scopes/{rid}` | Attribuer ou retirer un rôle sur un périmètre | `user.manage` |
-| GET | `/roles`, `/permissions` | Catalogue des rôles | `user.manage` |
-| GET, POST, PATCH | `/organizations`, `/organizations/{id}/modules` | Organisations et activation des modules | `platform.admin` |
+| GET, POST, PATCH | `/admin/users`, `/admin/users/{id}` (filtres `organization_id`, `status`, `role`, `q`) | Comptes : création avec mot de passe initial, identité, langue, statut `ACTIF`/`SUSPENDU`/`DESACTIVE`, nouveau mot de passe. Suspendre, désactiver ou changer le mot de passe révoque les jetons. Un compte n'est jamais supprimé (RG-05) | `user.manage` |
+| POST | `/admin/users/{id}/role-scopes` ; DELETE `/admin/users/{id}/role-scopes/{rid}` | Attribuer (`role`, `scope_type`, `scope_id`, `valid_from`, `valid_to`) ou retirer un rôle sur un périmètre, dans les organisations administrées ; un rôle `PLATEFORME` est réservé à un administrateur de la plateforme. Erreurs 422 : `EMAIL_UTILISE`, `ROLE_DEJA_ATTRIBUE`, `PERIMETRE_HORS_ORGANISATION`, `PLATEFORME_RESERVEE`, `ACTION_SUR_SOI` | `user.manage` |
+| GET | `/admin/users/options` | Organisations, rôles (libellés traduits), types de périmètre, provinces, sites, entrepôts et directions attribuables | `user.manage` |
+| GET ; PATCH | `/admin/modules` ; `/admin/organizations/{id}/modules/{code}` (`enabled`) | Matrice organisations × modules et activation d'un module. Le socle `SOC` ne se désactive pas (422 `MODULE_SOCLE`). Audité | `platform.admin` (rôle sur le périmètre `PLATEFORME`) |
 | GET, POST, PATCH | `/provinces`, `/sites`, `/departments`, `/warehouses` | Référentiel | `reference.manage` (lecture pour tous) |
 | GET, POST, PATCH | `/categories`, `/products`, `/products/{id}/barcodes` | Catalogue | `catalog.manage` |
 | GET | `/products/lookup?barcode=…` | Résolution d'un scan | `stock.read` |
 | GET, PUT | `/warehouses/{id}/thresholds` | Seuils minimum et maximum, alerte de péremption | `stock.threshold` |
-| GET, PUT | `/workflows`, `/workflows/{id}/steps` | Circuits de validation | `workflow.manage` |
+| GET, POST, PATCH | `/admin/workflows`, `/admin/workflows/{id}` | Circuits de validation | `workflow.manage` |
 | GET | `/notifications` ; POST `/notifications/{id}/read` | Notifications | — |
 | GET | `/audit-logs?entity=…&entity_id=…` | Journal d'audit | `audit.read` |
 | POST | `/attachments` (multipart) ; GET `/attachments/{id}` | Pièces justificatives, URL signée valable 5 min | Selon le propriétaire |

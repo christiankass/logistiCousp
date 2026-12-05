@@ -124,7 +124,7 @@ tr.inactive td { opacity: 0.6; }
 .badge.danger { border-color: var(--fail); color: var(--fail); }
 
 .form-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: 1rem 0; }
-.form-grid h2, .form-grid .wide, .form-grid .checks { grid-column: 1 / -1; }
+.form-grid h2, .form-grid h3, .form-grid .wide, .form-grid .checks { grid-column: 1 / -1; }
 .form-grid fieldset { border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.75rem; margin: 0; }
 .form-grid fieldset.checks { display: flex; flex-wrap: wrap; gap: 1rem; }
 .form-grid fieldset.line { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
@@ -203,3 +203,4 @@ table.audit td { vertical-align: top; }
 .export-row { display: grid; grid-template-columns: 1fr auto auto; gap: 0.75rem 1rem; align-items: center; padding: 0.6rem 0; border-top: 1px solid var(--border); }
 .export-row label { display: flex; gap: 0.5rem; align-items: center; }
 @media (max-width: 40rem) { .export-row { grid-template-columns: 1fr; } }
+td.center, th.center { text-align: center; }

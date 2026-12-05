@@ -99,10 +99,20 @@ return [
         // Socle : journal d'audit (RG-03) et paramétrage des circuits (RG-04).
         'audit.read' => ['ADMIN', 'AUDITEUR', 'DG'],
         'workflow.manage' => ['ADMIN'],
+        // Comptes, rôles × périmètres (US-103, US-104) : un administrateur
+        // gère les comptes et attribue les périmètres de ses organisations ;
+        // seul un administrateur PLATEFORME attribue un rôle PLATEFORME.
+        'user.manage' => ['ADMIN'],
+        // Activation des modules par organisation (INSP, COUSP) : réservée
+        // à un rôle détenu sur le périmètre PLATEFORME.
+        'platform.admin' => ['ADMIN'],
         // Tableaux de bord et exports (BI, §5.7).
         'report.read' => ['ADMIN', 'DG', 'RESP_LOG', 'RESP_FIN', 'COORD_COUSP', 'AUDITEUR'],
         'report.export' => ['ADMIN', 'DG', 'RESP_LOG', 'RESP_FIN', 'COORD_COUSP', 'AUDITEUR'],
     ],
+
+    // Capacités données seulement par un rôle détenu sur le périmètre PLATEFORME.
+    'platform_capabilities' => ['platform.admin'],
 
     'bi' => [
         // Cibles affichées sur le tableau de bord (taux entre 0 et 1, délai en jours).

@@ -28,9 +28,19 @@ class Access
     public function capabilitiesOf(int $userId): array
     {
         $codes = $this->activeRoleCodes($userId);
+        $platformCodes = null;
         $out = [];
         foreach (array_keys((array) config('sigls.capabilities')) as $capability) {
             $roles = $this->rolesFor($capability);
+            // Capacités de plateforme : seul un rôle sur le périmètre PLATEFORME les donne.
+            if (in_array($capability, (array) config('sigls.platform_capabilities', []), true)) {
+                $platformCodes ??= $this->activeRoleCodes($userId, true);
+                if ($platformCodes !== [] && ($roles === ['*'] || array_intersect($roles, $platformCodes) !== [])) {
+                    $out[] = $capability;
+                }
+
+                continue;
+            }
             if ($codes !== [] && ($roles === ['*'] || array_intersect($roles, $codes) !== [])) {
                 $out[] = $capability;
             }
@@ -118,9 +128,10 @@ class Access
     }
 
     /** @return list<string> */
-    private function activeRoleCodes(int $userId): array
+    private function activeRoleCodes(int $userId, bool $platformOnly = false): array
     {
         return DB::table('user_role_scopes as s')
+            ->when($platformOnly, fn ($q) => $q->where('s.scope_type', 'PLATEFORME'))
             ->join('roles as r', 'r.id', '=', 's.role_id')
             ->join('users as u', 'u.id', '=', 's.user_id')
             ->where('s.user_id', $userId)
