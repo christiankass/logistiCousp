@@ -4,7 +4,9 @@ use App\Modules\Core\Http\Controllers\AuditLogController;
 use App\Modules\Core\Http\Controllers\AuthController;
 use App\Modules\Core\Http\Controllers\MeController;
 use App\Modules\Core\Http\Controllers\MetaController;
+use App\Modules\Core\Http\Controllers\ModuleAdminController;
 use App\Modules\Core\Http\Controllers\NotificationController;
+use App\Modules\Core\Http\Controllers\UserAdminController;
 use App\Modules\Core\Http\Controllers\WorkflowController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,4 +37,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/admin/workflows/options', [WorkflowController::class, 'options'])->name('core.workflows.options');
     Route::post('/admin/workflows', [WorkflowController::class, 'store'])->middleware('idempotent')->name('core.workflows.store');
     Route::patch('/admin/workflows/{id}', [WorkflowController::class, 'update'])->whereNumber('id')->name('core.workflows.update');
+
+    // Comptes et rôles × périmètres (US-103, US-104).
+    Route::get('/admin/users', [UserAdminController::class, 'index'])->name('core.users.index');
+    Route::get('/admin/users/options', [UserAdminController::class, 'options'])->name('core.users.options');
+    Route::post('/admin/users', [UserAdminController::class, 'store'])->middleware('idempotent')->name('core.users.store');
+    Route::get('/admin/users/{id}', [UserAdminController::class, 'show'])->whereNumber('id')->name('core.users.show');
+    Route::patch('/admin/users/{id}', [UserAdminController::class, 'update'])->whereNumber('id')->name('core.users.update');
+    Route::post('/admin/users/{id}/role-scopes', [UserAdminController::class, 'grant'])->whereNumber('id')->name('core.users.grant');
+    Route::delete('/admin/users/{id}/role-scopes/{rid}', [UserAdminController::class, 'revoke'])->whereNumber(['id', 'rid'])->name('core.users.revoke');
+
+    // Activation des modules par organisation (plateforme à modules activables).
+    Route::get('/admin/modules', [ModuleAdminController::class, 'index'])->name('core.modules.index');
+    Route::patch('/admin/organizations/{id}/modules/{code}', [ModuleAdminController::class, 'update'])
+        ->whereNumber('id')->where('code', '[A-Z]{2,10}')->name('core.modules.update');
 });

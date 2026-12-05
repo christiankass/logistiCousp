@@ -87,6 +87,24 @@ class ScopeAccess
         return array_map(fn ($r) => (int) $r->id, $rows);
     }
 
+    /** L'utilisateur détient-il la capacité par un rôle sur le périmètre PLATEFORME ? */
+    public function onPlatform(int $userId, string $capability): bool
+    {
+        $roles = $this->access->rolesFor($capability);
+        if ($roles === []) {
+            return false;
+        }
+
+        return DB::table('user_role_scopes as urs')
+            ->join('roles as r', 'r.id', '=', 'urs.role_id')
+            ->join('users as u', 'u.id', '=', 'urs.user_id')
+            ->where('urs.user_id', $userId)->where('u.status', 'ACTIF')->where('urs.scope_type', 'PLATEFORME')
+            ->where('urs.valid_from', '<=', DB::raw('CURRENT_DATE'))
+            ->where(fn ($q) => $q->whereNull('urs.valid_to')->orWhere('urs.valid_to', '>=', DB::raw('CURRENT_DATE')))
+            ->when($roles !== ['*'], fn ($q) => $q->whereIn('r.code', $roles))
+            ->exists();
+    }
+
     public function moduleEnabled(int $orgId, string $module): bool
     {
         return DB::table('organization_modules')

@@ -21,4 +21,19 @@ return [
         'ETAPE_UTILISEE' => 'L\'étape « :name » a déjà servi à des décisions ou des pièces en attente : elle ne peut pas être supprimée.',
         'ROLE_INCONNU' => 'Rôle valideur inconnu.',
     ],
+    'users' => [
+        'ACTION_SUR_SOI' => 'Vous ne pouvez ni désactiver votre propre compte ni retirer vos propres droits d\'administrateur.',
+        'EMAIL_UTILISE' => 'Cette adresse e-mail est déjà utilisée par un autre compte.',
+        'DIRECTION_INCONNUE' => 'Cette direction n\'appartient pas à l\'organisation du compte.',
+        'ROLE_INCONNU' => 'Rôle inconnu.',
+        'ROLE_DEJA_ATTRIBUE' => 'Ce rôle est déjà attribué sur ce périmètre.',
+        'PERIMETRE_REQUIS' => 'Choisissez le périmètre du rôle.',
+        'PERIMETRE_INCONNU' => 'Ce périmètre n\'existe pas.',
+        'PERIMETRE_HORS_ORGANISATION' => 'Ce périmètre est hors des organisations que vous administrez.',
+        'PLATEFORME_RESERVEE' => 'Seul un administrateur de la plateforme peut attribuer un rôle sur toute la plateforme.',
+        'DATES_INVALIDES' => 'La date de fin doit suivre la date de début.',
+    ],
+    'modules' => [
+        'MODULE_SOCLE' => 'Le socle ne peut pas être désactivé : il porte la connexion et l\'administration.',
+    ],
 ];

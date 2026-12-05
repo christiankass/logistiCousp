@@ -61,7 +61,9 @@
     "openAudit": "Audit log",
     "openWorkflows": "Approval workflows",
     "openTransfers": "Transfers and stock counts",
-    "openReports": "Dashboards"
+    "openReports": "Dashboards",
+    "openUsers": "User accounts",
+    "openModules": "Modules by organisation"
   },
   "Stock": {
     "loading": "Loading…",
@@ -1429,7 +1431,9 @@
       "home": "Home",
       "notifications": "Notifications",
       "audit": "Audit log",
-      "workflows": "Approval workflows"
+      "workflows": "Approval workflows",
+      "users": "User accounts",
+      "modules": "Modules"
     },
     "bell": {
       "label": "{count, plural, =0 {No unread notifications} one {# unread notification} other {# unread notifications}}"
@@ -1489,7 +1493,8 @@
       "approvals": "Approval decision",
       "workflow_definitions": "Approval workflow",
       "workflow_steps": "Workflow step",
-      "reports": "Report exports"
+      "reports": "Report exports",
+      "organization_modules": "Module activation"
     },
     "audit": {
       "title": "Audit log",
@@ -1565,6 +1570,90 @@
       "save": "Save",
       "saving": "Saving…",
       "cancel": "Cancel"
+    },
+    "users": {
+      "title": "User accounts",
+      "intro": "Create accounts, give each one a role on a scope (organisation, province, site, warehouse or department), and suspend or deactivate accounts that are no longer used. An account is never deleted: its history is kept.",
+      "organization": "Organisation",
+      "all": "All",
+      "status": "Status",
+      "search": "Search",
+      "searchHint": "Name, email or staff number",
+      "apply": "Filter",
+      "new": "New account",
+      "created": "Account for {name} created.",
+      "empty": "No accounts match these filters.",
+      "name": "Name",
+      "roles": "Roles and scopes",
+      "lastLogin": "Last sign-in",
+      "noRole": "No role",
+      "never": "Never",
+      "manage": "Manage",
+      "role": "Role",
+      "scopeType": "Scope type",
+      "scope": "Scope",
+      "noScope": "Nothing available",
+      "password": "Initial password",
+      "passwordHint": "At least 12 characters, with letters and digits. Give it to the user through a secure channel.",
+      "firstRole": "First role",
+      "grantNow": "Grant a role when creating the account",
+      "saving": "Saving…",
+      "create": "Create account",
+      "cancel": "Cancel",
+      "fullName": "Full name",
+      "email": "Email address",
+      "matricule": "Staff number",
+      "phone": "Phone",
+      "department": "Department",
+      "none": "None",
+      "language": "Language",
+      "locale": {
+        "fr": "French",
+        "en": "English"
+      },
+      "identity": "Identity and access",
+      "selfHint": "You cannot change the status of your own account.",
+      "statusHint": "When you save, the user is signed out of all devices and can no longer sign in.",
+      "newPassword": "New password",
+      "keepPassword": "Leave empty to keep it",
+      "save": "Save",
+      "close": "Close",
+      "validity": "Validity",
+      "validUntil": "From {from} to {to}",
+      "validFrom": "Since {from}",
+      "notCurrent": "Not in effect",
+      "revoke": "Remove",
+      "readOnly": "Outside your scope",
+      "addRole": "Grant a role",
+      "validTo": "Valid until (optional)",
+      "grant": "Grant",
+      "saved": "Account for {name} saved.",
+      "granted": "Role granted to {name}.",
+      "revoked": "Role removed from {name}."
+    },
+    "userStatus": {
+      "ACTIF": "Active",
+      "SUSPENDU": "Suspended",
+      "DESACTIVE": "Deactivated"
+    },
+    "scopeType": {
+      "PLATEFORME": "Whole platform",
+      "ORGANISATION": "Organisation",
+      "PROVINCE": "Province",
+      "SITE": "Site",
+      "ENTREPOT": "Warehouse",
+      "DIRECTION": "Department"
+    },
+    "modules": {
+      "title": "Modules by organisation",
+      "intro": "SIGLS is one platform shared by INSP and the PHEOC: each organisation only uses the modules switched on here. A disabled module disappears from its users' menus and its data is kept.",
+      "module": "Module",
+      "locked": "Always on",
+      "toggle": "{module} for {org}",
+      "since": "Since {date}",
+      "enabled": "{module} enabled for {org}.",
+      "disabled": "{module} disabled for {org}.",
+      "hint": "Users see the change the next time they load a page. Every change is recorded in the audit log."
     }
   },
   "StockOps": {

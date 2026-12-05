@@ -1336,7 +1336,8 @@ BEGIN
     'stock_balances','stock_movements','stock_reservations','inventories','transfers',
     'logistics_requests','request_items','purchase_requests','purchase_orders','deliveries',
     'assets','asset_assignments','asset_disposals','vehicles','missions','fuel_records',
-    'maintenance_tickets','emergency_operations','approvals','workflow_definitions','workflow_steps']
+    'maintenance_tickets','emergency_operations','approvals','workflow_definitions','workflow_steps',
+    'organization_modules']
   LOOP
     EXECUTE format('CREATE TRIGGER %I_audit AFTER INSERT OR UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION audit_row()', t, t);
   END LOOP;

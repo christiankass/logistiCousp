@@ -61,7 +61,9 @@
     "openAudit": "Journal d'audit",
     "openWorkflows": "Circuits de validation",
     "openTransfers": "Transferts et inventaires",
-    "openReports": "Tableaux de bord"
+    "openReports": "Tableaux de bord",
+    "openUsers": "Comptes utilisateurs",
+    "openModules": "Modules par organisation"
   },
   "Stock": {
     "loading": "Chargement…",
@@ -1429,7 +1431,9 @@
       "home": "Accueil",
       "notifications": "Notifications",
       "audit": "Journal d'audit",
-      "workflows": "Circuits de validation"
+      "workflows": "Circuits de validation",
+      "users": "Comptes utilisateurs",
+      "modules": "Modules"
     },
     "bell": {
       "label": "{count, plural, =0 {Aucune notification non lue} one {# notification non lue} other {# notifications non lues}}"
@@ -1489,7 +1493,8 @@
       "approvals": "Décision de validation",
       "workflow_definitions": "Circuit de validation",
       "workflow_steps": "Étape de circuit",
-      "reports": "Exports de rapports"
+      "reports": "Exports de rapports",
+      "organization_modules": "Activation de module"
     },
     "audit": {
       "title": "Journal d'audit",
@@ -1565,6 +1570,90 @@
       "save": "Enregistrer",
       "saving": "Enregistrement…",
       "cancel": "Annuler"
+    },
+    "users": {
+      "title": "Comptes utilisateurs",
+      "intro": "Créez les comptes, attribuez à chacun un rôle sur un périmètre (organisation, province, site, entrepôt ou direction) et suspendez ou désactivez les comptes qui ne servent plus. Un compte n'est jamais supprimé : son historique est conservé.",
+      "organization": "Organisation",
+      "all": "Toutes",
+      "status": "Statut",
+      "search": "Recherche",
+      "searchHint": "Nom, e-mail ou matricule",
+      "apply": "Filtrer",
+      "new": "Nouveau compte",
+      "created": "Compte de {name} créé.",
+      "empty": "Aucun compte pour ces critères.",
+      "name": "Nom",
+      "roles": "Rôles et périmètres",
+      "lastLogin": "Dernière connexion",
+      "noRole": "Aucun rôle",
+      "never": "Jamais",
+      "manage": "Gérer",
+      "role": "Rôle",
+      "scopeType": "Type de périmètre",
+      "scope": "Périmètre",
+      "noScope": "Aucun choix disponible",
+      "password": "Mot de passe initial",
+      "passwordHint": "12 caractères au moins, avec des lettres et des chiffres. Communiquez-le à l'utilisateur par un canal sûr.",
+      "firstRole": "Premier rôle",
+      "grantNow": "Attribuer un rôle dès la création",
+      "saving": "Enregistrement…",
+      "create": "Créer le compte",
+      "cancel": "Annuler",
+      "fullName": "Nom complet",
+      "email": "Adresse e-mail",
+      "matricule": "Matricule",
+      "phone": "Téléphone",
+      "department": "Direction",
+      "none": "Aucune",
+      "language": "Langue",
+      "locale": {
+        "fr": "Français",
+        "en": "Anglais"
+      },
+      "identity": "Identité et accès",
+      "selfHint": "Vous ne pouvez pas changer le statut de votre propre compte.",
+      "statusHint": "À l'enregistrement, l'utilisateur est déconnecté de tous ses appareils et ne peut plus se connecter.",
+      "newPassword": "Nouveau mot de passe",
+      "keepPassword": "Laisser vide pour le conserver",
+      "save": "Enregistrer",
+      "close": "Fermer",
+      "validity": "Validité",
+      "validUntil": "Du {from} au {to}",
+      "validFrom": "Depuis le {from}",
+      "notCurrent": "Hors validité",
+      "revoke": "Retirer",
+      "readOnly": "Hors de votre périmètre",
+      "addRole": "Attribuer un rôle",
+      "validTo": "Valable jusqu'au (facultatif)",
+      "grant": "Attribuer",
+      "saved": "Compte de {name} enregistré.",
+      "granted": "Rôle attribué à {name}.",
+      "revoked": "Rôle retiré à {name}."
+    },
+    "userStatus": {
+      "ACTIF": "Actif",
+      "SUSPENDU": "Suspendu",
+      "DESACTIVE": "Désactivé"
+    },
+    "scopeType": {
+      "PLATEFORME": "Toute la plateforme",
+      "ORGANISATION": "Organisation",
+      "PROVINCE": "Province",
+      "SITE": "Site",
+      "ENTREPOT": "Entrepôt",
+      "DIRECTION": "Direction"
+    },
+    "modules": {
+      "title": "Modules par organisation",
+      "intro": "SIGLS est une plateforme commune à l'INSP et au COUSP : chaque organisation n'utilise que les modules activés ici. Un module désactivé disparaît des menus de ses utilisateurs et ses données restent conservées.",
+      "module": "Module",
+      "locked": "Toujours actif",
+      "toggle": "{module} pour {org}",
+      "since": "Depuis le {date}",
+      "enabled": "{module} activé pour {org}.",
+      "disabled": "{module} désactivé pour {org}.",
+      "hint": "Les utilisateurs voient le changement à leur prochain chargement de page. Chaque changement est inscrit au journal d'audit."
     }
   },
   "StockOps": {

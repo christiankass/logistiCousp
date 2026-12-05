@@ -141,6 +141,20 @@ export function Dashboard() {
               </Link>
             </p>
           )}
+          {user.modules.some((m) => m.code === "SOC") && ["user.manage"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/admin/users" className="button-link">
+                {t("openUsers")}
+              </Link>
+            </p>
+          )}
+          {user.modules.some((m) => m.code === "SOC") && ["platform.admin"].some((c) => (user.capabilities ?? []).includes(c)) && (
+            <p>
+              <Link href="/admin/modules" className="button-link">
+                {t("openModules")}
+              </Link>
+            </p>
+          )}
           {user.modules.some((m) => m.code === "BI") && ["report.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
             <p>
               <Link href="/reports" className="button-link">

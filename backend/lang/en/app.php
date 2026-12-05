@@ -21,4 +21,19 @@ return [
         'ETAPE_UTILISEE' => 'Step “:name” has already been used for decisions or pending documents, so it cannot be deleted.',
         'ROLE_INCONNU' => 'Unknown approver role.',
     ],
+    'users' => [
+        'ACTION_SUR_SOI' => 'You cannot deactivate your own account or remove your own administrator rights.',
+        'EMAIL_UTILISE' => 'This email address is already used by another account.',
+        'DIRECTION_INCONNUE' => 'This department does not belong to the account\'s organisation.',
+        'ROLE_INCONNU' => 'Unknown role.',
+        'ROLE_DEJA_ATTRIBUE' => 'This role is already granted on this scope.',
+        'PERIMETRE_REQUIS' => 'Choose the scope of the role.',
+        'PERIMETRE_INCONNU' => 'This scope does not exist.',
+        'PERIMETRE_HORS_ORGANISATION' => 'This scope is outside the organisations you administer.',
+        'PLATEFORME_RESERVEE' => 'Only a platform administrator can grant a role on the whole platform.',
+        'DATES_INVALIDES' => 'The end date must come after the start date.',
+    ],
+    'modules' => [
+        'MODULE_SOCLE' => 'The core module cannot be disabled: it handles sign-in and administration.',
+    ],
 ];
