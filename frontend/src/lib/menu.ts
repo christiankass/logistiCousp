@@ -5,7 +5,7 @@
 import type { Profile } from "./auth";
 
 export type MenuIcon =
-  | "home" | "requests" | "stock" | "procurement" | "emergency" | "fleet" | "maintenance" | "assets" | "reports"
+  | "home" | "requests" | "stock" | "procurement" | "emergency" | "fleet" | "maintenance" | "assets" | "it" | "reports"
   | "users" | "modules" | "workflows" | "audit";
 export type MenuItem = { key: string; href: string; icon: MenuIcon; /** Autres chemins qui rendent l'entrée active. */ also?: string[] };
 export type MenuGroup = { key: "main" | "operations" | "resources" | "steering" | "admin"; items: MenuItem[] };
@@ -32,6 +32,9 @@ export function menuFor(user: Profile): MenuGroup[] {
         { key: "fleet", href: "/fleet", icon: "fleet", show: active(user, "FLT") && can(user, "fleet.read") },
         { key: "maintenance", href: "/maintenance", icon: "maintenance", show: active(user, "MNT") && can(user, "maintenance.read") },
         { key: "assets", href: "/assets", icon: "assets", show: active(user, "PAT") && can(user, "asset.read") },
+        // Parc informatique : registre complet avec it.read, sinon « Mon matériel » pour chaque agent.
+        { key: "it", href: "/it", icon: "it", show: active(user, "INF") && can(user, "it.read") },
+        { key: "myIt", href: "/it/mine", icon: "it", show: active(user, "INF") && !can(user, "it.read") },
       ],
     },
     { key: "steering", items: [{ key: "reports", href: "/reports", icon: "reports", show: active(user, "BI") && can(user, "report.read") }] },

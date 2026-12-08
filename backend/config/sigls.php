@@ -58,8 +58,8 @@ return [
         // consultations et bons de commande au niveau de l'organisation ;
         // la validation des demandes d'achat suit le rôle de l'étape (RG-04) ;
         // la réception suit le périmètre de l'entrepôt de livraison.
-        'purchase.read' => ['ADMIN', 'DG', 'RESP_LOG', 'RESP_FIN', 'AGENT_LOG', 'AUDITEUR', 'COORD_COUSP', 'RESP_ENTREPOT', 'GEST_STOCK'],
-        'purchase.create' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
+        'purchase.read' => ['ADMIN', 'DG', 'RESP_LOG', 'RESP_FIN', 'AGENT_LOG', 'AUDITEUR', 'COORD_COUSP', 'RESP_ENTREPOT', 'GEST_STOCK', 'RESP_INFO'],
+        'purchase.create' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG', 'RESP_INFO'],
         'purchase.approve' => ['RESP_LOG', 'RESP_FIN', 'DG', 'COORD_COUSP'],
         'purchase.validate' => ['RESP_LOG', 'RESP_FIN', 'DG'],
         'purchase.receive' => ['ADMIN', 'RESP_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
@@ -90,8 +90,8 @@ return [
         // l'auteur de la résolution (RG-02).
         'maintenance.read' => ['*'],
         'maintenance.report' => ['*'],
-        'maintenance.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG'],
-        'maintenance.work' => ['TECHNICIEN', 'AGENT_LOG', 'RESP_LOG'],
+        'maintenance.manage' => ['ADMIN', 'RESP_LOG', 'AGENT_LOG', 'RESP_INFO'],
+        'maintenance.work' => ['TECHNICIEN', 'AGENT_LOG', 'RESP_LOG', 'RESP_INFO'],
 
         // Urgences (URG), au niveau de l'organisation (module actif au
         // COUSP). Le coordonnateur ouvre et pilote l'opération et seul
@@ -103,6 +103,17 @@ return [
         'emergency.preempt' => ['COORD_COUSP'],
         'shipment.manage' => ['COORD_COUSP', 'RESP_LOG', 'AGENT_LOG', 'GEST_STOCK', 'RESP_ENTREPOT'],
         'shipment.track' => ['COORD_COUSP', 'RESP_LOG', 'AGENT_LOG', 'GEST_STOCK', 'RESP_ENTREPOT', 'CHAUFFEUR'],
+        // Parc informatique (INF). Le matériel informatique est un équipement
+        // du patrimoine (module PAT actif) : lecture et gestion suivent son
+        // site. Licences et contrats se gèrent au niveau de l'organisation ;
+        // la clé de licence n'est montrée qu'avec it.manage. Chaque agent
+        // voit le matériel et les licences qui lui sont attribués (« Mon
+        // matériel ») sans capacité particulière. Le responsable
+        // informatique prépare les demandes d'achat (circuit ACH) et suit
+        // les pannes informatiques (MNT).
+        'it.read' => ['ADMIN', 'DG', 'RESP_LOG', 'RESP_INFO', 'AGENT_LOG', 'RESP_FIN', 'AUDITEUR', 'TECHNICIEN'],
+        'it.manage' => ['ADMIN', 'RESP_INFO', 'RESP_LOG'],
+
         // Socle : journal d'audit (RG-03) et paramétrage des circuits (RG-04).
         'audit.read' => ['ADMIN', 'AUDITEUR', 'DG'],
         'workflow.manage' => ['ADMIN'],
@@ -167,6 +178,19 @@ return [
         // (jours) ou cette distance (km).
         'due_soon_days' => 14,
         'due_soon_km' => 1000,
+    ],
+
+    'it' => [
+        // Licences, contrats et garanties signalés « à renouveler » dans ce
+        // délai (jours), sur l'accueil et par la tâche sigls:it-expiry-alerts.
+        'expiry_alert_days' => (int) env('SIGLS_IT_EXPIRY_ALERT_DAYS', 60),
+        'types' => ['POSTE_FIXE', 'PORTABLE', 'SERVEUR', 'STOCKAGE', 'RESEAU', 'SECURITE', 'ONDULEUR', 'IMPRIMANTE', 'TELEPHONIE', 'PERIPHERIQUE', 'AUTRE'],
+        // Équipements d'infrastructure (salle serveur, réseau, énergie).
+        'infrastructure_types' => ['SERVEUR', 'STOCKAGE', 'RESEAU', 'SECURITE', 'ONDULEUR'],
+        'workstation_types' => ['POSTE_FIXE', 'PORTABLE'],
+        'criticalities' => ['BASSE', 'NORMALE', 'HAUTE', 'CRITIQUE'],
+        'license_types' => ['PERPETUELLE', 'ABONNEMENT', 'VOLUME', 'OEM', 'LIBRE'],
+        'contract_types' => ['GARANTIE', 'SUPPORT', 'MAINTENANCE', 'HEBERGEMENT', 'CONNECTIVITE', 'AUTRE'],
     ],
 
     'emergency' => [

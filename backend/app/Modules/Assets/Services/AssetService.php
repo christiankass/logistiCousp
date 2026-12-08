@@ -33,13 +33,19 @@ class AssetService
 
     public function __construct(private readonly AssetAccess $access) {}
 
-    /** @param  array<string, mixed>  $input */
-    public function register(int $userId, array $input): int
+    /**
+     * $capability : asset.manage, ou it.manage quand le module Parc
+     * informatique enregistre ou gère son matériel (même règles, même
+     * numérotation, même journal).
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function register(int $userId, array $input, string $capability = 'asset.manage'): int
     {
-        return $this->guard(function () use ($userId, $input) {
+        return $this->guard(function () use ($userId, $input, $capability) {
             $site = $this->site((int) $input['site_id']);
             $orgId = (int) $site->organization_id;
-            $this->access->authorizeSite($userId, (int) $site->id, 'asset.manage');
+            $this->access->authorizeSite($userId, (int) $site->id, $capability);
             $category = DB::table('categories')->where('id', (int) $input['category_id'])->first();
             if ($category === null) {
                 throw $this->rule('category_id', 'CATEGORIE_INVALIDE');
@@ -71,11 +77,11 @@ class AssetService
     }
 
     /** @param  array<string, mixed>  $input */
-    public function update(int $userId, int $id, array $input): void
+    public function update(int $userId, int $id, array $input, string $capability = 'asset.manage'): void
     {
-        $this->guard(function () use ($userId, $id, $input) {
+        $this->guard(function () use ($userId, $id, $input, $capability) {
             $asset = $this->lockVisible($userId, $id);
-            $this->access->authorizeSite($userId, (int) $asset->site_id, 'asset.manage');
+            $this->access->authorizeSite($userId, (int) $asset->site_id, $capability);
             $this->assertNotReformed($asset);
             if (array_key_exists('category_id', $input)) {
                 throw $this->rule('category_id', 'CATEGORIE_FIGEE');
@@ -97,11 +103,11 @@ class AssetService
      *
      * @param  array{assignee_user_id?:int|null, department_id?:int|null, note?:string|null}  $input
      */
-    public function assign(int $userId, int $id, array $input): void
+    public function assign(int $userId, int $id, array $input, string $capability = 'asset.manage'): void
     {
-        $this->guard(function () use ($userId, $id, $input) {
+        $this->guard(function () use ($userId, $id, $input, $capability) {
             $asset = $this->lockVisible($userId, $id);
-            $this->access->authorizeSite($userId, (int) $asset->site_id, 'asset.manage');
+            $this->access->authorizeSite($userId, (int) $asset->site_id, $capability);
             $this->assertNotReformed($asset);
             if ($asset->status !== 'DISPONIBLE') {
                 throw new ApiProblem('DEJA_AFFECTE', 409, [], [[
@@ -141,11 +147,11 @@ class AssetService
     }
 
     /** Retour d'un équipement affecté : l'affectation est close, l'état constaté est enregistré. */
-    public function returnAsset(int $userId, int $id, string $condition, ?string $note): void
+    public function returnAsset(int $userId, int $id, string $condition, ?string $note, string $capability = 'asset.manage'): void
     {
-        $this->guard(function () use ($userId, $id, $condition, $note) {
+        $this->guard(function () use ($userId, $id, $condition, $note, $capability) {
             $asset = $this->lockVisible($userId, $id);
-            $this->access->authorizeSite($userId, (int) $asset->site_id, 'asset.manage');
+            $this->access->authorizeSite($userId, (int) $asset->site_id, $capability);
             $active = DB::table('asset_assignments')->where('asset_id', $id)->whereNull('returned_at')->lockForUpdate()->first();
             if ($asset->status !== 'AFFECTE' || $active === null) {
                 throw $this->invalidState('not_assigned');

@@ -26,6 +26,15 @@ const all = (path: string, keep: (row: Record<string, unknown>) => boolean = () 
   return { count: (r.data as Record<string, unknown>[]).filter(keep).length, more: false };
 };
 
+/** Vue d'ensemble du parc informatique, lue une seule fois pour ses deux tâches. */
+let itOverview: { token: string; at: number; data: Promise<{ data: { renewals: unknown[]; open_tickets: number } }> } | null = null;
+const fromItOverview = (pick: (o: { renewals: unknown[]; open_tickets: number }) => number) => async (ctx: Ctx): Promise<Count> => {
+  if (!itOverview || itOverview.token !== ctx.token || Date.now() - itOverview.at > 10_000) {
+    itOverview = { token: ctx.token, at: Date.now(), data: apiGet(ctx, "/it/overview") };
+  }
+  return { count: pick((await itOverview.data).data), more: false };
+};
+
 export type TaskDef = {
   key: string;
   href: string;
@@ -69,6 +78,10 @@ export const TASKS: TaskDef[] = [
     show: (u) => active(u, "FLT") && hasRole(u, "CHAUFFEUR"), load: paged("/missions?view=driving") },
   { key: "disposalsToApprove", href: "/assets?view=disposals", icon: "assets",
     show: (u) => active(u, "PAT") && can(u, "asset.dispose.approve"), load: paged("/assets?view=disposals") },
+  { key: "itRenewals", href: "/it", icon: "it",
+    show: (u) => active(u, "INF") && can(u, "it.manage"), load: fromItOverview((o) => o.renewals.length) },
+  { key: "itFaults", href: "/it", icon: "maintenance",
+    show: (u) => active(u, "INF") && can(u, "it.manage"), load: fromItOverview((o) => o.open_tickets) },
 ];
 
 export type ShortcutDef = { key: string; href: string; icon: IconName; show: (user: Profile) => boolean };
@@ -80,5 +93,6 @@ export const SHORTCUTS: ShortcutDef[] = [
   { key: "newPurchase", href: "/procurement/new", icon: "procurement", show: (u) => active(u, "ACH") && can(u, "purchase.create") },
   { key: "newMission", href: "/fleet/missions/new", icon: "fleet", show: (u) => active(u, "FLT") && can(u, "mission.request") },
   { key: "reportFault", href: "/maintenance/new", icon: "maintenance", show: (u) => active(u, "MNT") && can(u, "maintenance.report") },
+  { key: "myEquipment", href: "/it/mine", icon: "it", show: (u) => active(u, "INF") },
   { key: "newOperation", href: "/emergencies/new", icon: "emergency", show: (u) => active(u, "URG") && can(u, "emergency.manage") },
 ];
