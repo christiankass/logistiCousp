@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { NotificationBell } from "@/components/socle/NotificationBell";
+import { AppShell } from "@/components/shell/AppShell";
 import { resolveLocale, routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -31,22 +30,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const t = await getTranslations("App");
-
   return (
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>
-          <header className="topbar">
-            <div>
-              <strong>{t("name")}</strong> <span className="muted">{t("organizations")}</span>
-            </div>
-            <div className="topbar-actions">
-              <NotificationBell />
-              <LanguageSwitcher />
-            </div>
-          </header>
-          <main className="container">{children}</main>
+          <AppShell>{children}</AppShell>
         </NextIntlClientProvider>
       </body>
     </html>

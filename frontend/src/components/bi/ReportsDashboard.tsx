@@ -3,8 +3,9 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/auth";
-import { biApi, REPORTS, tone, type DashboardOptions, type Filters, type Indicator, type ReportCode, type Summary } from "@/lib/bi";
-import { Alerts, Badge, toDate } from "../common/ui";
+import { biApi, REPORTS, type DashboardOptions, type Filters, type ReportCode, type Summary } from "@/lib/bi";
+import { Alerts, toDate } from "../common/ui";
+import { IndicatorCard } from "./IndicatorCard";
 import { useSession } from "../useSession";
 
 const FILTER_KEYS = ["organization_id", "province_id", "site_id", "warehouse_id", "department_id", "category_id"] as const;
@@ -65,29 +66,6 @@ export function ReportsDashboard() {
     }
   };
 
-  const value = (i: Indicator) => {
-    if (i.value === null) return t("notAvailable");
-    if (i.kind === "rate") return format.number(i.value, { style: "percent", maximumFractionDigits: 1 });
-    if (i.kind === "money") return format.number(i.value, "usd");
-    return t("days", { n: i.value });
-  };
-  const target = (i: Indicator) => {
-    if (i.target === null) return null;
-    const v = i.kind === "rate" ? format.number(i.target, { style: "percent", maximumFractionDigits: 1 }) : t("days", { n: i.target });
-    return t(i.better === "higher" ? "targetAtLeast" : "targetAtMost", { value: v });
-  };
-  const detail = (i: Indicator) => {
-    switch (i.code) {
-      case "stock_availability": return t("detail.available", { n: i.numerator, total: i.denominator ?? 0 });
-      case "stockout": return t("detail.out", { n: i.numerator, total: i.denominator ?? 0 });
-      case "expiring_value": return t("detail.lots", { n: i.numerator });
-      case "request_satisfaction": return t("detail.closed", { n: i.numerator });
-      case "processing_time": return t("detail.delivered", { n: i.numerator });
-      case "fefo_compliance": return t("detail.fefo", { n: i.numerator, total: i.denominator ?? 0 });
-      case "fleet_availability": return t("detail.vehicles", { n: i.numerator, total: i.denominator ?? 0 });
-      case "maintenance_rate": return t("detail.assets", { n: i.numerator, total: i.denominator ?? 0 });
-    }
-  };
   const pct = (v: number | null) => (v === null ? "—" : format.number(v, { style: "percent", maximumFractionDigits: 1 }));
   const day = (v: string) => format.dateTime(toDate(v), "short");
   const org = draft.organization_id ? Number(draft.organization_id) : null;
@@ -145,18 +123,7 @@ export function ReportsDashboard() {
           <p className="muted">{t("periodNote", { from: day(summary.period.from), to: day(summary.period.to) })}</p>
           <div className="grid kpis">
             {summary.indicators.map((i) => (
-              <section key={i.code} className="card" aria-label={t(`indicator.${i.code}`)}>
-                <p className="small muted">{t(`indicator.${i.code}`)}</p>
-                <p className={i.value === null ? "kpi muted kpi-empty" : "kpi"}>{value(i)}</p>
-                {tone(i) && (
-                  <p>
-                    <Badge tone={tone(i)}>{t(`tone.${tone(i)!}`)}</Badge>
-                  </p>
-                )}
-                <p className="small">{detail(i)}</p>
-                {target(i) && <p className="small muted">{target(i)}</p>}
-                <p className="small muted">{t(i.snapshot ? "snapshot" : "period")}</p>
-              </section>
+              <IndicatorCard key={i.code} indicator={i} />
             ))}
           </div>
 

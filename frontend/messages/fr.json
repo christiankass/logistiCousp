@@ -53,13 +53,8 @@
     "networkError": "Le serveur est injoignable. Vérifiez votre connexion puis réessayez."
   },
   "Dashboard": {
-    "loading": "Chargement…",
-    "welcome": "Bonjour, {name}",
     "logout": "Se déconnecter",
     "rolesTitle": "Mes rôles",
-    "noRole": "Aucun rôle ne vous est encore attribué.",
-    "modulesTitle": "Modules actifs",
-    "comingSoon": "Les écrans des autres modules arrivent avec les prochaines étapes.",
     "scopes": {
       "PLATEFORME": "toute la plateforme",
       "ORGANISATION": "organisation",
@@ -68,20 +63,85 @@
       "ENTREPOT": "entrepôt",
       "DIRECTION": "direction"
     },
-    "openStock": "Ouvrir le module Stocks",
-    "openRequests": "Ouvrir les demandes logistiques",
-    "openProcurement": "Ouvrir l'approvisionnement",
-    "openAssets": "Ouvrir le patrimoine",
-    "openFleet": "Ouvrir le parc automobile",
-    "openMaintenance": "Maintenance",
-    "openEmergencies": "Urgences COUSP",
-    "openAudit": "Journal d'audit",
-    "openWorkflows": "Circuits de validation",
-    "openTransfers": "Transferts et inventaires",
-    "openReports": "Tableaux de bord",
-    "openUsers": "Comptes utilisateurs",
-    "openModules": "Modules par organisation",
     "changePassword": "Changer mon mot de passe"
+  },
+  "Shell": {
+    "menu": "Menu principal",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "account": "Mon compte ({name})",
+    "groups": {
+      "operations": "Opérations",
+      "resources": "Moyens",
+      "steering": "Pilotage",
+      "admin": "Administration"
+    },
+    "items": {
+      "home": "Accueil",
+      "requests": "Demandes logistiques",
+      "stock": "Stocks",
+      "procurement": "Approvisionnement",
+      "emergencies": "Urgences",
+      "fleet": "Parc automobile",
+      "maintenance": "Maintenance",
+      "assets": "Patrimoine",
+      "reports": "Tableaux de bord",
+      "users": "Comptes utilisateurs",
+      "modules": "Modules",
+      "workflows": "Circuits de validation",
+      "audit": "Journal d'audit"
+    }
+  },
+  "Home": {
+    "loading": "Chargement…",
+    "welcome": "Bonjour, {name}",
+    "intro": "Voici ce qui vous attend aujourd'hui à {org}.",
+    "introNoOrg": "Voici ce qui vous attend aujourd'hui.",
+    "noRole": "Aucun rôle ne vous est encore attribué. Demandez à votre administrateur de vous donner accès aux modules dont vous avez besoin.",
+    "nothing": "Aucun module n'est encore ouvert pour vos rôles.",
+    "tasks": {
+      "title": "À traiter",
+      "loading": "Recherche des tâches en attente…",
+      "open": "Ouvrir",
+      "none": "Rien en attente",
+      "noneHint": "Vous êtes à jour : aucune validation, réception ni alerte ne vous attend.",
+      "items": {
+        "activeEmergencies": "{count, plural, one {opération d'urgence en cours} other {opérations d'urgence en cours}}",
+        "stockAlerts": "{count, plural, one {produit sous le seuil d'alerte} other {produits sous le seuil d'alerte}}",
+        "requestsToApprove": "{count, plural, one {demande logistique à valider} other {demandes logistiques à valider}}",
+        "requestsToExecute": "{count, plural, one {demande à préparer ou livrer} other {demandes à préparer ou livrer}}",
+        "purchaseToApprove": "{count, plural, one {demande d'achat à approuver} other {demandes d'achat à approuver}}",
+        "purchaseToOrder": "{count, plural, one {demande d'achat à commander} other {demandes d'achat à commander}}",
+        "ordersToValidate": "{count, plural, one {bon de commande à valider} other {bons de commande à valider}}",
+        "ordersToReceive": "{count, plural, one {livraison fournisseur attendue} other {livraisons fournisseur attendues}}",
+        "transfersToValidate": "{count, plural, one {transfert à valider} other {transferts à valider}}",
+        "transfersIncoming": "{count, plural, one {transfert à réceptionner} other {transferts à réceptionner}}",
+        "inventoriesToValidate": "{count, plural, one {inventaire à valider} other {inventaires à valider}}",
+        "ticketsAssigned": "{count, plural, one {intervention qui m'est confiée} other {interventions qui me sont confiées}}",
+        "ticketsToValidate": "{count, plural, one {réparation à valider} other {réparations à valider}}",
+        "missionsToPlan": "{count, plural, one {mission à planifier} other {missions à planifier}}",
+        "missionsDriving": "{count, plural, one {trajet à effectuer} other {trajets à effectuer}}",
+        "disposalsToApprove": "{count, plural, one {réforme d'équipement à approuver} other {réformes d'équipement à approuver}}"
+      }
+    },
+    "shortcuts": {
+      "title": "Accès rapide",
+      "items": {
+        "newRequest": "Nouvelle demande",
+        "stockIssue": "Sortie de stock",
+        "stockReceipt": "Entrée en stock",
+        "newPurchase": "Demande d'achat",
+        "newMission": "Demander un véhicule",
+        "reportFault": "Signaler une panne",
+        "newOperation": "Ouvrir une urgence"
+      }
+    },
+    "kpis": {
+      "title": "Indicateurs clés",
+      "more": "Tous les tableaux de bord",
+      "loading": "Calcul des indicateurs…",
+      "empty": "Les indicateurs ne sont pas disponibles pour le moment."
+    }
   },
   "Stock": {
     "loading": "Chargement…",
