@@ -17,11 +17,11 @@ export function TransferBadge({ status }: { status: TransferStatus }) {
 }
 
 /** Transferts entre entrepôts : sortants, à réceptionner, à valider, en retard (US-604). */
-export function TransferList() {
+export function TransferList({ initialView = "all" }: { initialView?: TransferView }) {
   const t = useTranslations("StockOps");
   const format = useFormatter();
   const ctx = useSession();
-  const [view, setView] = useState<TransferView>("all");
+  const [view, setView] = useState<TransferView>(initialView);
   const [rows, setRows] = useState<TransferSummary[] | null>(null);
   const [canCreate, setCanCreate] = useState(false);
   const [lateDays, setLateDays] = useState(5);

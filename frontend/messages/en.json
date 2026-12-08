@@ -53,13 +53,8 @@
     "networkError": "The server cannot be reached. Check your connection and try again."
   },
   "Dashboard": {
-    "loading": "Loading…",
-    "welcome": "Hello, {name}",
     "logout": "Sign out",
     "rolesTitle": "My roles",
-    "noRole": "No role has been assigned to you yet.",
-    "modulesTitle": "Active modules",
-    "comingSoon": "Screens for the other modules come with the next steps.",
     "scopes": {
       "PLATEFORME": "whole platform",
       "ORGANISATION": "organization",
@@ -68,20 +63,85 @@
       "ENTREPOT": "warehouse",
       "DIRECTION": "department"
     },
-    "openStock": "Open the Inventory module",
-    "openRequests": "Open logistics requests",
-    "openProcurement": "Open procurement",
-    "openAssets": "Open assets",
-    "openFleet": "Open the fleet",
-    "openMaintenance": "Maintenance",
-    "openEmergencies": "COUSP emergencies",
-    "openAudit": "Audit log",
-    "openWorkflows": "Approval workflows",
-    "openTransfers": "Transfers and stock counts",
-    "openReports": "Dashboards",
-    "openUsers": "User accounts",
-    "openModules": "Modules by organisation",
     "changePassword": "Change my password"
+  },
+  "Shell": {
+    "menu": "Main menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "account": "My account ({name})",
+    "groups": {
+      "operations": "Operations",
+      "resources": "Resources",
+      "steering": "Steering",
+      "admin": "Administration"
+    },
+    "items": {
+      "home": "Home",
+      "requests": "Logistics requests",
+      "stock": "Stock",
+      "procurement": "Procurement",
+      "emergencies": "Emergencies",
+      "fleet": "Fleet",
+      "maintenance": "Maintenance",
+      "assets": "Assets",
+      "reports": "Dashboards",
+      "users": "User accounts",
+      "modules": "Modules",
+      "workflows": "Approval workflows",
+      "audit": "Audit log"
+    }
+  },
+  "Home": {
+    "loading": "Loading…",
+    "welcome": "Hello, {name}",
+    "intro": "Here is what needs your attention today at {org}.",
+    "introNoOrg": "Here is what needs your attention today.",
+    "noRole": "You have no role yet. Ask your administrator to give you access to the modules you need.",
+    "nothing": "No module is open for your roles yet.",
+    "tasks": {
+      "title": "To do",
+      "loading": "Looking for pending tasks…",
+      "open": "Open",
+      "none": "Nothing pending",
+      "noneHint": "You are up to date: no approval, receipt or alert is waiting for you.",
+      "items": {
+        "activeEmergencies": "{count, plural, one {emergency operation under way} other {emergency operations under way}}",
+        "stockAlerts": "{count, plural, one {product below alert level} other {products below alert level}}",
+        "requestsToApprove": "{count, plural, one {logistics request to approve} other {logistics requests to approve}}",
+        "requestsToExecute": "{count, plural, one {request to prepare or deliver} other {requests to prepare or deliver}}",
+        "purchaseToApprove": "{count, plural, one {purchase request to approve} other {purchase requests to approve}}",
+        "purchaseToOrder": "{count, plural, one {purchase request to order} other {purchase requests to order}}",
+        "ordersToValidate": "{count, plural, one {purchase order to validate} other {purchase orders to validate}}",
+        "ordersToReceive": "{count, plural, one {supplier delivery expected} other {supplier deliveries expected}}",
+        "transfersToValidate": "{count, plural, one {transfer to validate} other {transfers to validate}}",
+        "transfersIncoming": "{count, plural, one {transfer to receive} other {transfers to receive}}",
+        "inventoriesToValidate": "{count, plural, one {stock count to validate} other {stock counts to validate}}",
+        "ticketsAssigned": "{count, plural, one {job assigned to me} other {jobs assigned to me}}",
+        "ticketsToValidate": "{count, plural, one {repair to validate} other {repairs to validate}}",
+        "missionsToPlan": "{count, plural, one {trip to plan} other {trips to plan}}",
+        "missionsDriving": "{count, plural, one {trip to drive} other {trips to drive}}",
+        "disposalsToApprove": "{count, plural, one {asset disposal to approve} other {asset disposals to approve}}"
+      }
+    },
+    "shortcuts": {
+      "title": "Quick access",
+      "items": {
+        "newRequest": "New request",
+        "stockIssue": "Stock issue",
+        "stockReceipt": "Stock receipt",
+        "newPurchase": "Purchase request",
+        "newMission": "Request a vehicle",
+        "reportFault": "Report a fault",
+        "newOperation": "Open an emergency"
+      }
+    },
+    "kpis": {
+      "title": "Key indicators",
+      "more": "All dashboards",
+      "loading": "Computing indicators…",
+      "empty": "Indicators are not available right now."
+    }
   },
   "Stock": {
     "loading": "Loading…",

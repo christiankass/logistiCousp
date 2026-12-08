@@ -1,184 +1,150 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { ApiStatus } from "@/components/ApiStatus";
-import { Link, useRouter } from "@/i18n/navigation";
-import { ApiError, clearSession, fetchMe, loadSession, logout, saveSession, type Profile } from "@/lib/auth";
+import { Link } from "@/i18n/navigation";
+import { biApi, type Indicator } from "@/lib/bi";
+import { COUNT_LIMIT, SHORTCUTS, TASKS } from "@/lib/home";
+import { IndicatorCard } from "./bi/IndicatorCard";
+import { Icon } from "./shell/Icon";
+import { hasCapability, useSession } from "./useSession";
 
-type State = { kind: "loading" } | { kind: "ready"; token: string; user: Profile };
+/** Indicateurs repris du module Tableaux de bord sur l'accueil. */
+const HOME_INDICATORS = ["stock_availability", "stockout", "expiring_value", "request_satisfaction", "fleet_availability", "maintenance_rate"];
 
-/** Accueil après connexion ; sans session valide, renvoie vers /login. */
+type TaskState = { key: string; count: number; more: boolean };
+
+/**
+ * Accueil après connexion : ce qui attend l'utilisateur (validations,
+ * réceptions, alertes), ses raccourcis et les indicateurs clés. Sans
+ * session valide, renvoie vers /login (useSession).
+ */
 export function Dashboard() {
-  const t = useTranslations("Dashboard");
-  const locale = useLocale();
-  const router = useRouter();
-  const [state, setState] = useState<State>({ kind: "loading" });
+  const t = useTranslations("Home");
+  const format = useFormatter();
+  const ctx = useSession();
+  const [tasks, setTasks] = useState<TaskState[] | null>(null);
+  const [indicators, setIndicators] = useState<Indicator[] | null>(null);
+
+  const user = ctx?.user;
+  const visibleTasks = user ? TASKS.filter((d) => d.show(user)) : [];
+  const shortcuts = user ? SHORTCUTS.filter((s) => s.show(user)) : [];
+  const showKpis = !!user && user.modules.some((m) => m.code === "BI") && hasCapability(user, "report.read");
+  const taskKeys = visibleTasks.map((d) => d.key).join(",");
 
   useEffect(() => {
-    const session = loadSession();
-    if (!session) {
-      router.replace("/login");
-      return;
-    }
-    // Mot de passe provisoire : il faut d'abord en choisir un nouveau.
-    if (session.user.must_change_password) {
-      router.replace("/password");
-      return;
-    }
-    setState({ kind: "ready", token: session.token, user: session.user });
-    // Profil rafraîchi dans la langue affichée ; jeton refusé : retour à la connexion.
-    fetchMe(session.token, locale)
-      .then((user) => {
-        saveSession({ ...session, user });
-        if (user.must_change_password) router.replace("/password");
-        else setState({ kind: "ready", token: session.token, user });
-      })
-      .catch((e) => {
-        if (e instanceof ApiError && e.status === 401) {
-          clearSession();
-          router.replace("/login");
-        }
-      });
-  }, [locale, router]);
+    if (!ctx) return;
+    let alive = true;
+    const defs = TASKS.filter((d) => d.show(ctx.user));
+    // Une vue en erreur (droit retiré, réseau) n'empêche pas d'afficher les autres.
+    Promise.all(defs.map((d) => d.load(ctx).then((c) => ({ key: d.key, ...c })).catch(() => null))).then((r) => {
+      if (alive) setTasks(r.filter((x): x is TaskState => x !== null));
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctx?.token, ctx?.locale, taskKeys]);
 
-  if (state.kind === "loading") return <p className="muted">{t("loading")}</p>;
-  const { user, token } = state;
+  useEffect(() => {
+    if (!ctx || !showKpis) return;
+    let alive = true;
+    biApi
+      .summary(ctx, {})
+      .then((r) => alive && setIndicators(r.data.indicators.filter((i) => HOME_INDICATORS.includes(i.code))))
+      .catch(() => alive && setIndicators([]));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctx?.token, ctx?.locale, showKpis]);
 
-  async function onLogout() {
-    await logout(token, locale).catch(() => undefined);
-    router.replace("/login");
-  }
+  if (!ctx || !user) return <p className="muted">{t("loading")}</p>;
+
+  const pending = (tasks ?? []).filter((s) => s.count > 0);
 
   return (
-    <>
-      <section className="hero">
+    <div className="home">
+      <header className="page-head">
+        <p className="eyebrow">{format.dateTime(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
         <h1>{t("welcome", { name: user.full_name })}</h1>
-        <p className="muted">
-          {user.email}
-          {user.organization && ` · ${user.organization.code} – ${user.organization.name}`}
-        </p>
-        <Link href="/password" className="button-link secondary">
-          {t("changePassword")}
-        </Link>{" "}
-        <button type="button" className="secondary" onClick={onLogout}>
-          {t("logout")}
-        </button>
-      </section>
+        <p className="muted">{user.organization ? t("intro", { org: user.organization.name }) : t("introNoOrg")}</p>
+      </header>
 
-      <div className="grid">
-        <section className="card">
-          <h2>{t("rolesTitle")}</h2>
-          {user.roles.length === 0 ? (
-            <p className="muted">{t("noRole")}</p>
+      {visibleTasks.length > 0 && (
+        <section aria-labelledby="home-tasks">
+          <h2 id="home-tasks" className="section-title">{t("tasks.title")}</h2>
+          {tasks === null ? (
+            <p className="muted">{t("tasks.loading")}</p>
+          ) : pending.length === 0 ? (
+            <div className="card empty-state">
+              <span className="empty-icon"><Icon name="check" size={22} /></span>
+              <div>
+                <p className="strong">{t("tasks.none")}</p>
+                <p className="small muted">{t("tasks.noneHint")}</p>
+              </div>
+            </div>
           ) : (
-            <ul>
-              {user.roles.map((r) => (
-                <li key={`${r.code}-${r.scope_type}-${r.scope_id ?? ""}`}>
-                  {r.name} <span className="muted">({t(`scopes.${r.scope_type}`)})</span>
-                </li>
-              ))}
+            <ul className="task-grid">
+              {pending.map((s) => {
+                const d = TASKS.find((x) => x.key === s.key)!;
+                return (
+                  <li key={s.key}>
+                    <Link href={d.href} className={`task-card${d.tone ? ` ${d.tone}` : ""}`}>
+                      <span className="task-icon"><Icon name={d.icon} size={22} /></span>
+                      <span className="task-count">{s.more ? `${COUNT_LIMIT}+` : s.count}</span>
+                      <span className="task-label">{t(`tasks.items.${s.key}` as "tasks.items.stockAlerts", { count: s.count })}</span>
+                      <span className="task-go small">{t("tasks.open")} <Icon name="arrow" size={16} /></span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
+      )}
 
-        <section className="card">
-          <h2>{t("modulesTitle")}</h2>
-          <ul>
-            {user.modules.map((m) => (
-              <li key={m.code}>{m.name}</li>
+      {shortcuts.length > 0 && (
+        <section aria-labelledby="home-shortcuts">
+          <h2 id="home-shortcuts" className="section-title">{t("shortcuts.title")}</h2>
+          <ul className="shortcut-list">
+            {shortcuts.map((s) => (
+              <li key={s.key}>
+                <Link href={s.href} className="shortcut">
+                  <Icon name={s.icon} size={18} />
+                  <span>{t(`shortcuts.items.${s.key}` as "shortcuts.items.newRequest")}</span>
+                </Link>
+              </li>
             ))}
           </ul>
-          {user.modules.some((m) => m.code === "STK") && (user.capabilities ?? []).includes("stock.read") && (
-            <p>
-              <Link href="/stock" className="button-link">
-                {t("openStock")}
-              </Link>
-            </p>
-          )}
-          {user.modules.some((m) => m.code === "DEM") && (user.capabilities ?? []).includes("request.read") && (
-            <p>
-              <Link href="/requests" className="button-link">
-                {t("openRequests")}
-              </Link>
-            </p>
-          )}
-          {user.modules.some((m) => m.code === "ACH") &&
-            ["purchase.read", "purchase.create", "purchase.receive"].some((c) => (user.capabilities ?? []).includes(c)) && (
-              <p>
-                <Link href="/procurement" className="button-link">
-                  {t("openProcurement")}
-                </Link>
-              </p>
-            )}
-          {user.modules.some((m) => m.code === "PAT") && (user.capabilities ?? []).includes("asset.read") && (
-            <p>
-              <Link href="/assets" className="button-link">
-                {t("openAssets")}
-              </Link>
-            </p>
-          )}
-          {user.modules.some((m) => m.code === "FLT") && ["fleet.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
-            <p>
-              <Link href="/fleet" className="button-link">
-                {t("openFleet")}
-              </Link>
-            </p>
-          )}
-          {user.modules.some((m) => m.code === "MNT") && ["maintenance.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
-            <p>
-              <Link href="/maintenance" className="button-link">
-                {t("openMaintenance")}
-              </Link>
-            </p>
-          )}
-          {user.modules.some((m) => m.code === "URG") && ["emergency.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
-            <p>
-              <Link href="/emergencies" className="button-link">
-                {t("openEmergencies")}
-              </Link>
-            </p>
-          )}
-          {user.modules.some((m) => m.code === "SOC") && ["audit.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
-            <p>
-              <Link href="/admin/audit" className="button-link">
-                {t("openAudit")}
-              </Link>
-            </p>
-          )}
-          {user.modules.some((m) => m.code === "SOC") && ["workflow.manage"].some((c) => (user.capabilities ?? []).includes(c)) && (
-            <p>
-              <Link href="/admin/workflows" className="button-link">
-                {t("openWorkflows")}
-              </Link>
-            </p>
-          )}
-          {user.modules.some((m) => m.code === "SOC") && ["user.manage"].some((c) => (user.capabilities ?? []).includes(c)) && (
-            <p>
-              <Link href="/admin/users" className="button-link">
-                {t("openUsers")}
-              </Link>
-            </p>
-          )}
-          {user.modules.some((m) => m.code === "SOC") && ["platform.admin"].some((c) => (user.capabilities ?? []).includes(c)) && (
-            <p>
-              <Link href="/admin/modules" className="button-link">
-                {t("openModules")}
-              </Link>
-            </p>
-          )}
-          {user.modules.some((m) => m.code === "BI") && ["report.read"].some((c) => (user.capabilities ?? []).includes(c)) && (
-            <p>
-              <Link href="/reports" className="button-link">
-                {t("openReports")}
-              </Link>
-            </p>
-          )}
-          <p className="muted">{t("comingSoon")}</p>
         </section>
+      )}
 
-        <ApiStatus />
-      </div>
-    </>
+      {showKpis && (
+        <section aria-labelledby="home-kpis">
+          <div className="section-head">
+            <h2 id="home-kpis" className="section-title">{t("kpis.title")}</h2>
+            <Link href="/reports" className="small">{t("kpis.more")} →</Link>
+          </div>
+          {indicators === null ? (
+            <p className="muted">{t("kpis.loading")}</p>
+          ) : indicators.length === 0 ? (
+            <p className="muted">{t("kpis.empty")}</p>
+          ) : (
+            <div className="grid kpis">
+              {indicators.map((i) => (
+                <IndicatorCard key={i.code} indicator={i} compact />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {visibleTasks.length === 0 && shortcuts.length === 0 && !showKpis && (
+        <div className="card empty-state">
+          <p>{user.roles.length === 0 ? t("noRole") : t("nothing")}</p>
+        </div>
+      )}
+    </div>
   );
 }

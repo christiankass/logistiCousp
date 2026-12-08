@@ -20,7 +20,8 @@ export function LanguageSwitcher() {
           aria-current={l === locale ? "true" : undefined}
           title={t("switchTo", { language: t(l) })}
         >
-          {t(l)}
+          <span className="lang-full">{t(l)}</span>
+          <span className="lang-code" aria-hidden="true">{l.toUpperCase()}</span>
         </Link>
       ))}
     </nav>
