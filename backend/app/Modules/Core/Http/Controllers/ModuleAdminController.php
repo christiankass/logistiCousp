@@ -96,16 +96,16 @@ class ModuleAdminController
         $names = fn (array $codes) => DB::table('modules')->whereIn('code', $codes)->orderBy('code')
             ->selectRaw('sigls.label(name, ?) AS name', [app()->getLocale()])->pluck('name')->implode(', ');
 
-        $missing = $enabled ? array_values(array_filter(self::DEPENDENCIES[$code] ?? [], fn ($m) => ! $active($m))) : [];
+        $missing = $enabled ? array_filter(self::DEPENDENCIES[$code] ?? [], fn ($m) => ! $active($m)) : [];
         if ($missing !== []) {
             throw new ApiProblem('REGLE_METIER', 422, [], [[
                 'field' => 'enabled', 'code' => 'MODULE_PREREQUIS', 'message' => __('app.modules.MODULE_PREREQUIS', ['modules' => $names($missing)]),
             ]]);
         }
-        $dependents = $enabled ? [] : array_values(array_filter(
+        $dependents = $enabled ? [] : array_filter(
             array_keys(array_filter(self::DEPENDENCIES, fn ($deps) => in_array($code, $deps, true))),
             fn ($m) => $active($m),
-        ));
+        );
         if ($dependents !== []) {
             throw new ApiProblem('REGLE_METIER', 422, [], [[
                 'field' => 'enabled', 'code' => 'MODULE_DEPENDANT', 'message' => __('app.modules.MODULE_DEPENDANT', ['modules' => $names($dependents)]),
