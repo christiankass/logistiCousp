@@ -12,7 +12,8 @@ export const AUDITED = [
   "organizations", "sites", "warehouses", "users", "user_role_scopes", "products", "stock_lots", "stock_balances", "stock_movements",
   "stock_reservations", "inventories", "transfers", "logistics_requests", "request_items", "purchase_requests", "purchase_orders",
   "deliveries", "assets", "asset_assignments", "asset_disposals", "vehicles", "missions", "fuel_records", "maintenance_tickets",
-  "emergency_operations", "approvals", "workflow_definitions", "workflow_steps", "reports",
+  "emergency_operations", "approvals", "workflow_definitions", "workflow_steps", "reports", "organization_modules",
+  "it_assets", "it_contracts", "it_contract_assets", "software_licenses", "license_assignments",
 ] as const;
 type Audited = (typeof AUDITED)[number];
 const isAudited = (e: string): e is Audited => (AUDITED as readonly string[]).includes(e);
@@ -21,9 +22,11 @@ type Filters = { entity: string; entity_id: string; user_id: string; action: str
 const EMPTY: Filters = { entity: "", entity_id: "", user_id: "", action: "", from: "", to: "" };
 const actionTone = { INSERT: "ok", UPDATE: "warn", DELETE: "danger", EXPORT: undefined, SUSPENSION_AUTO: "warn" } as const;
 
-function show(value: unknown): string {
-  if (value === null || value === undefined) return "∅";
-  const s = typeof value === "string" ? value : JSON.stringify(value);
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?/;
+/** Champs redondants avec la colonne « Quand » lors d'une création. */
+const HIDDEN_ON_INSERT = new Set(["id", "created_at", "updated_at"]);
+
+function clip(s: string): string {
   return s.length > 80 ? `${s.slice(0, 77)}…` : s;
 }
 
@@ -63,6 +66,17 @@ export function AuditLog() {
   if (!ctx) return <p className="muted">{t("loading")}</p>;
   const session = ctx;
   const entity = (e: string) => (isAudited(e) ? t(`entity.${e}`) : e);
+  // Libellé traduit du champ ; le nom technique reste en infobulle.
+  const label = (field: string) => (t.has(`field.${field}` as "field.status") ? t(`field.${field}` as "field.status") : field);
+  const show = (value: unknown): string => {
+    if (value === null || value === undefined || value === "") return "∅";
+    if (typeof value === "boolean") return value ? t("yes") : t("no");
+    if (typeof value === "string" && ISO_DATE.test(value) && !Number.isNaN(Date.parse(value))) {
+      return value.length > 10 ? format.dateTime(toDate(value), "withTime") : format.dateTime(toDate(value), "short");
+    }
+    return clip(typeof value === "string" ? value : JSON.stringify(value));
+  };
+  const visible = (r: AuditEntry) => (r.action === "INSERT" ? r.changes.filter((c) => !HIDDEN_ON_INSERT.has(c.field)) : r.changes);
   const set = (k: keyof Filters) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [k]: e.target.value }));
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -168,13 +182,13 @@ export function AuditLog() {
                     {r.organization_code && <div className="small muted">{r.organization_code}</div>}
                   </td>
                   <td>
-                    {r.changes.length === 0 ? (
+                    {visible(r).length === 0 ? (
                       <span className="muted">—</span>
                     ) : (
                       <ul className="changes">
-                        {r.changes.map((c) => (
+                        {visible(r).map((c) => (
                           <li key={c.field}>
-                            <code>{c.field}</code>{" "}
+                            <span className="change-field" title={c.field}>{label(c.field)}</span>{" : "}
                             {r.action === "UPDATE" ? (
                               <>
                                 <del>{show(c.old)}</del> → <ins>{show(c.new)}</ins>

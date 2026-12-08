@@ -188,6 +188,7 @@ table.audit td { vertical-align: top; }
 .changes { margin: 0; padding-left: 1rem; font-size: 0.85rem; }
 .changes del { color: var(--fail); }
 .changes ins { color: var(--ok); text-decoration: none; }
+.change-field { font-weight: 600; }
 .steps { padding-left: 1.25rem; }
 .card.inactive { opacity: 0.7; }
 

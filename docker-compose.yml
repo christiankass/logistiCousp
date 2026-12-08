@@ -134,6 +134,16 @@ services:
       context: .
       dockerfile: docker/frontend/Dockerfile
       target: dev
+    # Les dépendances vivent dans un volume : on les réinstalle quand
+    # package-lock.json change (après un git pull), sinon un nouveau module
+    # manque et la compilation échoue (« Module not found »).
+    command:
+      - sh
+      - -c
+      - >-
+        sha1sum package-lock.json | cmp -s - node_modules/.sigls-lock.sha1
+        || (npm install --no-audit --no-fund && sha1sum package-lock.json > node_modules/.sigls-lock.sha1);
+        exec npm run dev -- --hostname 0.0.0.0
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:${SIGLS_API_PORT:-8000}
       WATCHPACK_POLLING: "true"
