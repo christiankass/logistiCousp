@@ -10,6 +10,9 @@ Prérequis : Docker et Docker Compose.
 `demarrer-sigls.bat` (mise à jour, ports libres, démarrage, ouverture du
 navigateur) et sur `arreter-sigls.bat` pour arrêter. Mode d'emploi :
 [docs/demarrer-sous-windows.md](docs/demarrer-sous-windows.md).
+Ces scripts lancent l'interface compilée (`docker-compose.rapide.yml`) :
+toutes les pages sont rapides dès la première ouverture. `docker compose up`
+seul lance l'interface en mode développement (rechargement à chaud).
 
 ```bash
 docker compose up

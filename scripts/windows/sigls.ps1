@@ -15,6 +15,9 @@ param(
 $ErrorActionPreference = 'Continue'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $RepoRoot
+# Interface compilee (mode production) : pages rapides des la premiere ouverture.
+# Compiled interface (production mode): pages are fast from the first visit.
+$Compose = @('-f', 'docker-compose.yml', '-f', 'docker-compose.rapide.yml')
 
 function Say([string]$fr, [string]$en) { Write-Host "  $fr" -ForegroundColor Cyan; Write-Host "  $en" -ForegroundColor DarkGray }
 function Ok([string]$fr, [string]$en) { Write-Host "  [OK] $fr / $en" -ForegroundColor Green }
@@ -68,7 +71,7 @@ function Initialize-EnvFile {
     if (Test-Path '.env') { return }
     Say 'Premier lancement : recherche de ports libres...' 'First run: looking for free ports...'
     # Des conteneurs SIGLS deja lances occupent leurs ports : on les arrete d'abord.
-    docker compose stop 2>$null | Out-Null
+    docker compose @Compose stop 2>$null | Out-Null
     $used = @{}
     $lines = @('# Ports de SIGLS sur ce PC (cree par demarrer-sigls.bat). / SIGLS ports on this PC.')
     foreach ($name in $PortDefaults.Keys) {
@@ -136,10 +139,6 @@ function Update-Code {
         Ok 'Nouvelle version recuperee' 'New version downloaded'
         $changed = (git diff --name-only $before $after 2>$null)
         $ErrorActionPreference = $prev
-        if ($changed -contains 'frontend/package-lock.json') {
-            Say 'Mise a jour des dependances de l''interface...' 'Updating interface dependencies...'
-            docker compose run --rm --no-deps frontend npm ci
-        }
         if ($changed -contains 'backend/composer.lock') {
             Say 'Mise a jour des dependances de l''API...' 'Updating API dependencies...'
             docker compose run --rm --no-deps --entrypoint composer backend install --no-interaction --prefer-dist
@@ -177,7 +176,7 @@ Write-Host ''
 if ($Action -eq 'stop') {
     if (-not (Test-DockerReady)) { Ok 'Docker est deja arrete, SIGLS aussi' 'Docker is not running, nor is SIGLS'; Start-Sleep -Seconds 3; exit 0 }
     Say 'Arret de SIGLS (les donnees sont conservees)...' 'Stopping SIGLS (data is kept)...'
-    docker compose stop
+    docker compose @Compose stop
     Ok 'SIGLS est arrete' 'SIGLS is stopped'
     Start-Sleep -Seconds 3
     exit 0
@@ -189,9 +188,9 @@ Initialize-EnvFile
 $envValues = Read-EnvFile
 $webPort = 3000; if ($envValues.ContainsKey('SIGLS_WEB_PORT')) { $webPort = [int]$envValues['SIGLS_WEB_PORT'] }
 
-Say 'Lancement des conteneurs Docker...' 'Starting Docker containers...'
+Say 'Lancement des conteneurs Docker (compilation de l''interface si le code a change, quelques minutes)...' 'Starting Docker containers (building the interface if the code changed, a few minutes)...'
 $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-docker compose up -d --build --remove-orphans
+docker compose @Compose up -d --build --remove-orphans
 $code = $LASTEXITCODE
 $ErrorActionPreference = $prev
 if ($code -ne 0) {

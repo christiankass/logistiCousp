@@ -1,0 +1,16 @@
+# SIGLS – interface en version compilée (mode production), utilisée par
+# demarrer-sigls.bat. Toutes les pages sont prêtes dès la première ouverture,
+# au prix d'une compilation de quelques minutes quand le code change.
+#   docker compose -f docker-compose.yml -f docker-compose.rapide.yml up -d --build
+# Pour développer (rechargement à chaud), lancer `docker compose up -d` seul.
+services:
+  frontend:
+    image: sigls-frontend-prod
+    build:
+      target: prod
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:${SIGLS_API_PORT:-8000}
+    command: ["node", "server.js"]
+    volumes: !reset []
+    environment:
+      WATCHPACK_POLLING: "false"
