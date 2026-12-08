@@ -64,14 +64,14 @@ button {
   font: inherit;
   padding: 0.6rem 1rem;
   border-radius: 0.5rem;
-  border: 1px solid var(--accent);
+  border: 1px solid transparent;
   background: var(--accent);
   color: var(--card);
   cursor: pointer;
 }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
-button.secondary { background: transparent; color: var(--accent); }
-button.danger { background: var(--fail); border-color: var(--fail); }
+button.secondary { background: var(--accent-soft); color: var(--accent); }
+button.danger { background: var(--fail); }
 
 .login-card { max-width: 24rem; margin: 2rem auto; }
 .login-card h1 { margin-top: 0; font-size: 1.4rem; }
@@ -121,9 +121,9 @@ td.in { color: var(--ok); }
 td.out { color: var(--fail); }
 tr.inactive td { opacity: 0.6; }
 
-.badge { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.75rem; border: 1px solid var(--border); color: var(--muted); }
-.badge.warn { border-color: #c27c0e; color: #c27c0e; }
-.badge.danger { border-color: var(--fail); color: var(--fail); }
+.badge { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); }
+.badge.warn { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+.badge.danger { background: color-mix(in srgb, var(--fail) 12%, transparent); color: var(--fail); }
 
 .form-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: 1rem 0; }
 .form-grid h2, .form-grid h3, .form-grid .wide, .form-grid .checks { grid-column: 1 / -1; }
@@ -139,13 +139,13 @@ button.small { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
 .form-grid label > input, .form-grid label > select { width: 100%; }
 
 /* Demandes logistiques */
-.badge.ok { border-color: var(--ok); color: var(--ok); }
+.badge.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
 h1 .badge { vertical-align: middle; font-size: 0.8rem; }
 .facts { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: 0; }
 .facts dd { margin: 0.15rem 0 0; }
 .actions-card { margin: 1rem 0; }
 .actions-card h3 { margin: 0.5rem 0 0; font-size: 1rem; }
-.button-link.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.button-link.secondary { background: var(--accent-soft); color: var(--accent); }
 .history { padding-left: 1.25rem; }
 .history li { margin-bottom: 0.5rem; }
 td.num input { width: 6rem; text-align: right; }
@@ -181,7 +181,7 @@ td.num input { width: 6rem; text-align: right; }
   background: var(--fail); color: #fff; font-size: 0.7rem; font-weight: 700; line-height: 1.15rem; text-align: center; }
 .notifications { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
 .notifications li p { margin: 0.2rem 0; }
-.notifications li.unread { border-left: 4px solid var(--accent); }
+.notifications li.unread { background: var(--accent-soft); }
 .notifications li.read { opacity: 0.75; }
 table.audit td { vertical-align: top; }
 .nowrap { white-space: nowrap; }
@@ -227,7 +227,7 @@ td.center, th.center { text-align: center; }
 .nav-title { margin: 0.25rem 0.5rem 0.35rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sidebar-muted); }
 .nav-link { display: flex; align-items: center; gap: 0.65rem; padding: 0.5rem 0.65rem; border-radius: 0.5rem; color: var(--sidebar-fg); text-decoration: none; font-size: 0.95rem; }
 .nav-link:hover { background: var(--bg); color: var(--accent); }
-.nav-link[aria-current="page"] { background: var(--sidebar-active); color: var(--accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+.nav-link[aria-current="page"] { background: var(--sidebar-active); color: var(--accent); font-weight: 600; }
 .nav-link .icon { flex: none; opacity: 0.9; }
 .sidebar-foot { margin: 0; padding: 0.75rem 0.5rem 0; border-top: 1px solid var(--border); color: var(--sidebar-muted); }
 .org-code { display: inline-block; padding: 0 0.4rem; margin-right: 0.25rem; border-radius: 0.3rem; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
@@ -272,9 +272,9 @@ td.center, th.center { text-align: center; }
 .task-card {
   display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon count" "label label" "go go"; align-items: center; gap: 0.35rem 0.75rem;
   height: 100%; padding: 1rem; border-radius: 0.75rem; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow);
-  color: var(--fg); text-decoration: none; transition: border-color 0.15s, transform 0.15s;
+  color: var(--fg); text-decoration: none; transition: box-shadow 0.15s, transform 0.15s;
 }
-.task-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.task-card:hover { box-shadow: 0 4px 12px rgb(16 24 20 / 10%); transform: translateY(-1px); }
 .task-icon { grid-area: icon; display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.6rem; background: var(--accent-soft); color: var(--accent); }
 .task-count { grid-area: count; font-size: 1.9rem; font-weight: 700; line-height: 1; }
 .task-label { grid-area: label; font-weight: 500; }
@@ -285,7 +285,7 @@ td.center, th.center { text-align: center; }
 .empty-icon { display: inline-grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--accent-soft); color: var(--ok); }
 .shortcut-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .shortcut { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); text-decoration: none; font-size: 0.95rem; }
-.shortcut:hover { border-color: var(--accent); color: var(--accent); }
+.shortcut:hover { background: var(--accent-soft); color: var(--accent); }
 .shortcut .icon { color: var(--accent); }
 
 @media (max-width: 56rem) {
