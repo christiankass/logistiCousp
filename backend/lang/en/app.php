@@ -13,6 +13,7 @@ return [
         'reservations_expired' => ':count request line(s) whose reservation expired (stock released).',
         'accounts_suspended' => ':count account(s) suspended after :days days of inactivity (RG-05).',
         'maintenance_generated' => ':count preventive maintenance ticket(s) created.',
+        'it_expiry_alerts' => ':count renewal alert(s) sent (licences, contracts, warranties).',
     ],
     'workflow' => [
         'TRANCHE_INVALIDE' => 'The maximum amount must be greater than the minimum amount.',
@@ -38,5 +39,7 @@ return [
     ],
     'modules' => [
         'MODULE_SOCLE' => 'The core module cannot be disabled: it handles sign-in and administration.',
+        'MODULE_PREREQUIS' => 'Enable these modules first: :modules.',
+        'MODULE_DEPENDANT' => 'First disable the modules that rely on this one: :modules.',
     ],
 ];

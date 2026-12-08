@@ -44,6 +44,20 @@ return [
             'body' => 'The supplies are on their way. Confirm receipt when they arrive.',
         ],
     ],
+    'it' => [
+        'license_expiring' => [
+            'title' => 'Licence to renew: :name',
+            'body' => 'Licence :number (:name) expires on :date.',
+        ],
+        'contract_expiring' => [
+            'title' => 'Contract to renew: :name',
+            'body' => 'Contract :number (:name) expires on :date.',
+        ],
+        'warranty_expiring' => [
+            'title' => 'Warranty ending: :number',
+            'body' => 'The warranty of :name (:number) ends on :date.',
+        ],
+    ],
     'maintenance' => [
         'assigned' => [
             'title' => 'Job :number assigned to you',

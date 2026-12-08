@@ -15,7 +15,8 @@ use RuntimeException;
  * (ProcurementDemoSeeder), puis des équipements du patrimoine
  * (AssetDemoSeeder), puis des véhicules, chauffeurs et missions
  * (FleetDemoSeeder), puis des tickets et plans de maintenance
- * (MaintenanceDemoSeeder), puis une opération d'urgence du COUSP avec
+ * (MaintenanceDemoSeeder), puis le parc informatique avec ses licences et
+ * contrats (ItDemoSeeder), puis une opération d'urgence du COUSP avec
  * ses besoins, équipes, demandes et une expédition (EmergencyDemoSeeder),
  * un inventaire et des transferts INSP → COUSP (StockOpsDemoSeeder),
  * enfin un auditeur et les notifications en attente (SocleDemoSeeder).
@@ -83,6 +84,7 @@ class DatabaseSeeder extends Seeder
         $this->call(AssetDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(FleetDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(MaintenanceDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
+        $this->call(ItDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(EmergencyDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(StockOpsDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);
         $this->call(ReportingDemoSeeder::class, false, ['organizations' => array_map('intval', $orgs)]);

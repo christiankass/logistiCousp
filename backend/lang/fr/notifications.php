@@ -44,6 +44,20 @@ return [
             'body' => 'Le matériel est en route. Confirmez la réception à l\'arrivée.',
         ],
     ],
+    'it' => [
+        'license_expiring' => [
+            'title' => 'Licence à renouveler : :name',
+            'body' => 'La licence :number (:name) arrive à échéance le :date.',
+        ],
+        'contract_expiring' => [
+            'title' => 'Contrat à renouveler : :name',
+            'body' => 'Le contrat :number (:name) arrive à échéance le :date.',
+        ],
+        'warranty_expiring' => [
+            'title' => 'Fin de garantie : :number',
+            'body' => 'La garantie de :name (:number) se termine le :date.',
+        ],
+    ],
     'maintenance' => [
         'assigned' => [
             'title' => 'Intervention :number affectée',

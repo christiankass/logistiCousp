@@ -12,6 +12,7 @@ return [
         'idempotency_pruned' => ':count clés d\'idempotence expirées supprimées.',
         'reservations_expired' => ':count ligne(s) de demande dont la réservation a expiré (stock libéré).',
         'maintenance_generated' => ':count ticket(s) de maintenance préventive créé(s).',
+        'it_expiry_alerts' => ':count alerte(s) de renouvellement envoyée(s) (licences, contrats, garanties).',
         'accounts_suspended' => ':count compte(s) suspendu(s) après :days jours d\'inactivité (RG-05).',
     ],
     'workflow' => [
@@ -38,5 +39,7 @@ return [
     ],
     'modules' => [
         'MODULE_SOCLE' => 'Le socle ne peut pas être désactivé : il porte la connexion et l\'administration.',
+        'MODULE_PREREQUIS' => 'Activez d\'abord : :modules.',
+        'MODULE_DEPENDANT' => 'Désactivez d\'abord les modules qui s\'appuient sur celui-ci : :modules.',
     ],
 ];

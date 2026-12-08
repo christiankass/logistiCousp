@@ -18,6 +18,12 @@ class ModuleAdminController
 {
     public const LOCKED = ['SOC'];
 
+    /**
+     * Modules qui s'appuient sur d'autres : le Parc informatique enregistre
+     * son matériel dans le Patrimoine (numéro, QR, affectation, réforme).
+     */
+    public const DEPENDENCIES = ['INF' => ['PAT']];
+
     public function __construct(private readonly ScopeAccess $access) {}
 
     /** GET /admin/modules : matrice organisations × modules. */
@@ -43,6 +49,8 @@ class ModuleAdminController
             ]]);
         }
 
+        $this->checkDependencies($id, $code, $enabled);
+
         $current = DB::table('organization_modules')->where(['organization_id' => $id, 'module_code' => $code])->first();
         if ($current === null) {
             DB::table('organization_modules')->insert(['organization_id' => $id, 'module_code' => $code, 'enabled' => $enabled]);
@@ -62,7 +70,7 @@ class ModuleAdminController
         $locale = app()->getLocale();
         $modules = DB::table('modules')->orderBy('code')->select('code')->selectRaw('sigls.label(name, ?) AS name', [$locale])->get();
         $states = DB::table('organization_modules')->get()->groupBy('organization_id');
-        $order = ['SOC', 'REF', 'STK', 'DEM', 'ACH', 'PAT', 'FLT', 'MNT', 'URG', 'BI'];
+        $order = ['SOC', 'REF', 'STK', 'DEM', 'ACH', 'PAT', 'INF', 'FLT', 'MNT', 'URG', 'BI'];
         $modules = $modules->sortBy(fn ($m) => array_search($m->code, $order, true) === false ? 99 : array_search($m->code, $order, true))->values();
 
         return DB::table('organizations')->orderBy('code')->get(['id', 'code', 'name', 'org_type', 'is_active'])
@@ -79,6 +87,30 @@ class ModuleAdminController
                     ])->values()->all(),
                 ];
             })->values()->all();
+    }
+
+    /** Activer un module exige ses prérequis ; désactiver un prérequis exige d'abord de couper les modules qui en dépendent. */
+    private function checkDependencies(int $orgId, string $code, bool $enabled): void
+    {
+        $active = fn (string $m) => DB::table('organization_modules')->where(['organization_id' => $orgId, 'module_code' => $m, 'enabled' => true])->exists();
+        $names = fn (array $codes) => DB::table('modules')->whereIn('code', $codes)->orderBy('code')
+            ->selectRaw('sigls.label(name, ?) AS name', [app()->getLocale()])->pluck('name')->implode(', ');
+
+        $missing = $enabled ? array_filter(self::DEPENDENCIES[$code] ?? [], fn ($m) => ! $active($m)) : [];
+        if ($missing !== []) {
+            throw new ApiProblem('REGLE_METIER', 422, [], [[
+                'field' => 'enabled', 'code' => 'MODULE_PREREQUIS', 'message' => __('app.modules.MODULE_PREREQUIS', ['modules' => $names($missing)]),
+            ]]);
+        }
+        $dependents = $enabled ? [] : array_filter(
+            array_keys(array_filter(self::DEPENDENCIES, fn ($deps) => in_array($code, $deps, true))),
+            fn ($m) => $active($m),
+        );
+        if ($dependents !== []) {
+            throw new ApiProblem('REGLE_METIER', 422, [], [[
+                'field' => 'enabled', 'code' => 'MODULE_DEPENDANT', 'message' => __('app.modules.MODULE_DEPENDANT', ['modules' => $names($dependents)]),
+            ]]);
+        }
     }
 
     private function authorize(Request $request): void
