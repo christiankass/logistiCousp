@@ -202,7 +202,7 @@ class ItService
             $license = $this->lockLicense($userId, $id);
             $this->access->authorizeOrg($userId, (int) $license->organization_id, 'it.manage');
             $updated = DB::table('license_assignments')->where(['id' => $assignmentId, 'license_id' => $id])->whereNull('released_at')
-                ->update(['released_at' => now(), 'released_by' => $userId]);
+                ->update(['released_at' => DB::raw('now()'), 'released_by' => $userId]);
             if ($updated === 0) {
                 throw $this->invalidState('assignment_closed');
             }

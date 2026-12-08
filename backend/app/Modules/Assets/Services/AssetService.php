@@ -156,7 +156,7 @@ class AssetService
             if ($asset->status !== 'AFFECTE' || $active === null) {
                 throw $this->invalidState('not_assigned');
             }
-            DB::table('asset_assignments')->where('id', $active->id)->update(['returned_at' => now(), 'return_condition' => $condition]);
+            DB::table('asset_assignments')->where('id', $active->id)->update(['returned_at' => DB::raw('now()'), 'return_condition' => $condition]);
             DB::table('assets')->where('id', $id)->update(['status' => 'DISPONIBLE', 'condition' => $condition]);
             $this->event($id, $userId, 'RETOUR', 'AFFECTE', 'DISPONIBLE', array_filter([
                 'document_number' => $active->document_number, 'condition' => $condition, 'note' => $this->text($note),
@@ -250,7 +250,7 @@ class AssetService
 
             DB::table('asset_disposals')->where('id', $disposal->id)->update(['approved_by' => $userId, 'approved_at' => now()]);
             DB::table('asset_assignments')->where('asset_id', $id)->whereNull('returned_at')
-                ->update(['returned_at' => now(), 'return_condition' => 'HORS_USAGE']);
+                ->update(['returned_at' => DB::raw('now()'), 'return_condition' => 'HORS_USAGE']);
             $this->event($id, $userId, 'REFORME', $asset->status, 'REFORME', array_filter([
                 'pv_number' => $disposal->pv_number, 'disposal_mode' => $disposal->disposal_mode, 'comment' => $comment,
             ], fn ($v) => $v !== null));
