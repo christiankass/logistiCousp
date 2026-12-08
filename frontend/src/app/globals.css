@@ -293,7 +293,6 @@ td.center, th.center { text-align: center; }
 .task-count { grid-area: count; font-size: 1.9rem; font-weight: 700; line-height: 1; }
 .task-label { grid-area: label; font-weight: 500; }
 .task-go { grid-area: go; display: inline-flex; align-items: center; gap: 0.25rem; color: var(--accent); }
-.task-card.danger { border-left: 4px solid var(--fail); }
 .task-card.danger .task-icon { background: color-mix(in srgb, var(--fail) 12%, transparent); color: var(--fail); }
 .empty-state { display: flex; align-items: center; gap: 0.9rem; }
 .empty-state p { margin: 0; }
@@ -302,9 +301,6 @@ td.center, th.center { text-align: center; }
 .shortcut { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); text-decoration: none; font-size: 0.95rem; }
 .shortcut:hover { border-color: var(--accent); color: var(--accent); }
 .shortcut .icon { color: var(--accent); }
-.card.tone-danger { border-top: 3px solid var(--fail); }
-.card.tone-warn { border-top: 3px solid var(--warn); }
-.card.tone-ok { border-top: 3px solid var(--ok); }
 
 @media (max-width: 56rem) {
   .shell { display: block; background: none; }

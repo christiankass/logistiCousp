@@ -35,7 +35,7 @@ export function IndicatorCard({ indicator: i, compact = false }: { indicator: In
   const quality = tone(i);
 
   return (
-    <section className={`card${quality ? ` tone-${quality}` : ""}`} aria-label={t(`indicator.${i.code}`)}>
+    <section className="card" aria-label={t(`indicator.${i.code}`)}>
       <p className="small muted">{t(`indicator.${i.code}`)}</p>
       <p className={i.value === null ? "kpi muted kpi-empty" : "kpi"}>{value()}</p>
       {quality && (
