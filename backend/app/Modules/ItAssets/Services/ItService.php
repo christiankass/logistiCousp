@@ -143,7 +143,7 @@ class ItService
             $license = $this->lockLicense($userId, $id);
             $this->access->authorizeOrg($userId, (int) $license->organization_id, 'it.manage');
             $fields = $this->licenseFields($input, (int) $license->organization_id);
-            if (isset($fields['seats']) && $fields['seats'] !== null && (int) $fields['seats'] < $this->seatsUsed($id)) {
+            if (isset($fields['seats']) && (int) $fields['seats'] < $this->seatsUsed($id)) {
                 throw $this->rule('seats', 'POSTES_INSUFFISANTS', ['used' => $this->seatsUsed($id)]);
             }
             if ($fields !== []) {
