@@ -1,4 +1,7 @@
+/* Thème clair unique : l'application ne suit plus le mode sombre du
+   système, jugé trop sombre par les utilisateurs. */
 :root {
+  color-scheme: light;
   --bg: #f6f8f7;
   --fg: #17201d;
   --muted: #5b6b66;
@@ -9,31 +12,11 @@
   --fail: #b42318;
   --warn: #b26a00;
   --accent-soft: #e3f1ec;
-  --sidebar: #0b3d32;
-  --sidebar-fg: #d7ebe4;
-  --sidebar-muted: #8fb5a8;
-  --sidebar-active: #145c4b;
+  --sidebar: #ffffff;
+  --sidebar-fg: #2b3a35;
+  --sidebar-muted: #6b7c76;
+  --sidebar-active: #e3f1ec;
   --shadow: 0 1px 2px rgb(16 24 20 / 6%), 0 1px 3px rgb(16 24 20 / 8%);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1513;
-    --fg: #e7eeeb;
-    --muted: #9aaba5;
-    --card: #17201d;
-    --border: #2a3632;
-    --accent: #4cc3a1;
-    --ok: #5fd08a;
-    --fail: #ff8a80;
-    --warn: #f0b44c;
-    --accent-soft: #173a31;
-    --sidebar: #111916;
-    --sidebar-fg: #d7e4df;
-    --sidebar-muted: #7f948d;
-    --sidebar-active: #1d3a32;
-    --shadow: none;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -232,23 +215,24 @@ td.center, th.center { text-align: center; }
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   display: flex; flex-direction: column; gap: 0.5rem;
   background: var(--sidebar); color: var(--sidebar-fg); padding: 0.75rem 0.75rem 1rem;
+  border-right: 1px solid var(--border);
 }
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: 0 0.25rem 0.5rem; }
-.sidebar .brand { color: #fff; }
+.sidebar .brand { color: var(--fg); }
 .sidebar .brand-orgs { color: var(--sidebar-muted); }
 .sidebar nav { flex: 1; }
 .nav-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.125rem; }
 .nav-group + .nav-group { margin-top: 0.75rem; }
 .nav-title { margin: 0.25rem 0.5rem 0.35rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sidebar-muted); }
 .nav-link { display: flex; align-items: center; gap: 0.65rem; padding: 0.5rem 0.65rem; border-radius: 0.5rem; color: var(--sidebar-fg); text-decoration: none; font-size: 0.95rem; }
-.nav-link:hover { background: rgb(255 255 255 / 7%); }
-.nav-link[aria-current="page"] { background: var(--sidebar-active); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 #4cc3a1; }
+.nav-link:hover { background: var(--bg); color: var(--accent); }
+.nav-link[aria-current="page"] { background: var(--sidebar-active); color: var(--accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 .nav-link .icon { flex: none; opacity: 0.9; }
-.sidebar-foot { margin: 0; padding: 0.75rem 0.5rem 0; border-top: 1px solid rgb(255 255 255 / 10%); color: var(--sidebar-muted); }
-.org-code { display: inline-block; padding: 0 0.4rem; margin-right: 0.25rem; border-radius: 0.3rem; background: rgb(255 255 255 / 10%); color: #fff; font-weight: 600; }
+.sidebar-foot { margin: 0; padding: 0.75rem 0.5rem 0; border-top: 1px solid var(--border); color: var(--sidebar-muted); }
+.org-code { display: inline-block; padding: 0 0.4rem; margin-right: 0.25rem; border-radius: 0.3rem; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--fg); text-decoration: none; white-space: nowrap; }
-.brand-mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.55rem; background: #4cc3a1; color: #0b3d32; font-weight: 800; }
+.brand-mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.55rem; background: var(--accent); color: #fff; font-weight: 800; }
 .brand-orgs { color: var(--muted); font-size: 0.85rem; }
 .topbar.bare { position: static; }
 .topbar-actions { margin-left: auto; }
@@ -308,7 +292,7 @@ td.center, th.center { text-align: center; }
   .only-mobile { display: inline-flex; }
   .sidebar {
     position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(18rem, 85vw);
-    transform: translateX(-105%); transition: transform 0.2s ease; box-shadow: 0 0 40px rgb(0 0 0 / 30%);
+    transform: translateX(-105%); transition: transform 0.2s ease; box-shadow: 0 0 40px rgb(0 0 0 / 18%);
   }
   .menu-open .sidebar { transform: none; }
   .menu-open .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 45%); }
