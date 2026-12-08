@@ -1,5 +1,6 @@
 # API Laravel (PHP 8.3) – image de développement.
-FROM php:8.3-cli-alpine
+# Alpine figée : la 3.25 ne fournit plus postgresql16-client.
+FROM php:8.3-cli-alpine3.24
 
 RUN apk add --no-cache icu-libs libpq libzip postgresql16-client bash \
  && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev postgresql16-dev libzip-dev linux-headers \
