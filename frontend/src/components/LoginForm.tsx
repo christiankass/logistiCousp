@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { ApiError, homeFor, loadSession, login } from "@/lib/auth";
+import { Alert, Button, Card, Field, Input, PageTitle } from "./ui";
 
 export function LoginForm() {
   const t = useTranslations("Login");
@@ -34,38 +35,42 @@ export function LoginForm() {
   }
 
   return (
-    <section className="card login-card">
-      <h1>{t("title")}</h1>
-      <p className="muted">{t("intro")}</p>
-      <form onSubmit={onSubmit} noValidate>
-        <label htmlFor="email">{t("email")}</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="username"
-          inputMode="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <label htmlFor="password">{t("password")}</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+    <Card className="mx-auto mt-4 max-w-md sm:mt-10 sm:p-8">
+      <PageTitle>{t("title")}</PageTitle>
+      <p className="text-muted">{t("intro")}</p>
+      <form onSubmit={onSubmit} noValidate className="space-y-4 pt-2">
+        <Field htmlFor="email">
+          {t("email")}
+          <Input
+            id="email"
+            type="email"
+            autoComplete="username"
+            inputMode="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </Field>
+        <Field htmlFor="password">
+          {t("password")}
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </Field>
         {error && (
-          <p role="alert" className="form-error">
+          <Alert tone="danger" role="alert">
             {error}
-          </p>
+          </Alert>
         )}
-        <button type="submit" disabled={pending || !email || !password}>
+        <Button type="submit" className="w-full" disabled={pending || !email || !password}>
           {pending ? t("submitting") : t("submit")}
-        </button>
+        </Button>
       </form>
-    </section>
+    </Card>
   );
 }

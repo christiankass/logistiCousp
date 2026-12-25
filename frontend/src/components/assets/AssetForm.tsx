@@ -6,7 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { ASSET_CONDITIONS, assetsApi, type AssetCondition, type AssetDetail, type AssetInput, type AssetOptions } from "@/lib/assets";
 import { ApiError } from "@/lib/auth";
 import { parseNumber } from "@/lib/procurement";
-import { Alerts } from "../common/ui";
+import { Alerts, Button, ButtonGroup, Field, FormGrid, Input, PageTitle, Select } from "../ui";
 import { useSession } from "../useSession";
 import { AssetNav } from "./AssetNav";
 
@@ -58,7 +58,7 @@ export function AssetForm({ id }: { id?: number }) {
     }
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   const sites = options?.sites.filter((s) => s.manage) ?? [];
   const orgId = sites.find((s) => String(s.id) === form.site_id)?.organization_id ?? existing?.organization.id;
@@ -89,23 +89,23 @@ export function AssetForm({ id }: { id?: number }) {
   }
 
   const input = (key: keyof Form, label: string, type = "text", required = false, wide = false) => (
-    <label className={wide ? "wide" : undefined}>
+    <Field className={wide ? "col-span-full" : undefined}>
       {label}
-      <input type={type} required={required} value={form[key]} onChange={set(key)} />
-    </label>
+      <Input type={type} required={required} value={form[key]} onChange={set(key)} />
+    </Field>
   );
 
   return (
     <>
       <AssetNav user={session.user} current={id === undefined ? "new" : null} />
-      <h1>{existing ? t("form.editTitle", { number: existing.inventory_number }) : t("form.newTitle")}</h1>
-      <p className="muted">{t("form.intro")}</p>
+      <PageTitle>{existing ? t("form.editTitle", { number: existing.inventory_number }) : t("form.newTitle")}</PageTitle>
+      <p className="text-muted">{t("form.intro")}</p>
       <Alerts error={error} />
       {options && id === undefined && sites.length === 0 ? (
-        <p className="muted">{t("form.noSite")}</p>
+        <p className="text-muted">{t("form.noSite")}</p>
       ) : (
-        <form
-          className="card form-grid"
+        <FormGrid
+          card
           onSubmit={(e) => {
             e.preventDefault();
             void save();
@@ -113,79 +113,79 @@ export function AssetForm({ id }: { id?: number }) {
         >
           {id === undefined && (
             <>
-              <label>
+              <Field>
                 {t("form.site")}
-                <select required value={form.site_id} onChange={set("site_id")}>
+                <Select required value={form.site_id} onChange={set("site_id")}>
                   <option value="">{t("form.choose")}</option>
                   {sites.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.code} – {s.name}
                     </option>
                   ))}
-                </select>
-              </label>
-              <label>
+                </Select>
+              </Field>
+              <Field>
                 {t("form.category")}
-                <select required value={form.category_id} onChange={set("category_id")}>
+                <Select required value={form.category_id} onChange={set("category_id")}>
                   <option value="">{t("form.choose")}</option>
                   {options?.categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
                   ))}
-                </select>
-              </label>
+                </Select>
+              </Field>
             </>
           )}
           {input("designation", t("form.designation"), "text", true, true)}
           {input("brand", t("form.brand"))}
           {input("model", t("form.model"))}
           {input("serial_number", t("form.serial"))}
-          <label>
+          <Field>
             {t("form.condition")}
-            <select value={form.condition} onChange={set("condition")}>
+            <Select value={form.condition} onChange={set("condition")}>
               {ASSET_CONDITIONS.map((c) => (
                 <option key={c} value={c}>
                   {t(`condition.${c}`)}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
           {input("acquisition_date", t("form.acquisitionDate"), "date")}
           {input("acquisition_value", t("form.acquisitionValue"), "text")}
-          <label>
+          <Field>
             {t("form.currency")}
-            <select value={form.currency} onChange={set("currency")}>
+            <Select value={form.currency} onChange={set("currency")}>
               {(options?.currencies ?? ["USD"]).map((c) => (
                 <option key={c}>{c}</option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
           {input("funding_source", t("form.funding"))}
           {input("commissioning_date", t("form.commissioning"), "date")}
           {input("warranty_end", t("form.warranty"), "date")}
           {input("useful_life_months", t("form.usefulLife"), "number")}
-          <label>
+          <Field>
             {t("form.department")}
-            <select value={form.department_id} onChange={set("department_id")}>
+            <Select value={form.department_id} onChange={set("department_id")}>
               <option value="">{t("form.noDepartment")}</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.code} – {d.name}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
           {input("location_detail", t("form.location"), "text", false, true)}
-          <div className="actions wide">
-            <button type="submit" disabled={pending}>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending}>
               {t("form.save")}
-            </button>
-            <button type="button" className="secondary" onClick={() => router.push(id ? `/assets/${id}` : "/assets")}>
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => router.push(id ? `/assets/${id}` : "/assets")}>
               {t("form.cancel")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
     </>
   );

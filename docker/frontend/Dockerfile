@@ -2,11 +2,14 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+RUN npm ci && cp package-lock.json node_modules/.sigls-lock
 
 FROM deps AS dev
 ENV NEXT_TELEMETRY_DISABLED=1
+COPY docker/frontend/dev-entrypoint.sh /usr/local/bin/dev-entrypoint
+RUN chmod +x /usr/local/bin/dev-entrypoint
 EXPOSE 3000
+ENTRYPOINT ["dev-entrypoint"]
 CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
 
 FROM deps AS build

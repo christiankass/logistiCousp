@@ -2,11 +2,26 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { fleetApi, type MissionDetail as Detail } from "@/lib/fleet";
 import { parseNumber } from "@/lib/procurement";
-import { Alerts, Fact } from "../common/ui";
+import {
+  Alerts,
+  Button,
+  ButtonGroup,
+  Card,
+  Fact,
+  Facts,
+  Field,
+  FormGrid,
+  Input,
+  List,
+  PageTitle,
+  SectionTitle,
+  Select,
+  SubTitle,
+  TextLink,
+} from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { FleetNav, MissionBadge } from "./FleetNav";
 
@@ -27,7 +42,7 @@ export function MissionDetail({ id }: { id: number }) {
     fleetApi.mission(ctx, id).then(setDetail).catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const run: Run = async (action) => {
@@ -51,7 +66,7 @@ export function MissionDetail({ id }: { id: number }) {
     return (
       <>
         <FleetNav user={session.user} current={null} />
-        {error ? <Alerts error={error} /> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alerts error={error} /> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -62,13 +77,13 @@ export function MissionDetail({ id }: { id: number }) {
     <>
       <FleetNav user={session.user} current={null} />
       <p>
-        <Link href="/fleet">← {t("detail.back")}</Link>
+        <TextLink href="/fleet">← {t("detail.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.number} <MissionBadge status={d.status} />
-      </h1>
-      <div className="card">
-        <dl className="facts">
+      </PageTitle>
+      <Card as="div">
+        <Facts>
           <Fact label={t("detail.destination")}>{d.destination}</Fact>
           <Fact label={t("detail.purpose")}>{d.purpose}</Fact>
           <Fact label={t("detail.site")}>{d.origin_site.code} – {d.origin_site.name}</Fact>
@@ -86,24 +101,24 @@ export function MissionDetail({ id }: { id: number }) {
           {d.returned_at && <Fact label={t("detail.returned")}>{when(d.returned_at)}</Fact>}
           {d.status_reason && <Fact label={t("detail.reason")}>{d.status_reason}</Fact>}
           {d.odometer_note && <Fact label={t("detail.odometerNote")}>{d.odometer_note}</Fact>}
-        </dl>
-      </div>
+        </Facts>
+      </Card>
       <Alerts notice={notice} error={error} />
       <Actions detail={d} ctx={session} run={run} pending={pending} />
       {(d.status === "EN_COURS" || d.fuel_records.length > 0) && (
         <>
-          <h2>{t("detail.fuel")}</h2>
+          <SectionTitle>{t("detail.fuel")}</SectionTitle>
           {d.fuel_records.length === 0 ? (
-            <p className="muted">{t("detail.noFuel")}</p>
+            <p className="text-muted">{t("detail.noFuel")}</p>
           ) : (
-            <ul className="history">
+            <List>
               {d.fuel_records.map((f) => (
                 <li key={f.id}>
                   {format.number(f.liters)} L · {format.number(f.odometer_km)} km · {when(f.occurred_at)}
                   {f.station && ` · ${f.station}`}
                 </li>
               ))}
-            </ul>
+            </List>
           )}
         </>
       )}
@@ -125,20 +140,19 @@ function Actions({ detail: d, ctx, run, pending }: { detail: Detail; ctx: Sessio
   const fuelValue = fuel.trim() ? parseNumber(fuel) : undefined;
 
   return (
-    <section className="card actions-card">
-      <h2>{t("actions.title")}</h2>
+    <Card>
+      <SectionTitle>{t("actions.title")}</SectionTitle>
       {c.plan && d.candidates && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => fleetApi.plan(ctx, d.id, { vehicle_id: Number(vehicle), driver_id: Number(driver) }));
           }}
         >
-          <h3 className="wide">{t("actions.plan")}</h3>
-          <label>
+          <SubTitle className="col-span-full">{t("actions.plan")}</SubTitle>
+          <Field>
             {t("actions.vehicle")}
-            <select required value={vehicle} onChange={(e) => setVehicle(e.target.value)}>
+            <Select required value={vehicle} onChange={(e) => setVehicle(e.target.value)}>
               <option value="">{t("actions.choose")}</option>
               {d.candidates.vehicles.map((v) => (
                 <option key={v.id} value={v.id} disabled={v.unavailable !== null}>
@@ -146,11 +160,11 @@ function Actions({ detail: d, ctx, run, pending }: { detail: Detail; ctx: Sessio
                   {v.unavailable && ` (${t(`unavailable.${v.unavailable}`)})`}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("actions.driver")}
-            <select required value={driver} onChange={(e) => setDriver(e.target.value)}>
+            <Select required value={driver} onChange={(e) => setDriver(e.target.value)}>
               <option value="">{t("actions.choose")}</option>
               {d.candidates.drivers.map((x) => (
                 <option key={x.id} value={x.id} disabled={x.unavailable !== null}>
@@ -158,97 +172,95 @@ function Actions({ detail: d, ctx, run, pending }: { detail: Detail; ctx: Sessio
                   {x.unavailable && ` (${t(`unavailable.${x.unavailable}`)})`}
                 </option>
               ))}
-            </select>
-          </label>
-          <div className="actions wide">
-            <button type="submit" disabled={pending || !vehicle || !driver}>
+            </Select>
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending || !vehicle || !driver}>
               {t("actions.confirmPlan")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
       {c.start && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => fleetApi.start(ctx, d.id, { odometer_start: Number(odometer), fuel_start_l: fuelValue, odometer_note: note.trim() || undefined }));
           }}
         >
-          <h3 className="wide">{t("actions.start")}</h3>
-          {d.vehicle_odometer_km !== null && <p className="muted wide">{t("actions.lastReading", { km: format.number(d.vehicle_odometer_km) })}</p>}
-          <label>
+          <SubTitle className="col-span-full">{t("actions.start")}</SubTitle>
+          {d.vehicle_odometer_km !== null && <p className="col-span-full text-muted">{t("actions.lastReading", { km: format.number(d.vehicle_odometer_km) })}</p>}
+          <Field>
             {t("actions.odometerStart")}
-            <input type="number" min={0} required value={odometer} onChange={(e) => setOdometer(e.target.value)} />
-          </label>
-          <label>
+            <Input type="number" min={0} required value={odometer} onChange={(e) => setOdometer(e.target.value)} />
+          </Field>
+          <Field>
             {t("actions.fuelLevel")}
-            <input value={fuel} onChange={(e) => setFuel(e.target.value)} />
-          </label>
+            <Input value={fuel} onChange={(e) => setFuel(e.target.value)} />
+          </Field>
           {d.vehicle_odometer_km !== null && odometer !== "" && Number(odometer) < d.vehicle_odometer_km && (
-            <label className="wide">
+            <Field className="col-span-full">
               {t("actions.odometerNote")}
-              <input required minLength={3} value={note} onChange={(e) => setNote(e.target.value)} />
-            </label>
+              <Input required minLength={3} value={note} onChange={(e) => setNote(e.target.value)} />
+            </Field>
           )}
-          <div className="actions wide">
-            <button type="submit" disabled={pending || odometer === ""}>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending || odometer === ""}>
               {t("actions.confirmStart")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
       {c.finish && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => fleetApi.finish(ctx, d.id, { odometer_end: Number(odometer), fuel_end_l: fuelValue }));
           }}
         >
-          <h3 className="wide">{t("actions.finish")}</h3>
-          <label>
+          <SubTitle className="col-span-full">{t("actions.finish")}</SubTitle>
+          <Field>
             {t("actions.odometerEnd")}
-            <input type="number" min={d.odometer_start ?? 0} required value={odometer} onChange={(e) => setOdometer(e.target.value)} />
-          </label>
-          <label>
+            <Input type="number" min={d.odometer_start ?? 0} required value={odometer} onChange={(e) => setOdometer(e.target.value)} />
+          </Field>
+          <Field>
             {t("actions.fuelLevel")}
-            <input value={fuel} onChange={(e) => setFuel(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" disabled={pending || odometer === ""}>
+            <Input value={fuel} onChange={(e) => setFuel(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending || odometer === ""}>
               {t("actions.confirmFinish")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
       {c.close && (
-        <div className="actions">
-          <button type="button" disabled={pending} onClick={() => run(() => fleetApi.close(ctx, d.id))}>
+        <ButtonGroup>
+          <Button type="button" disabled={pending} onClick={() => run(() => fleetApi.close(ctx, d.id))}>
             {t("actions.close")}
-          </button>
-        </div>
+          </Button>
+        </ButtonGroup>
       )}
       {(c.reject || c.cancel) && (
-        <div className="form-grid">
-          <label className="wide">
+        <FormGrid as="div">
+          <Field className="col-span-full">
             {t("actions.reason")}
-            <input value={reason} onChange={(e) => setReason(e.target.value)} />
-          </label>
-          <div className="actions wide">
+            <Input value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
             {c.reject && (
-              <button type="button" className="secondary" disabled={pending || reason.trim().length < 3} onClick={() => run(() => fleetApi.reject(ctx, d.id, reason.trim()))}>
+              <Button type="button" variant="secondary" disabled={pending || reason.trim().length < 3} onClick={() => run(() => fleetApi.reject(ctx, d.id, reason.trim()))}>
                 {t("actions.reject")}
-              </button>
+              </Button>
             )}
             {c.cancel && (
-              <button type="button" className="secondary" disabled={pending || reason.trim().length < 3} onClick={() => run(() => fleetApi.cancel(ctx, d.id, reason.trim()))}>
+              <Button type="button" variant="secondary" disabled={pending || reason.trim().length < 3} onClick={() => run(() => fleetApi.cancel(ctx, d.id, reason.trim()))}>
                 {t("actions.cancel")}
-              </button>
+              </Button>
             )}
-          </div>
-        </div>
+          </ButtonGroup>
+        </FormGrid>
       )}
-    </section>
+    </Card>
   );
 }

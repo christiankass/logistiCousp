@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import type { Profile } from "@/lib/auth";
+import { Tab, Tabs } from "../ui";
 import { hasCapability } from "../useSession";
 
 export type ProcurementTab = "requests" | "drafts" | "to_approve" | "to_order" | "orders" | "to_validate" | "to_receive" | "suppliers" | "new" | null;
@@ -24,15 +24,15 @@ export function ProcurementNav({ user, current }: { user: Profile; current: Proc
   ];
 
   return (
-    <nav className="tabs" aria-label={t("label")}>
-      <Link href="/">{t("home")}</Link>
+    <Tabs aria-label={t("label")}>
+      <Tab href="/">{t("home")}</Tab>
       {tabs
         .filter((tab) => tab.show)
         .map((tab) => (
-          <Link key={tab.href} href={tab.href} aria-current={current === tab.key ? "page" : undefined}>
+          <Tab key={tab.href} href={tab.href} aria-current={current === tab.key ? "page" : undefined}>
             {t(tab.key as Exclude<ProcurementTab, null>)}
-          </Link>
+          </Tab>
         ))}
-    </nav>
+    </Tabs>
   );
 }

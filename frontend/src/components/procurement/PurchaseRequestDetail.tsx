@@ -2,9 +2,31 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { parseNumber, procurementApi, type PurchaseOptions, type PurchaseRequestDetail as Detail } from "@/lib/procurement";
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonGroup,
+  ButtonLink,
+  Card,
+  Facts,
+  Field,
+  FormGrid,
+  Input,
+  List,
+  PageTitle,
+  SectionTitle,
+  Select,
+  SubTitle,
+  Table,
+  Td,
+  TextLink,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { ProcurementNav } from "./ProcurementNav";
 import { PurchaseOrderBadge, PurchaseRequestBadge } from "./StatusBadges";
@@ -28,7 +50,7 @@ export function PurchaseRequestDetail({ id }: { id: number }) {
     procurementApi.options(ctx).then(setOptions).catch(() => setOptions(null));
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const run: Run = async (action) => {
@@ -52,7 +74,7 @@ export function PurchaseRequestDetail({ id }: { id: number }) {
     return (
       <>
         <ProcurementNav user={session.user} current={null} />
-        {error ? <p role="alert" className="form-error">{error}</p> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alert role="alert" tone="danger">{error}</Alert> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -64,17 +86,17 @@ export function PurchaseRequestDetail({ id }: { id: number }) {
     <>
       <ProcurementNav user={session.user} current={null} />
       <p>
-        <Link href="/procurement">← {t("detail.back")}</Link>
+        <TextLink href="/procurement">← {t("detail.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.number} <PurchaseRequestBadge status={d.status} />
-      </h1>
+      </PageTitle>
       {d.current_step && (
-        <p className="muted">{t("detail.step", { order: d.current_step.order, count: d.current_step.count, role: d.current_step.role.name })}</p>
+        <p className="text-muted">{t("detail.step", { order: d.current_step.order, count: d.current_step.count, role: d.current_step.role.name })}</p>
       )}
 
-      <div className="card">
-        <dl className="facts">
+      <Card as="div">
+        <Facts>
           <Fact label={t("detail.organization")}>{d.organization.code}</Fact>
           <Fact label={t("detail.department")}>{d.department?.name ?? "—"}</Fact>
           <Fact label={t("detail.createdBy")}>{d.created_by.full_name}</Fact>
@@ -82,56 +104,54 @@ export function PurchaseRequestDetail({ id }: { id: number }) {
           {d.budget_line && <Fact label={t("detail.budgetLine")}>{d.budget_line}</Fact>}
           {d.origin_request && (
             <Fact label={t("detail.origin")}>
-              <Link href={`/requests/${d.origin_request.id}`}>{d.origin_request.number}</Link>
+              <TextLink href={`/requests/${d.origin_request.id}`}>{d.origin_request.number}</TextLink>
             </Fact>
           )}
           {d.justification && <Fact label={t("detail.justification")}>{d.justification}</Fact>}
           {d.cancel_reason && <Fact label={t("detail.cancelReason")}>{d.cancel_reason}</Fact>}
-        </dl>
-        {d.requires_competition && <p className="muted small">{t("detail.competition", { min: d.min_quotations })}</p>}
-      </div>
+        </Facts>
+        {d.requires_competition && <p className="text-sm text-muted">{t("detail.competition", { min: d.min_quotations })}</p>}
+      </Card>
 
       {notice && (
-        <p className="form-ok" role="status">
+        <Alert tone="success" role="status">
           {notice}
-        </p>
+        </Alert>
       )}
       {error && (
-        <p role="alert" className="form-error">
+        <Alert role="alert" tone="danger">
           {error}
-        </p>
+        </Alert>
       )}
 
       <Actions detail={d} ctx={session} run={run} pending={pending} />
 
-      <h2>{t("detail.items")}</h2>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{t("detail.product")}</th>
-              <th className="num">{t("detail.quantity")}</th>
-              <th className="num">{t("detail.unitPrice")}</th>
-              <th className="num">{t("detail.lineTotal")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {d.items.map((i) => (
-              <tr key={i.id}>
-                <td>
-                  <strong>{i.product.name}</strong>
-                  <div className="muted small">
-                    {i.product.code} · {i.product.unit_code}
-                  </div>
-                </td>
-                <td className="num">{format.number(i.quantity, "quantity")}</td>
-                <td className="num">{money(i.estimated_unit_price)}</td>
-                <td className="num">{i.estimated_unit_price === null ? "—" : money(i.quantity * i.estimated_unit_price)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <SectionTitle>{t("detail.items")}</SectionTitle>
+      <Table>
+        <thead>
+          <Tr>
+            <Th>{t("detail.product")}</Th>
+            <Th align="right">{t("detail.quantity")}</Th>
+            <Th align="right">{t("detail.unitPrice")}</Th>
+            <Th align="right">{t("detail.lineTotal")}</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          {d.items.map((i) => (
+            <Tr key={i.id}>
+              <Td>
+                <strong>{i.product.name}</strong>
+                <div className="text-xs text-muted">
+                  {i.product.code} · {i.product.unit_code}
+                </div>
+              </Td>
+              <Td align="right">{format.number(i.quantity, "quantity")}</Td>
+              <Td align="right">{money(i.estimated_unit_price)}</Td>
+              <Td align="right">{i.estimated_unit_price === null ? "—" : money(i.quantity * i.estimated_unit_price)}</Td>
+            </Tr>
+          ))}
+        </tbody>
+      </Table>
 
       <Quotations detail={d} ctx={session} run={run} pending={pending} options={options} />
 
@@ -139,40 +159,40 @@ export function PurchaseRequestDetail({ id }: { id: number }) {
 
       {d.purchase_orders.length > 0 && (
         <>
-          <h2>{t("detail.orders")}</h2>
-          <ul>
+          <SectionTitle>{t("detail.orders")}</SectionTitle>
+          <List>
             {d.purchase_orders.map((o) => (
               <li key={o.id}>
-                <Link href={`/procurement/orders/${o.id}`}>
+                <TextLink href={`/procurement/orders/${o.id}`}>
                   <strong>{o.number}</strong>
-                </Link>{" "}
+                </TextLink>{" "}
                 <PurchaseOrderBadge status={o.status} /> · {o.supplier_name} · {money(o.total_amount, o.currency)}
               </li>
             ))}
-          </ul>
+          </List>
         </>
       )}
 
-      <h2>{t("detail.decisions")}</h2>
+      <SectionTitle>{t("detail.decisions")}</SectionTitle>
       {d.decisions.length === 0 ? (
-        <p className="muted">{t("detail.noDecision")}</p>
+        <p className="text-muted">{t("detail.noDecision")}</p>
       ) : (
-        <ol className="history">
+        <List ordered>
           {d.decisions.map((e, n) => (
             <li key={n}>
-              <span className="muted small">{format.dateTime(new Date(e.at), "withTime")}</span>{" "}
+              <span className="text-sm text-muted">{format.dateTime(new Date(e.at), "withTime")}</span>{" "}
               <strong>
                 {t(`decision.${e.decision}`)} – {t("detail.stepN", { order: e.step.order, role: e.step.role.name })}
               </strong>{" "}
-              <span className="muted">{t("detail.by", { name: e.by.full_name })}</span>
+              <span className="text-muted">{t("detail.by", { name: e.by.full_name })}</span>
               {e.comment && (
-                <div className="small">
+                <div className="text-sm">
                   <em>{e.comment}</em>
                 </div>
               )}
             </li>
           ))}
-        </ol>
+        </List>
       )}
     </>
   );
@@ -181,7 +201,7 @@ export function PurchaseRequestDetail({ id }: { id: number }) {
 export function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="muted small">{label}</dt>
+      <dt className="text-sm text-muted">{label}</dt>
       <dd>{children}</dd>
     </div>
   );
@@ -197,64 +217,63 @@ function Actions({ detail: d, ctx, run, pending }: ActionProps) {
   const needsReason = comment.trim().length < 3;
 
   return (
-    <section className="card actions-card">
-      <h2>{t("actions.title")}</h2>
+    <Card>
+      <SectionTitle>{t("actions.title")}</SectionTitle>
       {(d.can.edit || d.can.submit) && (
-        <div className="actions">
+        <ButtonGroup>
           {d.can.edit && (
-            <Link href={`/procurement/${d.id}/edit`} className="button-link secondary">
+            <ButtonLink href={`/procurement/${d.id}/edit`} variant="secondary">
               {t("actions.edit")}
-            </Link>
+            </ButtonLink>
           )}
           {d.can.submit && (
-            <button type="button" disabled={pending} onClick={() => run(() => procurementApi.submit(ctx, d.id))}>
+            <Button type="button" disabled={pending} onClick={() => run(() => procurementApi.submit(ctx, d.id))}>
               {t("actions.submit")}
-            </button>
+            </Button>
           )}
-        </div>
+        </ButtonGroup>
       )}
 
       {d.can.decide && d.current_step && (
-        <div className="form-grid">
-          <p className="muted wide">{t("decide.intro", { order: d.current_step.order, count: d.current_step.count, role: d.current_step.role.name })}</p>
-          <label className="wide">
+        <FormGrid as="div">
+          <p className="col-span-full text-muted">{t("decide.intro", { order: d.current_step.order, count: d.current_step.count, role: d.current_step.role.name })}</p>
+          <Field className="col-span-full">
             {t("decide.comment")}
-            <input value={comment} onChange={(e) => setComment(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="button" disabled={pending} onClick={() => run(() => procurementApi.decide(ctx, d.id, "APPROUVE", comment.trim() || undefined))}>
+            <Input value={comment} onChange={(e) => setComment(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="button" disabled={pending} onClick={() => run(() => procurementApi.decide(ctx, d.id, "APPROUVE", comment.trim() || undefined))}>
               {t("decide.approve")}
-            </button>
-            <button type="button" className="secondary" disabled={pending || needsReason} onClick={() => run(() => procurementApi.decide(ctx, d.id, "RENVOYE", comment.trim()))}>
+            </Button>
+            <Button type="button" variant="secondary" disabled={pending || needsReason} onClick={() => run(() => procurementApi.decide(ctx, d.id, "RENVOYE", comment.trim()))}>
               {t("decide.return")}
-            </button>
-            <button type="button" className="secondary" disabled={pending || needsReason} onClick={() => run(() => procurementApi.decide(ctx, d.id, "REJETE", comment.trim()))}>
+            </Button>
+            <Button type="button" variant="secondary" disabled={pending || needsReason} onClick={() => run(() => procurementApi.decide(ctx, d.id, "REJETE", comment.trim()))}>
               {t("decide.reject")}
-            </button>
-          </div>
-        </div>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {d.can.cancel && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => procurementApi.cancelRequest(ctx, d.id, reason.trim()));
           }}
         >
-          <label className="wide">
+          <Field className="col-span-full">
             {t("actions.cancelReason")}
-            <input required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" className="secondary" disabled={pending || reason.trim().length < 3}>
+            <Input required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" variant="secondary" disabled={pending || reason.trim().length < 3}>
               {t("actions.cancel")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -274,80 +293,78 @@ function Quotations({ detail: d, ctx, run, pending, options }: ActionProps & { o
 
   return (
     <>
-      <h2>{t("quotes.title")}</h2>
+      <SectionTitle>{t("quotes.title")}</SectionTitle>
       {d.quotations.length === 0 ? (
-        <p className="muted">{t("quotes.none")}</p>
+        <p className="text-muted">{t("quotes.none")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("quotes.supplier")}</th>
-                <th className="num">{t("quotes.amount")}</th>
-                <th className="num">{t("quotes.days")}</th>
-                <th>{t("quotes.validUntil")}</th>
-                <th>{t("quotes.choice")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.quotations.map((q) => (
-                <tr key={q.id}>
-                  <td>{q.supplier.name}</td>
-                  <td className="num">{format.number(q.total_amount, { style: "currency", currency: q.currency })}</td>
-                  <td className="num">{q.delivery_days ?? "—"}</td>
-                  <td>{q.valid_until ? format.dateTime(new Date(`${q.valid_until}T00:00:00`), "short") : "—"}</td>
-                  <td>
-                    {q.is_selected ? (
-                      <>
-                        <span className="badge ok">{t("quotes.selected")}</span>
-                        {q.selection_reason && <div className="muted small">{q.selection_reason}</div>}
-                      </>
-                    ) : (
-                      d.can.quote && (
-                        <span className="actions">
-                          <button type="button" className="secondary small" disabled={pending} onClick={() => setChoice({ id: q.id, reason: "" })}>
-                            {t("quotes.select")}
-                          </button>
-                          <button type="button" className="secondary small" disabled={pending} onClick={() => run(() => procurementApi.deleteQuotation(ctx, d.id, q.id))}>
-                            {t("quotes.remove")}
-                          </button>
-                        </span>
-                      )
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("quotes.supplier")}</Th>
+              <Th align="right">{t("quotes.amount")}</Th>
+              <Th align="right">{t("quotes.days")}</Th>
+              <Th>{t("quotes.validUntil")}</Th>
+              <Th>{t("quotes.choice")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {d.quotations.map((q) => (
+              <Tr key={q.id}>
+                <Td>{q.supplier.name}</Td>
+                <Td align="right">{format.number(q.total_amount, { style: "currency", currency: q.currency })}</Td>
+                <Td align="right">{q.delivery_days ?? "—"}</Td>
+                <Td>{q.valid_until ? format.dateTime(new Date(`${q.valid_until}T00:00:00`), "short") : "—"}</Td>
+                <Td>
+                  {q.is_selected ? (
+                    <>
+                      <Badge tone="ok">{t("quotes.selected")}</Badge>
+                      {q.selection_reason && <div className="text-xs text-muted">{q.selection_reason}</div>}
+                    </>
+                  ) : (
+                    d.can.quote && (
+                      <ButtonGroup>
+                        <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => setChoice({ id: q.id, reason: "" })}>
+                          {t("quotes.select")}
+                        </Button>
+                        <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => run(() => procurementApi.deleteQuotation(ctx, d.id, q.id))}>
+                          {t("quotes.remove")}
+                        </Button>
+                      </ButtonGroup>
+                    )
+                  )}
+                </Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
 
       {choice && (
-        <form
-          className="card form-grid"
+        <FormGrid
+          card
           onSubmit={async (e) => {
             e.preventDefault();
             if (await run(() => procurementApi.selectQuotation(ctx, d.id, choice.id, choice.reason.trim()))) setChoice(null);
           }}
         >
-          <label className="wide">
+          <Field className="col-span-full">
             {t("quotes.reason")}
-            <input required minLength={3} value={choice.reason} onChange={(e) => setChoice({ ...choice, reason: e.target.value })} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" disabled={pending || choice.reason.trim().length < 3}>
+            <Input required minLength={3} value={choice.reason} onChange={(e) => setChoice({ ...choice, reason: e.target.value })} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending || choice.reason.trim().length < 3}>
               {t("quotes.confirmSelect")}
-            </button>
-            <button type="button" className="secondary" onClick={() => setChoice(null)}>
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setChoice(null)}>
               {t("quotes.cancel")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {d.can.quote && (
-        <form
-          className="card form-grid"
+        <FormGrid
+          card
           onSubmit={async (e) => {
             e.preventDefault();
             if (supplierId === "") return;
@@ -367,36 +384,36 @@ function Quotations({ detail: d, ctx, run, pending, options }: ActionProps & { o
             }
           }}
         >
-          <h3 className="wide">{t("quotes.add")}</h3>
-          <label>
+          <SubTitle className="col-span-full">{t("quotes.add")}</SubTitle>
+          <Field>
             {t("quotes.supplier")}
-            <select required value={supplierId} onChange={(e) => setSupplierId(e.target.value === "" ? "" : Number(e.target.value))}>
+            <Select required value={supplierId} onChange={(e) => setSupplierId(e.target.value === "" ? "" : Number(e.target.value))}>
               <option value="">—</option>
               {suppliers.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name} ({s.code})
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("quotes.amount")} ({d.currency})
-            <input required inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-          </label>
-          <label>
+            <Input required inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          </Field>
+          <Field>
             {t("quotes.days")}
-            <input inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
-          </label>
-          <label>
+            <Input inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
+          </Field>
+          <Field>
             {t("quotes.validUntil")}
-            <input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" disabled={pending || supplierId === "" || !(parseNumber(amount) >= 0) || amount.trim() === ""}>
+            <Input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending || supplierId === "" || !(parseNumber(amount) >= 0) || amount.trim() === ""}>
               {t("quotes.save")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
     </>
   );
@@ -419,8 +436,8 @@ function OrderForm({ detail: d, ctx, options }: { detail: Detail; ctx: SessionCo
   const blocked = !selected && (d.requires_competition || d.quotations.length > 0);
 
   return (
-    <form
-      className="card form-grid"
+    <FormGrid
+      card
       onSubmit={async (e) => {
         e.preventDefault();
         if (warehouseId === "") return;
@@ -441,54 +458,54 @@ function OrderForm({ detail: d, ctx, options }: { detail: Detail; ctx: SessionCo
         }
       }}
     >
-      <h2 className="wide">{t("order.title")}</h2>
+      <SectionTitle className="col-span-full">{t("order.title")}</SectionTitle>
       {blocked ? (
-        <p className="muted wide">{t("order.selectFirst", { min: d.min_quotations || 1 })}</p>
+        <p className="col-span-full text-muted">{t("order.selectFirst", { min: d.min_quotations || 1 })}</p>
       ) : (
         <>
-          <p className="muted wide">{selected ? t("order.withQuote", { supplier: selected.supplier.name }) : t("order.direct")}</p>
+          <p className="col-span-full text-muted">{selected ? t("order.withQuote", { supplier: selected.supplier.name }) : t("order.direct")}</p>
           {!selected && (
-            <label>
+            <Field>
               {t("quotes.supplier")}
-              <select required value={supplierId} onChange={(e) => setSupplierId(e.target.value === "" ? "" : Number(e.target.value))}>
+              <Select required value={supplierId} onChange={(e) => setSupplierId(e.target.value === "" ? "" : Number(e.target.value))}>
                 <option value="">—</option>
                 {options.suppliers.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.code})
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
           )}
-          <label>
+          <Field>
             {t("order.warehouse")}
-            <select required value={warehouseId} onChange={(e) => setWarehouseId(e.target.value === "" ? "" : Number(e.target.value))}>
+            <Select required value={warehouseId} onChange={(e) => setWarehouseId(e.target.value === "" ? "" : Number(e.target.value))}>
               <option value="">—</option>
               {warehouses.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.code} – {w.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("order.expected")}
-            <input type="date" value={expected} onChange={(e) => setExpected(e.target.value)} />
-          </label>
+            <Input type="date" value={expected} onChange={(e) => setExpected(e.target.value)} />
+          </Field>
           {d.items.map((i) => (
-            <label key={i.id}>
+            <Field key={i.id}>
               {t("order.priceFor", { product: i.product.code })}
-              <input required inputMode="decimal" value={prices[i.id] ?? ""} onChange={(e) => setPrices((p) => ({ ...p, [i.id]: e.target.value }))} />
-            </label>
+              <Input required inputMode="decimal" value={prices[i.id] ?? ""} onChange={(e) => setPrices((p) => ({ ...p, [i.id]: e.target.value }))} />
+            </Field>
           ))}
-          {error && <p role="alert" className="form-error wide">{error}</p>}
-          <div className="actions wide">
-            <button type="submit" disabled={pending || warehouseId === "" || (!selected && supplierId === "")}>
+          {error && <Alert role="alert" tone="danger" className="col-span-full">{error}</Alert>}
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending || warehouseId === "" || (!selected && supplierId === "")}>
               {t("order.create")}
-            </button>
-          </div>
+            </Button>
+          </ButtonGroup>
         </>
       )}
-    </form>
+    </FormGrid>
   );
 }

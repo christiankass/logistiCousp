@@ -2,11 +2,29 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { assetsApi, type AssetCondition, type AssetDetail as Detail, type AssetOptions, type DisposalMode } from "@/lib/assets";
 import { ApiError } from "@/lib/auth";
 import { parseNumber } from "@/lib/procurement";
-import { Alerts, Fact, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import {
+  Alerts,
+  Button,
+  ButtonGroup,
+  ButtonLink,
+  Card,
+  CardGrid,
+  Fact,
+  Facts,
+  Field,
+  FormGrid,
+  Input,
+  List,
+  PageTitle,
+  SectionTitle,
+  Select,
+  SubTitle,
+  TextLink,
+} from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { AssetBadge, AssetNav } from "./AssetNav";
 import { QrCode } from "./QrLabel";
@@ -30,7 +48,7 @@ export function AssetDetail({ id }: { id: number }) {
     assetsApi.options(ctx).then(setOptions).catch(() => undefined);
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const run: Run = async (action, message) => {
@@ -54,7 +72,7 @@ export function AssetDetail({ id }: { id: number }) {
     return (
       <>
         <AssetNav user={session.user} current={null} />
-        {error ? <Alerts error={error} /> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alerts error={error} /> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -66,17 +84,17 @@ export function AssetDetail({ id }: { id: number }) {
     <>
       <AssetNav user={session.user} current={null} />
       <p>
-        <Link href="/assets">← {t("detail.back")}</Link>
+        <TextLink href="/assets">← {t("detail.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.inventory_number} <AssetBadge status={d.status} />
-      </h1>
-      <p className="muted">{d.designation}</p>
+      </PageTitle>
+      <p className="text-muted">{d.designation}</p>
 
-      <div className="grid">
-        <section className="card">
-          <h2>{t("detail.facts")}</h2>
-          <dl className="facts">
+      <CardGrid>
+        <Card>
+          <SectionTitle>{t("detail.facts")}</SectionTitle>
+          <Facts>
             <Fact label={t("detail.category")}>{d.category.name}</Fact>
             <Fact label={t("detail.site")}>
               {d.site.code} – {d.site.name}
@@ -92,99 +110,99 @@ export function AssetDetail({ id }: { id: number }) {
             </Fact>
             {d.funding_source && <Fact label={t("detail.funding")}>{d.funding_source}</Fact>}
             {d.warranty_end && <Fact label={t("detail.warranty")}>{date(d.warranty_end)}</Fact>}
-          </dl>
-          <p className="actions">
+          </Facts>
+          <ButtonGroup>
             {d.can.edit && (
-              <Link href={`/assets/${d.id}/edit`} className="button-link secondary">
+              <ButtonLink href={`/assets/${d.id}/edit`} variant="secondary">
                 {t("detail.edit")}
-              </Link>
+              </ButtonLink>
             )}
             {(d.status === "DISPONIBLE" || d.status === "AFFECTE") && session.user.modules.some((m) => m.code === "MNT") && (
-              <Link href={`/maintenance/new?asset=${d.id}`} className="button-link secondary">
+              <ButtonLink href={`/maintenance/new?asset=${d.id}`} variant="secondary">
                 {t("detail.reportBreakdown")}
-              </Link>
+              </ButtonLink>
             )}
-          </p>
-        </section>
+          </ButtonGroup>
+        </Card>
 
-        <section className="card label-card">
-          <h2>{t("detail.label")}</h2>
-          <div className="asset-label">
+        <Card data-print-label className="print:border-0">
+          <SectionTitle className="print:hidden">{t("detail.label")}</SectionTitle>
+          <div className="flex items-center gap-3">
             <QrCode value={d.qr_payload} label={t("detail.qrAlt", { number: d.inventory_number })} />
             <div>
               <strong>{d.inventory_number}</strong>
-              <div className="small">{d.designation}</div>
-              <div className="muted small">{d.organization.code} · {d.site.code}</div>
+              <div className="text-sm">{d.designation}</div>
+              <div className="text-sm text-muted">{d.organization.code} · {d.site.code}</div>
             </div>
           </div>
-          <p className="muted small">{t("detail.labelHint")}</p>
-          <button type="button" className="secondary" onClick={() => window.print()}>
+          <p className="text-sm text-muted print:hidden">{t("detail.labelHint")}</p>
+          <Button type="button" variant="secondary" className="print:hidden" onClick={() => window.print()}>
             {t("detail.print")}
-          </button>
-        </section>
+          </Button>
+        </Card>
 
-        <section className="card">
-          <h2>{t("detail.currentAssignment")}</h2>
+        <Card>
+          <SectionTitle>{t("detail.currentAssignment")}</SectionTitle>
           {d.current_assignment ? (
             <p>
               <strong>{[d.current_assignment.assignee?.full_name, d.current_assignment.department?.name].filter(Boolean).join(" · ")}</strong>
               <br />
-              <span className="muted small">
+              <span className="text-sm text-muted">
                 {t("detail.document", { number: d.current_assignment.document_number })} · {t("detail.since", { date: date(d.current_assignment.assigned_at) })}
               </span>
             </p>
           ) : (
-            <p className="muted">{t("detail.noAssignment")}</p>
+            <p className="text-muted">{t("detail.noAssignment")}</p>
           )}
           {d.disposal && (
             <>
-              <h3>{t("detail.disposal")}</h3>
+              <SubTitle>{t("detail.disposal")}</SubTitle>
               <p>
                 <strong>{t("detail.pv", { number: d.disposal.pv_number })}</strong> · {t(`disposalMode.${d.disposal.disposal_mode}`)}
                 <br />
                 {d.disposal.reason}
                 <br />
-                <span className="muted small">
+                <span className="text-sm text-muted">
                   {t("detail.proposedBy", { name: d.disposal.proposed_by })}
                   {d.disposal.approved_by && ` · ${t("detail.approvedBy", { name: d.disposal.approved_by, date: date(d.disposal.approved_at) })}`}
                 </span>
               </p>
-              {!d.disposal.approved_by && <p className="muted small">{t("detail.awaitingDecision")}</p>}
+              {!d.disposal.approved_by && <p className="text-sm text-muted">{t("detail.awaitingDecision")}</p>}
             </>
           )}
-          {d.status === "REFORME" && <p className="muted small">{t("detail.reformed")}</p>}
-        </section>
-      </div>
+          {d.status === "REFORME" && <p className="text-sm text-muted">{t("detail.reformed")}</p>}
+        </Card>
+      </CardGrid>
 
       <Alerts notice={notice} error={error} />
       <Actions detail={d} ctx={session} options={options} run={run} pending={pending} />
 
-      <h2>{t("detail.assignments")}</h2>
+      <SectionTitle>{t("detail.assignments")}</SectionTitle>
       {d.assignments.length === 0 ? (
-        <p className="muted">{t("detail.noAssignment")}</p>
+        <p className="text-muted">{t("detail.noAssignment")}</p>
       ) : (
-        <ul className="history">
+        <List>
           {d.assignments.map((a) => (
             <li key={a.id}>
               <strong>{a.document_number}</strong> · {[a.assignee?.full_name, a.department?.name].filter(Boolean).join(" · ")} ·{" "}
               {t("detail.since", { date: date(a.assigned_at) })}
               {a.returned_at && ` · ${t("detail.returned", { date: date(a.returned_at), condition: a.return_condition ? t(`condition.${a.return_condition}`) : "—" })}`}
-              <div className="muted small">{t("detail.by", { name: a.assigned_by })}</div>
+              <div className="text-sm text-muted">{t("detail.by", { name: a.assigned_by })}</div>
             </li>
           ))}
-        </ul>
+        </List>
       )}
 
-      <h2>{t("detail.events")}</h2>
-      <ul className="history">
+      <SectionTitle>{t("detail.events")}</SectionTitle>
+      <List>
         {d.events.map((e, n) => (
           <li key={n}>
             <strong>{t(`event.${e.type}`)}</strong>
             {e.to_status && e.from_status !== e.to_status && ` · ${t(`status.${e.to_status}`)}`} · {format.dateTime(new Date(e.at), "withTime")}
-            <div className="muted small">{t("detail.by", { name: e.by })}</div>
+            <div className="text-sm text-muted">{t("detail.by", { name: e.by })}</div>
           </li>
         ))}
-      </ul>
+      </List>
     </>
   );
 }
@@ -210,12 +228,11 @@ function Actions({ detail: d, ctx, options, run, pending }: ActionProps) {
   const sites = options?.sites.filter((s) => s.manage && s.organization_id === d.organization.id && s.id !== d.site.id) ?? [];
 
   return (
-    <section className="card actions-card">
-      <h2>{t("actions.title")}</h2>
+    <Card>
+      <SectionTitle>{t("actions.title")}</SectionTitle>
 
       {c.assign && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(
@@ -226,103 +243,100 @@ function Actions({ detail: d, ctx, options, run, pending }: ActionProps) {
             );
           }}
         >
-          <h3 className="wide">{t("actions.assign")}</h3>
-          <label>
+          <SubTitle className="col-span-full">{t("actions.assign")}</SubTitle>
+          <Field>
             {t("actions.assignee")}
-            <select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+            <Select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
               <option value="">{t("actions.nobody")}</option>
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.full_name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("actions.department")}
-            <select value={department} onChange={(e) => setDepartment(e.target.value)}>
+            <Select value={department} onChange={(e) => setDepartment(e.target.value)}>
               <option value="">{t("actions.nobody")}</option>
               {departments.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.code} – {x.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label className="wide">
+            </Select>
+          </Field>
+          <Field className="col-span-full">
             {t("actions.note")}
-            <input value={note} onChange={(e) => setNote(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" disabled={pending || (!assignee && !department)}>
+            <Input value={note} onChange={(e) => setNote(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending || (!assignee && !department)}>
               {t("actions.confirmAssign")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {c.return && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => assetsApi.returnAsset(ctx, d.id, condition, note.trim() || undefined));
           }}
         >
-          <h3 className="wide">{t("actions.return")}</h3>
-          <label>
+          <SubTitle className="col-span-full">{t("actions.return")}</SubTitle>
+          <Field>
             {t("actions.returnCondition")}
-            <select value={condition} onChange={(e) => setCondition(e.target.value as AssetCondition)}>
+            <Select value={condition} onChange={(e) => setCondition(e.target.value as AssetCondition)}>
               {(options?.conditions ?? ["BON"]).map((x) => (
                 <option key={x} value={x}>
                   {t(`condition.${x}`)}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("actions.note")}
-            <input value={note} onChange={(e) => setNote(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" disabled={pending}>
+            <Input value={note} onChange={(e) => setNote(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending}>
               {t("actions.confirmReturn")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {c.transfer && sites.length > 0 && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => assetsApi.transfer(ctx, d.id, { site_id: Number(site) }));
           }}
         >
-          <h3 className="wide">{t("actions.transfer")}</h3>
-          <label>
+          <SubTitle className="col-span-full">{t("actions.transfer")}</SubTitle>
+          <Field>
             {t("actions.targetSite")}
-            <select required value={site} onChange={(e) => setSite(e.target.value)}>
+            <Select required value={site} onChange={(e) => setSite(e.target.value)}>
               <option value="" />
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.code} – {s.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <div className="actions wide">
-            <button type="submit" className="secondary" disabled={pending || !site}>
+            </Select>
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" variant="secondary" disabled={pending || !site}>
               {t("actions.confirmTransfer")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {c.dispose && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => assetsApi.proposeDisposal(ctx, d.id, {
@@ -330,59 +344,59 @@ function Actions({ detail: d, ctx, options, run, pending }: ActionProps) {
             }));
           }}
         >
-          <h3 className="wide">{t("actions.dispose")}</h3>
-          <label className="wide">
+          <SubTitle className="col-span-full">{t("actions.dispose")}</SubTitle>
+          <Field className="col-span-full">
             {t("actions.reason")}
-            <input required minLength={5} value={reason} onChange={(e) => setReason(e.target.value)} />
-          </label>
-          <label>
+            <Input required minLength={5} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+          <Field>
             {t("actions.mode")}
-            <select value={mode} onChange={(e) => setMode(e.target.value as DisposalMode)}>
+            <Select value={mode} onChange={(e) => setMode(e.target.value as DisposalMode)}>
               {(options?.disposal_modes ?? ["DESTRUCTION"]).map((x) => (
                 <option key={x} value={x}>
                   {t(`disposalMode.${x}`)}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("actions.residual")}
-            <input value={residual} onChange={(e) => setResidual(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" className="secondary" disabled={pending || reason.trim().length < 5}>
+            <Input value={residual} onChange={(e) => setResidual(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" variant="secondary" disabled={pending || reason.trim().length < 5}>
               {t("actions.confirmDispose")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {c.decide_disposal && (
-        <div className="form-grid">
-          <h3 className="wide">{t("actions.decide")}</h3>
-          <label className="wide">
+        <FormGrid as="div">
+          <SubTitle className="col-span-full">{t("actions.decide")}</SubTitle>
+          <Field className="col-span-full">
             {t("actions.comment")}
-            <input value={comment} onChange={(e) => setComment(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button
+            <Input value={comment} onChange={(e) => setComment(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button
               type="button"
               disabled={pending}
               onClick={() => run(() => assetsApi.decideDisposal(ctx, d.id, "APPROUVE", comment.trim() || undefined), () => t("actions.reformedDone"))}
             >
               {t("actions.approve")}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="secondary"
+              variant="secondary"
               disabled={pending || comment.trim().length < 3}
               onClick={() => run(() => assetsApi.decideDisposal(ctx, d.id, "REJETE", comment.trim()))}
             >
               {t("actions.reject")}
-            </button>
-          </div>
-        </div>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
-    </section>
+    </Card>
   );
 }

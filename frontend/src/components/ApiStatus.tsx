@@ -3,6 +3,8 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { fetchHealth } from "@/lib/api";
+import { Card } from "./ui/Card";
+import { cn } from "./ui/cn";
 
 type State = { kind: "checking" } | { kind: "ok" | "fail"; at: Date };
 
@@ -23,16 +25,16 @@ export function ApiStatus() {
   }, [locale]);
 
   return (
-    <section className="card" aria-live="polite">
-      <h2>{t("title")}</h2>
+    <Card aria-live="polite">
+      <h2 className="text-lg font-semibold">{t("title")}</h2>
       {state.kind === "checking" ? (
         <p>{t("checking")}</p>
       ) : (
         <>
-          <p className={`status status-${state.kind}`}>{t(state.kind)}</p>
-          <p className="muted">{t("checkedAt", { date: format.dateTime(state.at, "withTime") })}</p>
+          <p className={cn("font-semibold", state.kind === "ok" ? "text-success" : "text-danger")}>{t(state.kind)}</p>
+          <p className="text-muted">{t("checkedAt", { date: format.dateTime(state.at, "withTime") })}</p>
         </>
       )}
-    </section>
+    </Card>
   );
 }

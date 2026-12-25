@@ -2,12 +2,31 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { assetsApi, type AssetSummary } from "@/lib/assets";
 import { ApiError } from "@/lib/auth";
 import { fleetApi, type Vehicle } from "@/lib/fleet";
 import { maintenanceApi, type Plan, type TargetKind } from "@/lib/maintenance";
-import { Alerts, Badge, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import {
+  Alerts,
+  Badge,
+  Button,
+  ButtonGroup,
+  Checkbox,
+  CheckField,
+  Field,
+  Fieldset,
+  FormGrid,
+  Input,
+  PageTitle,
+  SectionTitle,
+  Select,
+  Table,
+  Td,
+  TextLink,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { MaintenanceNav } from "./MaintenanceNav";
 
@@ -36,7 +55,7 @@ export function PlanList() {
   }, [ctx, t]);
   useEffect(load, [load]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   async function act(action: () => Promise<string>) {
@@ -58,81 +77,79 @@ export function PlanList() {
   return (
     <>
       <MaintenanceNav user={session.user} current="plans" />
-      <h1>{t("plans.title")}</h1>
-      <p className="muted">{t("plans.intro")}</p>
+      <PageTitle>{t("plans.title")}</PageTitle>
+      <p className="text-muted">{t("plans.intro")}</p>
       <Alerts notice={notice} error={error} />
       {manage && due > 0 && (
         <p>
-          <button type="button" disabled={pending} onClick={() => void act(async () => t("plans.generated", { count: (await maintenanceApi.runPlans(session)).created }))}>
+          <Button type="button" disabled={pending} onClick={() => void act(async () => t("plans.generated", { count: (await maintenanceApi.runPlans(session)).created }))}>
             {t("plans.run", { count: due })}
-          </button>
+          </Button>
         </p>
       )}
       {plans === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : plans.length === 0 ? (
-        <p className="muted">{t("plans.empty")}</p>
+        <p className="text-muted">{t("plans.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("plans.name")}</th>
-                <th>{t("list.target")}</th>
-                <th>{t("plans.interval")}</th>
-                <th>{t("plans.last")}</th>
-                <th>{t("plans.next")}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {plans.map((p) => (
-                <tr key={p.id} className={p.is_active ? undefined : "muted"}>
-                  <td>
-                    <strong>{p.name}</strong>
-                    <div>
-                      {p.due ? <Badge tone={dueTone[p.due]}>{t(`plans.due.${p.due}`)}</Badge> : <Badge>{t("plans.inactive")}</Badge>}
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("plans.name")}</Th>
+              <Th>{t("list.target")}</Th>
+              <Th>{t("plans.interval")}</Th>
+              <Th>{t("plans.last")}</Th>
+              <Th>{t("plans.next")}</Th>
+              <Th />
+            </Tr>
+          </thead>
+          <tbody>
+            {plans.map((p) => (
+              <Tr key={p.id} dimmed={!p.is_active}>
+                <Td>
+                  <strong>{p.name}</strong>
+                  <div>
+                    {p.due ? <Badge tone={dueTone[p.due]}>{t(`plans.due.${p.due}`)}</Badge> : <Badge>{t("plans.inactive")}</Badge>}
+                  </div>
+                </Td>
+                <Td>
+                  {p.target.code}
+                  <div className="text-xs text-muted">{p.target.label}</div>
+                </Td>
+                <Td>
+                  {[p.interval_days && t("plans.everyDays", { days: p.interval_days }), p.interval_km && t("plans.everyKm", { km: format.number(p.interval_km) })]
+                    .filter(Boolean)
+                    .join(t("plans.or"))}
+                </Td>
+                <Td>
+                  {p.last_done_at ? format.dateTime(toDate(p.last_done_at), "short") : "—"}
+                  {p.last_done_km !== null && <div className="text-xs text-muted">{format.number(p.last_done_km)} km</div>}
+                </Td>
+                <Td>
+                  {p.next_due_at ? format.dateTime(toDate(p.next_due_at), "short") : ""}
+                  {p.next_due_km !== null && (
+                    <div className="text-xs">
+                      {t("plans.kmProgress", { next: format.number(p.next_due_km), current: format.number(p.current_km ?? 0) })}
                     </div>
-                  </td>
-                  <td>
-                    {p.target.code}
-                    <div className="muted small">{p.target.label}</div>
-                  </td>
-                  <td>
-                    {[p.interval_days && t("plans.everyDays", { days: p.interval_days }), p.interval_km && t("plans.everyKm", { km: format.number(p.interval_km) })]
-                      .filter(Boolean)
-                      .join(t("plans.or"))}
-                  </td>
-                  <td>
-                    {p.last_done_at ? format.dateTime(toDate(p.last_done_at), "short") : "—"}
-                    {p.last_done_km !== null && <div className="muted small">{format.number(p.last_done_km)} km</div>}
-                  </td>
-                  <td>
-                    {p.next_due_at ? format.dateTime(toDate(p.next_due_at), "short") : ""}
-                    {p.next_due_km !== null && (
-                      <div className="small">
-                        {t("plans.kmProgress", { next: format.number(p.next_due_km), current: format.number(p.current_km ?? 0) })}
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    {p.open_ticket_id !== null && <Link href={`/maintenance/${p.open_ticket_id}`}>{t("plans.openTicket")}</Link>}
-                    {p.can_manage && (
-                      <button type="button" className="secondary small" disabled={pending}
-                        onClick={() => void act(async () => {
-                          await maintenanceApi.updatePlan(session, p.id, { is_active: !p.is_active });
-                          return t(p.is_active ? "plans.deactivated" : "plans.activated", { name: p.name });
-                        })}
-                      >
-                        {p.is_active ? t("plans.deactivate") : t("plans.activate")}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  )}
+                </Td>
+                <Td>
+                  {p.open_ticket_id !== null && <TextLink href={`/maintenance/${p.open_ticket_id}`}>{t("plans.openTicket")}</TextLink>}
+                  {p.can_manage && (
+                    <Button type="button" variant="secondary" size="sm" disabled={pending}
+                      onClick={() => void act(async () => {
+                        await maintenanceApi.updatePlan(session, p.id, { is_active: !p.is_active });
+                        return t(p.is_active ? "plans.deactivated" : "plans.activated", { name: p.name });
+                      })}
+                    >
+                      {p.is_active ? t("plans.deactivate") : t("plans.activate")}
+                    </Button>
+                  )}
+                </Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {manage && <PlanForm ctx={session} pending={pending} onSave={(body) => act(async () => {
         await maintenanceApi.createPlan(session, body);
@@ -158,8 +175,8 @@ function PlanForm({ ctx, pending, onSave }: { ctx: SessionContext; pending: bool
   const num = (v: string) => (v.trim() ? Number(v) : null);
 
   return (
-    <form
-      className="card form-grid"
+    <FormGrid
+      card
       onSubmit={(e) => {
         e.preventDefault();
         void onSave({
@@ -169,51 +186,51 @@ function PlanForm({ ctx, pending, onSave }: { ctx: SessionContext; pending: bool
         }).then(() => setForm({ target: "", name: "", days: "", km: "", lastAt: "", lastKm: "" }));
       }}
     >
-      <h2>{t("new")}</h2>
-      <fieldset className="checks">
+      <SectionTitle>{t("new")}</SectionTitle>
+      <Fieldset layout="checks">
         {(["VEHICLE", "ASSET"] as const).map((k) => (
-          <label key={k} className="checkbox">
-            <input type="radio" name="plan-kind" checked={kind === k} onChange={() => { setKind(k); setForm((f) => ({ ...f, target: "" })); }} /> {tk(k)}
-          </label>
+          <CheckField key={k}>
+            <Checkbox type="radio" name="plan-kind" checked={kind === k} onChange={() => { setKind(k); setForm((f) => ({ ...f, target: "" })); }} /> {tk(k)}
+          </CheckField>
         ))}
-      </fieldset>
-      <label>
+      </Fieldset>
+      <Field>
         {tk(kind)}
-        <select required value={form.target} onChange={set("target")}>
+        <Select required value={form.target} onChange={set("target")}>
           <option value="">{t("choose")}</option>
           {kind === "ASSET"
             ? assets.map((a) => <option key={a.id} value={a.id}>{a.inventory_number} · {a.designation}</option>)
             : vehicles.map((v) => <option key={v.id} value={v.id}>{v.plate_number} · {[v.brand, v.model].filter(Boolean).join(" ")}</option>)}
-        </select>
-      </label>
-      <label>
+        </Select>
+      </Field>
+      <Field>
         {t("name")}
-        <input required minLength={3} maxLength={200} value={form.name} onChange={set("name")} placeholder={t("namePlaceholder")} />
-      </label>
-      <label>
+        <Input required minLength={3} maxLength={200} value={form.name} onChange={set("name")} placeholder={t("namePlaceholder")} />
+      </Field>
+      <Field>
         {t("intervalDays")}
-        <input type="number" min={1} value={form.days} onChange={set("days")} />
-      </label>
+        <Input type="number" min={1} value={form.days} onChange={set("days")} />
+      </Field>
       {kind === "VEHICLE" && (
-        <label>
+        <Field>
           {t("intervalKm")}
-          <input type="number" min={1} value={form.km} onChange={set("km")} />
-        </label>
+          <Input type="number" min={1} value={form.km} onChange={set("km")} />
+        </Field>
       )}
-      <label>
+      <Field>
         {t("lastAt")}
-        <input type="date" value={form.lastAt} onChange={set("lastAt")} />
-      </label>
+        <Input type="date" value={form.lastAt} onChange={set("lastAt")} />
+      </Field>
       {kind === "VEHICLE" && (
-        <label>
+        <Field>
           {t("lastKm")}
-          <input type="number" min={0} value={form.lastKm} onChange={set("lastKm")} />
-        </label>
+          <Input type="number" min={0} value={form.lastKm} onChange={set("lastKm")} />
+        </Field>
       )}
-      <p className="wide muted small">{t("hint")}</p>
-      <div className="wide">
-        <button type="submit" disabled={pending || (!form.days && !form.km)}>{t("submit")}</button>
-      </div>
-    </form>
+      <p className="col-span-full text-sm text-muted">{t("hint")}</p>
+      <ButtonGroup className="col-span-full">
+        <Button type="submit" disabled={pending || (!form.days && !form.km)}>{t("submit")}</Button>
+      </ButtonGroup>
+    </FormGrid>
   );
 }

@@ -31,8 +31,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale}>
-      <body>
+    <html lang={locale} className="scheme-light">
+      <body className="bg-canvas font-sans text-ink antialiased print:bg-white">
         <NextIntlClientProvider>
           <AppShell>{children}</AppShell>
         </NextIntlClientProvider>

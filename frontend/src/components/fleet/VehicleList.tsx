@@ -2,10 +2,26 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { fleetApi, type FleetOptions, type Vehicle } from "@/lib/fleet";
-import { Alerts } from "../common/ui";
+import {
+  Alerts,
+  Badge,
+  Button,
+  ButtonGroup,
+  Field,
+  FilterBar,
+  FormGrid,
+  Input,
+  PageTitle,
+  SectionTitle,
+  Select,
+  Table,
+  Td,
+  TextLink,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession } from "../useSession";
 import { FleetNav, VehicleBadge } from "./FleetNav";
 
@@ -42,7 +58,7 @@ export function VehicleList() {
     if (ctx) fleetApi.options(ctx).then(setOptions).catch(() => undefined);
   }, [ctx]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   const sites = options?.sites.filter((s) => s.manage) ?? [];
 
@@ -67,132 +83,130 @@ export function VehicleList() {
   return (
     <>
       <FleetNav user={session.user} current="vehicles" />
-      <h1>{t("vehicles.title")}</h1>
-      <p className="muted">{t("vehicles.intro")}</p>
-      <div className="filters">
-        <label>
+      <PageTitle>{t("vehicles.title")}</PageTitle>
+      <p className="text-muted">{t("vehicles.intro")}</p>
+      <FilterBar>
+        <Field>
           {t("list.search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("vehicles.searchPlaceholder")} />
-        </label>
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("vehicles.searchPlaceholder")} />
+        </Field>
         {canManage && !form && (
-          <button type="button" onClick={() => setForm({ ...blank })}>
+          <Button type="button" onClick={() => setForm({ ...blank })}>
             {t("vehicles.new")}
-          </button>
+          </Button>
         )}
-      </div>
+      </FilterBar>
       <Alerts notice={notice} error={error} />
       {form && (
-        <form
-          className="card form-grid"
+        <FormGrid
+          card
           onSubmit={(e) => {
             e.preventDefault();
             void save();
           }}
         >
-          <h2 className="wide">{t("vehicles.new")}</h2>
-          <label>
+          <SectionTitle className="col-span-full">{t("vehicles.new")}</SectionTitle>
+          <Field>
             {t("vehicles.plate")}
-            <input required minLength={3} value={form.plate_number} onChange={set("plate_number")} />
-          </label>
-          <label>
+            <Input required minLength={3} value={form.plate_number} onChange={set("plate_number")} />
+          </Field>
+          <Field>
             {t("vehicles.site")}
-            <select value={form.home_site_id || String(sites[0]?.id ?? "")} onChange={set("home_site_id")}>
+            <Select value={form.home_site_id || String(sites[0]?.id ?? "")} onChange={set("home_site_id")}>
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.code} – {s.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("vehicles.type")}
-            <select value={form.vehicle_type} onChange={set("vehicle_type")}>
+            <Select value={form.vehicle_type} onChange={set("vehicle_type")}>
               {(options?.vehicle_types ?? []).map((v) => (
                 <option key={v} value={v}>
                   {t(`vehicleType.${v}`)}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("vehicles.fuelType")}
-            <select value={form.fuel_type} onChange={set("fuel_type")}>
+            <Select value={form.fuel_type} onChange={set("fuel_type")}>
               {(options?.fuel_types ?? []).map((v) => (
                 <option key={v} value={v}>
                   {t(`fuelType.${v}`)}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("vehicles.brand")}
-            <input value={form.brand} onChange={set("brand")} />
-          </label>
-          <label>
+            <Input value={form.brand} onChange={set("brand")} />
+          </Field>
+          <Field>
             {t("vehicles.model")}
-            <input value={form.model} onChange={set("model")} />
-          </label>
-          <label>
+            <Input value={form.model} onChange={set("model")} />
+          </Field>
+          <Field>
             {t("vehicles.tank")}
-            <input type="number" min={1} value={form.tank_capacity_l} onChange={set("tank_capacity_l")} />
-          </label>
-          <label>
+            <Input type="number" min={1} value={form.tank_capacity_l} onChange={set("tank_capacity_l")} />
+          </Field>
+          <Field>
             {t("vehicles.odometer")}
-            <input type="number" min={0} value={form.current_odometer_km} onChange={set("current_odometer_km")} />
-          </label>
-          <div className="actions wide">
-            <button type="submit">{t("vehicles.save")}</button>
-            <button type="button" className="secondary" onClick={() => setForm(null)}>
+            <Input type="number" min={0} value={form.current_odometer_km} onChange={set("current_odometer_km")} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit">{t("vehicles.save")}</Button>
+            <Button type="button" variant="secondary" onClick={() => setForm(null)}>
               {t("vehicles.cancel")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("vehicles.empty")}</p>
+        <p className="text-muted">{t("vehicles.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("vehicles.plate")}</th>
-                <th>{t("vehicles.type")}</th>
-                <th className="num">{t("vehicles.odometer")}</th>
-                <th>{t("vehicles.documents")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((v) => (
-                <tr key={v.id}>
-                  <td>
-                    <Link href={`/fleet/vehicles/${v.id}`}>
-                      <strong>{v.plate_number}</strong>
-                    </Link>
-                    <div>
-                      <VehicleBadge status={v.status} />
-                    </div>
-                  </td>
-                  <td>
-                    {[v.brand, v.model].filter(Boolean).join(" ")}
-                    <div className="muted small">
-                      {t(`vehicleType.${v.vehicle_type}`)} · {v.site.code}
-                    </div>
-                  </td>
-                  <td className="num">{v.current_odometer_km.toLocaleString(session.locale)} km</td>
-                  <td>
-                    {v.missing_documents.length === 0 ? (
-                      <span className="badge ok">{t("vehicles.ok")}</span>
-                    ) : (
-                      <span className="badge danger">{t("vehicles.missing", { list: v.missing_documents.map((d) => t(`documentType.${d}`)).join(", ") })}</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("vehicles.plate")}</Th>
+              <Th>{t("vehicles.type")}</Th>
+              <Th align="right">{t("vehicles.odometer")}</Th>
+              <Th>{t("vehicles.documents")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((v) => (
+              <Tr key={v.id}>
+                <Td>
+                  <TextLink href={`/fleet/vehicles/${v.id}`}>
+                    <strong>{v.plate_number}</strong>
+                  </TextLink>
+                  <div>
+                    <VehicleBadge status={v.status} />
+                  </div>
+                </Td>
+                <Td>
+                  {[v.brand, v.model].filter(Boolean).join(" ")}
+                  <div className="text-xs text-muted">
+                    {t(`vehicleType.${v.vehicle_type}`)} · {v.site.code}
+                  </div>
+                </Td>
+                <Td align="right">{v.current_odometer_km.toLocaleString(session.locale)} km</Td>
+                <Td>
+                  {v.missing_documents.length === 0 ? (
+                    <Badge tone="ok">{t("vehicles.ok")}</Badge>
+                  ) : (
+                    <Badge tone="danger">{t("vehicles.missing", { list: v.missing_documents.map((d) => t(`documentType.${d}`)).join(", ") })}</Badge>
+                  )}
+                </Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
     </>
   );

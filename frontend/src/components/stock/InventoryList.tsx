@@ -2,14 +2,37 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { INVENTORY_STATUSES, INVENTORY_TYPES, inventoryApi, type InventoryOptions, type InventoryStatus, type InventorySummary, type InventoryType } from "@/lib/stockops";
-import { Alerts, Badge, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import {
+  Alerts,
+  Badge,
+  Button,
+  ButtonGroup,
+  Checkbox,
+  CheckField,
+  Disclosure,
+  Field,
+  Fieldset,
+  FilterBar,
+  FormGrid,
+  Input,
+  Legend,
+  PageTitle,
+  Select,
+  Table,
+  Td,
+  TextLink,
+  Th,
+  type Tone,
+  Tr,
+} from "../ui";
 import { useSession } from "../useSession";
 import { StockNav } from "./StockNav";
 
-const tone: Partial<Record<InventoryStatus, string>> = { A_VALIDER: "warn", VALIDE: "ok", COMPTAGE: "warn" };
+const tone: Partial<Record<InventoryStatus, Tone>> = { A_VALIDER: "warn", VALIDE: "ok", COMPTAGE: "warn" };
 
 export function InventoryBadge({ status }: { status: InventoryStatus }) {
   const t = useTranslations("StockOps.inventoryStatus");
@@ -37,18 +60,18 @@ export function InventoryList() {
       .catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, status, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
 
   return (
     <>
       <StockNav user={ctx.user} />
-      <h1>{t("inventories.title")}</h1>
-      <p className="muted">{t("inventories.intro")}</p>
+      <PageTitle>{t("inventories.title")}</PageTitle>
+      <p className="text-muted">{t("inventories.intro")}</p>
       {canOpen && <OpenInventory />}
-      <div className="filters">
-        <label>
+      <FilterBar>
+        <Field>
           {t("statusFilter")}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="OPEN">{t("inventories.inProgress")}</option>
             <option value="">{t("allStatuses")}</option>
             {INVENTORY_STATUSES.map((s) => (
@@ -56,45 +79,43 @@ export function InventoryList() {
                 {t(`inventoryStatus.${s}`)}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </Field>
+      </FilterBar>
       <Alerts error={error} />
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("inventories.empty")}</p>
+        <p className="text-muted">{t("inventories.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("inventories.number")}</th>
-                <th>{t("inventories.type")}</th>
-                <th>{t("warehouse")}</th>
-                <th>{t("status")}</th>
-                <th>{t("inventories.openedBy")}</th>
-                <th>{t("inventories.started")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((i) => (
-                <tr key={i.id}>
-                  <td>
-                    <Link href={`/stock/inventories/${i.id}`}>{i.number}</Link>
-                  </td>
-                  <td>{t(`inventoryType.${i.inventory_type}`)}</td>
-                  <td>{i.warehouse.code}</td>
-                  <td>
-                    <InventoryBadge status={i.status} />
-                  </td>
-                  <td>{i.created_by}</td>
-                  <td>{format.dateTime(toDate(i.started_at), "short")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("inventories.number")}</Th>
+              <Th>{t("inventories.type")}</Th>
+              <Th>{t("warehouse")}</Th>
+              <Th>{t("status")}</Th>
+              <Th>{t("inventories.openedBy")}</Th>
+              <Th>{t("inventories.started")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((i) => (
+              <Tr key={i.id}>
+                <Td>
+                  <TextLink href={`/stock/inventories/${i.id}`}>{i.number}</TextLink>
+                </Td>
+                <Td>{t(`inventoryType.${i.inventory_type}`)}</Td>
+                <Td>{i.warehouse.code}</Td>
+                <Td>
+                  <InventoryBadge status={i.status} />
+                </Td>
+                <Td>{i.created_by}</Td>
+                <Td>{format.dateTime(toDate(i.started_at), "short")}</Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
     </>
   );
@@ -141,58 +162,57 @@ function OpenInventory() {
   };
 
   return (
-    <details className="card">
-      <summary>{t("inventories.open")}</summary>
-      <form className="form-grid" onSubmit={submit}>
-        <div className="wide">
+    <Disclosure title={t("inventories.open")}>
+      <FormGrid onSubmit={submit}>
+        <div className="col-span-full empty:hidden">
           <Alerts error={error} />
         </div>
-        <label>
+        <Field>
           {t("warehouse")}
-          <select value={warehouse} onChange={(e) => { setWarehouse(e.target.value); setProducts([]); }}>
+          <Select value={warehouse} onChange={(e) => { setWarehouse(e.target.value); setProducts([]); }}>
             {options.warehouses.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.code} – {w.name}
               </option>
             ))}
-          </select>
-        </label>
-        <label>
+          </Select>
+        </Field>
+        <Field>
           {t("inventories.type")}
-          <select value={type} onChange={(e) => setType(e.target.value as InventoryType)}>
+          <Select value={type} onChange={(e) => setType(e.target.value as InventoryType)}>
             {INVENTORY_TYPES.map((ty) => (
               <option key={ty} value={ty}>
                 {t(`inventoryType.${ty}`)}
               </option>
             ))}
-          </select>
-        </label>
-        <p className="wide small muted">{t(`inventoryTypeHint.${type}`)}</p>
-        {chosen?.open_inventory && <p className="wide small alert-text">{t("inventories.alreadyOpen", { number: chosen.open_inventory })}</p>}
+          </Select>
+        </Field>
+        <p className="col-span-full text-sm text-muted">{t(`inventoryTypeHint.${type}`)}</p>
+        {chosen?.open_inventory && <p className="col-span-full text-sm text-danger">{t("inventories.alreadyOpen", { number: chosen.open_inventory })}</p>}
         {type !== "COMPLET" && (
-          <fieldset className="wide">
-            <legend>{type === "CIBLE" ? t("inventories.products") : t("inventories.productsOptional")}</legend>
-            <div className="checklist">
+          <Fieldset>
+            <Legend>{type === "CIBLE" ? t("inventories.products") : t("inventories.productsOptional")}</Legend>
+            <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
               {available.map((p) => (
-                <label key={p.id} className="checkbox">
-                  <input type="checkbox" checked={products.includes(p.id)}
+                <CheckField key={p.id}>
+                  <Checkbox checked={products.includes(p.id)}
                     onChange={(e) => setProducts((list) => (e.target.checked ? [...list, p.id] : list.filter((x) => x !== p.id)))} />{" "}
                   {p.code} · {p.name}
-                </label>
+                </CheckField>
               ))}
             </div>
-          </fieldset>
+          </Fieldset>
         )}
-        <label className="wide">
+        <Field className="col-span-full">
           {t("notes")}
-          <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
-        </label>
-        <div className="wide">
-          <button type="submit" disabled={pending || !warehouse || !!chosen?.open_inventory || (type === "CIBLE" && products.length === 0)}>
+          <Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
+        </Field>
+        <ButtonGroup className="col-span-full">
+          <Button type="submit" disabled={pending || !warehouse || !!chosen?.open_inventory || (type === "CIBLE" && products.length === 0)}>
             {pending ? t("sending") : t("inventories.openSubmit")}
-          </button>
-        </div>
-      </form>
-    </details>
+          </Button>
+        </ButtonGroup>
+      </FormGrid>
+    </Disclosure>
   );
 }

@@ -85,7 +85,7 @@ lancez `git rm --cached -r . && git reset --hard`. Détails : [backend/README.md
 | Dossier | Contenu |
 | --- | --- |
 | `backend/` | API Laravel 13 (PHP 8.3), modules dans `app/Modules/*` |
-| `frontend/` | PWA Next.js 15, next-intl (`/fr`, `/en`) |
+| `frontend/` | PWA Next.js 15, Tailwind CSS 4, next-intl (`/fr`, `/en`) |
 | `database/` | Schéma PostgreSQL de référence et tests de fumée |
 | `docker/` | Images et initialisation des services |
 | `scripts/` | Contrôles utilisés par la CI |
@@ -104,6 +104,7 @@ lancez `git rm --cached -r . && git reset --hard`. Détails : [backend/README.md
 | [06 – API REST](docs/06-api.md) | Conventions, codes d'erreur, ressources, exemple |
 | [07 – Exigences non fonctionnelles](docs/07-exigences-non-fonctionnelles.md) | Sécurité, performance, sauvegarde, connectivité, exploitation |
 | [08 – Backlog phase 1](docs/08-backlog-phase1.md) | 12 épopées, 64 user stories avec leurs critères d'acceptation, 358 points, 8 sprints |
+| [10 – Design system](docs/10-design-system.md) | Tailwind CSS, couleurs, composants réutilisables, règles responsive et d'accessibilité |
 
 ## Schéma de base de données
 

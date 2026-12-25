@@ -29,3 +29,5 @@
   levées avec `ApiProblem` et un code stable de `docs/06-api.md`.
 - PWA : textes uniquement via `next-intl` (`messages/fr.json`, `messages/en.json`) ;
   aucune chaîne en dur dans les composants.
+- Styles : **Tailwind CSS uniquement** (ni Bootstrap, ni Materialize, ni nouvelle feuille CSS),
+  avec les composants de `frontend/src/components/ui` ; voir `docs/10-design-system.md`.

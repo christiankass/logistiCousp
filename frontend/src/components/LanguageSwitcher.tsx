@@ -10,7 +10,7 @@ export function LanguageSwitcher() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label={t("label")} className="lang-switcher">
+    <nav aria-label={t("label")} className="inline-flex rounded-full border border-line p-0.5">
       {routing.locales.map((l) => (
         <Link
           key={l}
@@ -18,10 +18,11 @@ export function LanguageSwitcher() {
           locale={l}
           lang={l}
           aria-current={l === locale ? "true" : undefined}
+          className="rounded-full px-2.5 py-1 text-sm text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent aria-[current=true]:bg-accent aria-[current=true]:text-white"
           title={t("switchTo", { language: t(l) })}
         >
-          <span className="lang-full">{t(l)}</span>
-          <span className="lang-code" aria-hidden="true">{l.toUpperCase()}</span>
+          <span className="max-lg:sr-only">{t(l)}</span>
+          <span className="lg:hidden" aria-hidden="true">{l.toUpperCase()}</span>
         </Link>
       ))}
     </nav>

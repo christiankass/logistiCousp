@@ -2,10 +2,9 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { TICKET_STATUSES, maintenanceApi, type TicketSummary, type TicketView } from "@/lib/maintenance";
-import { Alerts } from "../common/ui";
+import { Alerts, Button, Field, FilterBar, Input, PageTitle, Select, Table, Td, TextLink, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { MaintenanceNav, PriorityBadge, TicketBadge } from "./MaintenanceNav";
 
@@ -35,7 +34,7 @@ export function TicketList({ view }: { view: TicketView }) {
     return () => clearTimeout(timer);
   }, [ctx, view, status, q, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   async function loadMore() {
@@ -48,79 +47,77 @@ export function TicketList({ view }: { view: TicketView }) {
   return (
     <>
       <MaintenanceNav user={session.user} current={view} />
-      <h1>{t(`views.${view}`)}</h1>
-      <p className="muted">{t(`viewIntro.${view}`)}</p>
-      <div className="filters">
-        <label>
+      <PageTitle>{t(`views.${view}`)}</PageTitle>
+      <p className="text-muted">{t(`viewIntro.${view}`)}</p>
+      <FilterBar>
+        <Field>
           {t("list.search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchPlaceholder")} />
-        </label>
-        <label>
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchPlaceholder")} />
+        </Field>
+        <Field>
           {t("list.statusFilter")}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">{t("list.allStatuses")}</option>
             {TICKET_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {t(`status.${s}`)}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </Field>
+      </FilterBar>
       <Alerts error={error} />
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("list.empty")}</p>
+        <p className="text-muted">{t("list.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("list.number")}</th>
-                <th>{t("list.target")}</th>
-                <th>{t("list.problem")}</th>
-                <th>{t("list.technician")}</th>
-                <th>{t("list.reported")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <Link href={`/maintenance/${r.id}`}>
-                      <strong>{r.number}</strong>
-                    </Link>
-                    <div>
-                      <TicketBadge status={r.status} /> <PriorityBadge priority={r.priority} />
-                    </div>
-                  </td>
-                  <td>
-                    {r.target.code}
-                    <div className="muted small">
-                      {t(`kind.${r.target.kind}`)} · {r.target.label}
-                    </div>
-                  </td>
-                  <td>
-                    {r.description}
-                    <div className="muted small">{t(`type.${r.ticket_type}`)}</div>
-                  </td>
-                  <td>{r.technician?.full_name ?? r.external_provider ?? <span className="muted">{t("list.notAssigned")}</span>}</td>
-                  <td>
-                    {format.dateTime(new Date(r.created_at), "withTime")}
-                    <div className="muted small">{r.reported_by.full_name}</div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("list.number")}</Th>
+              <Th>{t("list.target")}</Th>
+              <Th>{t("list.problem")}</Th>
+              <Th>{t("list.technician")}</Th>
+              <Th>{t("list.reported")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <Tr key={r.id}>
+                <Td>
+                  <TextLink href={`/maintenance/${r.id}`}>
+                    <strong>{r.number}</strong>
+                  </TextLink>
+                  <div>
+                    <TicketBadge status={r.status} /> <PriorityBadge priority={r.priority} />
+                  </div>
+                </Td>
+                <Td>
+                  {r.target.code}
+                  <div className="text-xs text-muted">
+                    {t(`kind.${r.target.kind}`)} · {r.target.label}
+                  </div>
+                </Td>
+                <Td>
+                  {r.description}
+                  <div className="text-xs text-muted">{t(`type.${r.ticket_type}`)}</div>
+                </Td>
+                <Td>{r.technician?.full_name ?? r.external_provider ?? <span className="text-muted">{t("list.notAssigned")}</span>}</Td>
+                <Td>
+                  {format.dateTime(new Date(r.created_at), "withTime")}
+                  <div className="text-xs text-muted">{r.reported_by.full_name}</div>
+                </Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {cursor && (
         <p>
-          <button type="button" className="secondary" onClick={loadMore}>
+          <Button type="button" variant="secondary" onClick={loadMore}>
             {t("list.loadMore")}
-          </button>
+          </Button>
         </p>
       )}
     </>

@@ -2,10 +2,10 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { itApi, type ItOverview as Overview } from "@/lib/it";
-import { Alerts, Badge, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import { Alerts, Badge, ButtonGroup, ButtonLink, Card, CardGrid, List, PageTitle, SectionTitle, StatCard, Table, Td, TextLink, Th, Tr } from "../ui";
 import { hasCapability, useSession } from "../useSession";
 import { ExpiryBadge, ItNav } from "./ItNav";
 
@@ -25,7 +25,7 @@ export function ItOverview() {
     itApi.overview(ctx).then(setData).catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   const date = (v: string) => format.dateTime(toDate(v), "short");
   const down = (data?.equipment.by_status.EN_PANNE ?? 0) + (data?.equipment.by_status.EN_REPARATION ?? 0);
@@ -33,16 +33,16 @@ export function ItOverview() {
   return (
     <>
       <ItNav user={session.user} current="overview" />
-      <header className="page-head">
-        <h1>{t("overview.title")}</h1>
-        <p className="muted">{t("overview.intro")}</p>
+      <header className="space-y-1">
+        <PageTitle>{t("overview.title")}</PageTitle>
+        <p className="text-muted">{t("overview.intro")}</p>
       </header>
       <Alerts error={error} />
       {data === null ? (
-        !error && <p className="muted">{t("loading")}</p>
+        !error && <p className="text-muted">{t("loading")}</p>
       ) : (
-        <div className="stack">
-          <div className="grid kpis">
+        <div className="space-y-6">
+          <CardGrid dense>
             <Kpi label={t("overview.kpi.equipment")} value={data.equipment.total} href="/it/equipment"
               hint={t("overview.kpi.assigned", { n: data.equipment.by_status.AFFECTE ?? 0 })} />
             <Kpi label={t("overview.kpi.workstations")} value={data.equipment.workstations} href="/it/equipment?view=workstations" />
@@ -52,124 +52,118 @@ export function ItOverview() {
             <Kpi label={t("overview.kpi.seats")} value={`${data.licenses.seats_used} / ${data.licenses.seats}`} href="/it/licenses"
               hint={t("overview.kpi.licenses", { n: data.licenses.active })} />
             <Kpi label={t("overview.kpi.contracts")} value={data.contracts_active} href="/it/contracts" />
-          </div>
+          </CardGrid>
 
-          <section className="card">
-            <div className="section-head">
-              <h2 className="section-title">{t("overview.renewals", { days: data.alert_days })}</h2>
+          <Card>
+            <div className="flex items-baseline justify-between gap-4">
+              <SectionTitle>{t("overview.renewals", { days: data.alert_days })}</SectionTitle>
             </div>
             {data.renewals.length === 0 ? (
-              <p className="muted">{t("overview.noRenewal")}</p>
+              <p className="text-muted">{t("overview.noRenewal")}</p>
             ) : (
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>{t("overview.what")}</th>
-                      <th>{t("overview.item")}</th>
-                      <th>{t("overview.due")}</th>
-                      <th>{t("overview.state")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.renewals.map((r) => (
-                      <tr key={`${r.kind}-${r.id}`}>
-                        <td>{t(`overview.kind.${r.kind}`)}</td>
-                        <td>
-                          <Link href={`${renewalHref[r.kind]}/${r.id}`}>
-                            <strong>{r.label}</strong>
-                          </Link>
-                          <div className="muted small">{r.number}</div>
-                        </td>
-                        <td className="nowrap">{date(r.date)}</td>
-                        <td>
-                          <ExpiryBadge expiry={r.expiry} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Table plain>
+                <thead>
+                  <Tr>
+                    <Th>{t("overview.what")}</Th>
+                    <Th>{t("overview.item")}</Th>
+                    <Th>{t("overview.due")}</Th>
+                    <Th>{t("overview.state")}</Th>
+                  </Tr>
+                </thead>
+                <tbody>
+                  {data.renewals.map((r) => (
+                    <Tr key={`${r.kind}-${r.id}`}>
+                      <Td>{t(`overview.kind.${r.kind}`)}</Td>
+                      <Td>
+                        <TextLink href={`${renewalHref[r.kind]}/${r.id}`}>
+                          <strong>{r.label}</strong>
+                        </TextLink>
+                        <div className="text-xs text-muted">{r.number}</div>
+                      </Td>
+                      <Td className="whitespace-nowrap">{date(r.date)}</Td>
+                      <Td>
+                        <ExpiryBadge expiry={r.expiry} />
+                      </Td>
+                    </Tr>
+                  ))}
+                </tbody>
+              </Table>
             )}
-          </section>
+          </Card>
 
-          <div className="grid">
-            <section className="card">
-              <h2 className="section-title">{t("overview.faults")}</h2>
+          <CardGrid>
+            <Card>
+              <SectionTitle>{t("overview.faults")}</SectionTitle>
               {data.tickets.length === 0 ? (
-                <p className="muted">{t("overview.noFault")}</p>
+                <p className="text-muted">{t("overview.noFault")}</p>
               ) : (
-                <ul className="history">
+                <List>
                   {data.tickets.map((k) => (
                     <li key={k.id}>
-                      <Link href={`/maintenance/${k.id}`}>
+                      <TextLink href={`/maintenance/${k.id}`}>
                         <strong>{k.number}</strong>
-                      </Link>{" "}
+                      </TextLink>{" "}
                       <Badge tone={k.priority === "CRITIQUE" ? "danger" : k.priority === "HAUTE" ? "warn" : undefined}>{tm(`priority.${k.priority}`)}</Badge>{" "}
                       <Badge>{tm(`status.${k.status}`)}</Badge>
                       <div>
-                        <Link href={`/it/equipment/${k.asset.id}`}>{k.asset.hostname ?? k.asset.inventory_number}</Link> · {k.asset.designation}
+                        <TextLink href={`/it/equipment/${k.asset.id}`}>{k.asset.hostname ?? k.asset.inventory_number}</TextLink> · {k.asset.designation}
                       </div>
-                      <div className="muted small">{k.description}</div>
+                      <div className="text-sm text-muted">{k.description}</div>
                     </li>
                   ))}
-                </ul>
+                </List>
               )}
               {session.user.modules.some((m) => m.code === "MNT") && (
                 <p>
-                  <Link href="/maintenance/new" className="button-link secondary">
+                  <ButtonLink href="/maintenance/new" variant="secondary">
                     {t("overview.reportFault")}
-                  </Link>
+                  </ButtonLink>
                 </p>
               )}
-            </section>
+            </Card>
 
-            <section className="card">
-              <h2 className="section-title">{t("overview.byType")}</h2>
+            <Card>
+              <SectionTitle>{t("overview.byType")}</SectionTitle>
               {data.equipment.by_type.length === 0 ? (
-                <p className="muted">{t("equipment.empty")}</p>
+                <p className="text-muted">{t("equipment.empty")}</p>
               ) : (
-                <table>
+                <Table plain>
                   <tbody>
                     {data.equipment.by_type.map((r) => (
-                      <tr key={r.it_type}>
-                        <td>
-                          <Link href={`/it/equipment?it_type=${r.it_type}`}>{t(`type.${r.it_type}`)}</Link>
-                        </td>
-                        <td className="center strong">{r.count}</td>
-                      </tr>
+                      <Tr key={r.it_type}>
+                        <Td>
+                          <TextLink href={`/it/equipment?it_type=${r.it_type}`}>{t(`type.${r.it_type}`)}</TextLink>
+                        </Td>
+                        <Td align="center" className="font-semibold">{r.count}</Td>
+                      </Tr>
                     ))}
                   </tbody>
-                </table>
+                </Table>
               )}
               {data.can.manage && (
-                <p className="actions">
-                  <Link href="/it/equipment/new" className="button-link">
+                <ButtonGroup>
+                  <ButtonLink href="/it/equipment/new">
                     {t("nav.new")}
-                  </Link>
+                  </ButtonLink>
                   {session.user.modules.some((m) => m.code === "ACH") && hasCapability(session.user, "purchase.create") && (
-                    <Link href="/procurement/new" className="button-link secondary">
+                    <ButtonLink href="/procurement/new" variant="secondary">
                       {t("overview.purchase")}
-                    </Link>
+                    </ButtonLink>
                   )}
-                </p>
+                </ButtonGroup>
               )}
-            </section>
-          </div>
+            </Card>
+          </CardGrid>
         </div>
       )}
     </>
   );
 }
 
-function Kpi({ label, value, hint, href, tone }: { label: string; value: number | string; hint?: string; href: string; tone?: string }) {
+function Kpi({ label, value, hint, href, tone }: { label: string; value: number | string; hint?: string; href: string; tone?: "danger" }) {
   return (
-    <section className="card" aria-label={label}>
-      <p className="muted small">{label}</p>
-      <p className={`kpi${tone === "danger" ? " alert-text" : ""}`}>
-        <Link href={href}>{value}</Link>
-      </p>
-      {hint && <p className="muted small">{hint}</p>}
-    </section>
+    <StatCard label={label} value={<TextLink href={href} className={tone === "danger" ? "text-danger" : undefined}>{value}</TextLink>}>
+      {hint && <p className="text-sm text-muted">{hint}</p>}
+    </StatCard>
   );
 }

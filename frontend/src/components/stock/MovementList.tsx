@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/auth";
 import { MOVEMENT_TYPES, stockApi, type Movement, type Warehouse } from "@/lib/stock";
+import { Alert, Badge, Button, ButtonGroup, Field, FilterBar, FormGrid, Input, PageTitle, SectionTitle, Select, Table, Td, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { StockNav } from "./StockNav";
 import { WarehouseSelect } from "./WarehouseSelect";
@@ -43,7 +44,7 @@ export function MovementList() {
       .catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, warehouseId, type, from, to, reload, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
 
   // Type inconnu de cette version de l'interface : on affiche son code.
   const typeLabel = (code: string) => (t.has(`types.${code}` as "types.RECEPTION") ? t(`types.${code}` as "types.RECEPTION") : code);
@@ -78,105 +79,103 @@ export function MovementList() {
   return (
     <>
       <StockNav user={ctx.user} />
-      <h1>{t("movements.title")}</h1>
+      <PageTitle>{t("movements.title")}</PageTitle>
 
-      <div className="filters">
-        <label>
+      <FilterBar>
+        <Field>
           {t("warehouse")}
           <WarehouseSelect id="wh" warehouses={warehouses} value={warehouseId} onChange={setWarehouseId} allowAll />
-        </label>
-        <label>
+        </Field>
+        <Field>
           {t("movements.type")}
-          <select value={type} onChange={(e) => setType(e.target.value)}>
+          <Select value={type} onChange={(e) => setType(e.target.value)}>
             <option value="">{t("movements.allTypes")}</option>
             {MOVEMENT_TYPES.map((m) => (
               <option key={m} value={m}>{t(`types.${m}`)}</option>
             ))}
-          </select>
-        </label>
-        <label>
+          </Select>
+        </Field>
+        <Field>
           {t("movements.from")}
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </label>
-        <label>
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </Field>
+        <Field>
           {t("movements.to")}
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-        </label>
-      </div>
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </Field>
+      </FilterBar>
 
-      {error && <p role="alert" className="form-error">{error}</p>}
+      {error && <Alert role="alert" tone="danger">{error}</Alert>}
 
       {reversing && (
-        <form className="card form-grid" onSubmit={onReverse}>
-          <h2>{t("movements.reverseTitle", { id: reversing.id })}</h2>
-          <p className="muted">
+        <FormGrid card onSubmit={onReverse}>
+          <SectionTitle>{t("movements.reverseTitle", { id: reversing.id })}</SectionTitle>
+          <p className="text-muted">
             {typeLabel(reversing.movement_type)} · {reversing.product.name} · {format.number(reversing.quantity, "quantity")} {reversing.product.unit_code}
           </p>
-          <label>
+          <Field>
             {t("movements.reverseReason")}
-            <input required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
-          </label>
-          <div className="actions">
-            <button type="submit" disabled={pending || reason.trim().length < 3}>{t("movements.reverseConfirm")}</button>
-            <button type="button" className="secondary" onClick={() => setReversing(null)}>{t("cancel")}</button>
-          </div>
-        </form>
+            <Input required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+          <ButtonGroup>
+            <Button type="submit" disabled={pending || reason.trim().length < 3}>{t("movements.reverseConfirm")}</Button>
+            <Button type="button" variant="secondary" onClick={() => setReversing(null)}>{t("cancel")}</Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("movements.empty")}</p>
+        <p className="text-muted">{t("movements.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("movements.date")}</th>
-                <th>{t("movements.type")}</th>
-                <th>{t("product")}</th>
-                <th>{t("lot")}</th>
-                <th className="num">{t("quantity")}</th>
-                <th>{t("warehouse")}</th>
-                <th>{t("movements.by")}</th>
-                <th>{t("reason")}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((m) => (
-                <tr key={m.id} className={m.reversed_by_id ? "inactive" : undefined}>
-                  <td>{format.dateTime(new Date(m.occurred_at), "withTime")}</td>
-                  <td>
-                    {typeLabel(m.movement_type)}
-                    {m.reversed_by_id && <span className="badge warn">{t("movements.reversed")}</span>}
-                  </td>
-                  <td>
-                    {m.product.name}
-                    <div className="muted small">{m.product.code}</div>
-                  </td>
-                  <td>{m.lot.lot_number === "SANS-LOT" ? t("noLot") : m.lot.lot_number}</td>
-                  <td className={`num ${m.direction > 0 ? "in" : "out"}`}>
-                    {m.direction > 0 ? "+" : "−"}
-                    {format.number(m.quantity, "quantity")} <span className="muted small">{m.product.unit_code}</span>
-                  </td>
-                  <td>{m.warehouse.code}</td>
-                  <td>{m.performed_by.full_name}</td>
-                  <td className="small">{m.reason ?? "—"}</td>
-                  <td>
-                    {canReverse(m) && (
-                      <button type="button" className="secondary small" onClick={() => { setReason(""); setReversing(m); }}>
-                        {t("movements.reverse")}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("movements.date")}</Th>
+              <Th>{t("movements.type")}</Th>
+              <Th>{t("product")}</Th>
+              <Th>{t("lot")}</Th>
+              <Th align="right">{t("quantity")}</Th>
+              <Th>{t("warehouse")}</Th>
+              <Th>{t("movements.by")}</Th>
+              <Th>{t("reason")}</Th>
+              <Th />
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((m) => (
+              <Tr key={m.id} dimmed={!!m.reversed_by_id}>
+                <Td>{format.dateTime(new Date(m.occurred_at), "withTime")}</Td>
+                <Td>
+                  {typeLabel(m.movement_type)}
+                  {m.reversed_by_id && <Badge tone="warn">{t("movements.reversed")}</Badge>}
+                </Td>
+                <Td>
+                  {m.product.name}
+                  <div className="text-xs text-muted">{m.product.code}</div>
+                </Td>
+                <Td>{m.lot.lot_number === "SANS-LOT" ? t("noLot") : m.lot.lot_number}</Td>
+                <Td align="right" className={m.direction > 0 ? "text-success" : "text-danger"}>
+                  {m.direction > 0 ? "+" : "−"}
+                  {format.number(m.quantity, "quantity")} <span className="text-xs text-muted">{m.product.unit_code}</span>
+                </Td>
+                <Td>{m.warehouse.code}</Td>
+                <Td>{m.performed_by.full_name}</Td>
+                <Td className="text-xs">{m.reason ?? "—"}</Td>
+                <Td>
+                  {canReverse(m) && (
+                    <Button type="button" variant="secondary" size="sm" onClick={() => { setReason(""); setReversing(m); }}>
+                      {t("movements.reverse")}
+                    </Button>
+                  )}
+                </Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
-      {cursor && <button type="button" className="secondary" onClick={loadMore}>{t("loadMore")}</button>}
+      {cursor && <Button type="button" variant="secondary" onClick={loadMore}>{t("loadMore")}</Button>}
     </>
   );
 }

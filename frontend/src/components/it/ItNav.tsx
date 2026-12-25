@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { Profile } from "@/lib/auth";
 import type { Criticality, Expiry } from "@/lib/it";
-import { Badge, ModuleNav } from "../common/ui";
+import { Badge, ModuleNav, type Tone } from "../ui";
 import { hasCapability } from "../useSession";
 
 export type ItTab = "overview" | "equipment" | "licenses" | "contracts" | "mine" | "new" | null;
@@ -36,7 +36,7 @@ export function ExpiryBadge({ expiry }: { expiry: Expiry }) {
   return <Badge tone={expiry === "expired" ? "danger" : expiry === "soon" ? "warn" : "ok"}>{t(expiry)}</Badge>;
 }
 
-const criticalityTone: Record<Criticality, string | undefined> = { BASSE: undefined, NORMALE: undefined, HAUTE: "warn", CRITIQUE: "danger" };
+const criticalityTone: Record<Criticality, Tone | undefined> = { BASSE: undefined, NORMALE: undefined, HAUTE: "warn", CRITIQUE: "danger" };
 
 export function CriticalityBadge({ value }: { value: Criticality }) {
   const t = useTranslations("It.criticality");

@@ -19,7 +19,7 @@ export function QrCode({ value, label, size = 160 }: { value: string; label: str
   return (
     // eslint-disable-next-line @next/next/no-img-element -- SVG généré localement, sans optimisation d'image
     <img
-      className="qr"
+      className="rounded-sm bg-white"
       width={size}
       height={size}
       alt={label}

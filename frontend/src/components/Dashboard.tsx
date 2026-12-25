@@ -7,10 +7,19 @@ import { biApi, type Indicator } from "@/lib/bi";
 import { COUNT_LIMIT, SHORTCUTS, TASKS } from "@/lib/home";
 import { IndicatorCard } from "./bi/IndicatorCard";
 import { Icon } from "./shell/Icon";
+import { Card, CardGrid, cn, PageTitle, SectionTitle, TextLink } from "./ui";
 import { hasCapability, useSession } from "./useSession";
 
 /** Indicateurs repris du module Tableaux de bord sur l'accueil. */
 const HOME_INDICATORS = ["stock_availability", "stockout", "expiring_value", "request_satisfaction", "fleet_availability", "maintenance_rate"];
+
+const taskCard =
+  "grid h-full grid-cols-[auto_1fr] grid-rows-[auto_auto_1fr] items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface p-3 shadow-card transition " +
+  "hover:border-accent hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-4";
+
+const shortcut =
+  "inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium transition-colors " +
+  "hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&>svg]:text-accent";
 
 type TaskState = { key: string; count: number; more: boolean };
 
@@ -59,42 +68,42 @@ export function Dashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctx?.token, ctx?.locale, showKpis]);
 
-  if (!ctx || !user) return <p className="muted">{t("loading")}</p>;
+  if (!ctx || !user) return <p className="text-muted">{t("loading")}</p>;
 
   const pending = (tasks ?? []).filter((s) => s.count > 0);
 
   return (
-    <div className="home">
-      <header className="page-head">
-        <p className="eyebrow">{format.dateTime(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-        <h1>{t("welcome", { name: user.full_name })}</h1>
-        <p className="muted">{user.organization ? t("intro", { org: user.organization.name }) : t("introNoOrg")}</p>
+    <div className="space-y-8">
+      <header className="space-y-1">
+        <p className="text-xs font-semibold tracking-wider text-accent uppercase">{format.dateTime(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+        <PageTitle className="sm:text-3xl">{t("welcome", { name: user.full_name })}</PageTitle>
+        <p className="text-muted">{user.organization ? t("intro", { org: user.organization.name }) : t("introNoOrg")}</p>
       </header>
 
       {visibleTasks.length > 0 && (
-        <section aria-labelledby="home-tasks">
-          <h2 id="home-tasks" className="section-title">{t("tasks.title")}</h2>
+        <section aria-labelledby="home-tasks" className="space-y-3">
+          <SectionTitle id="home-tasks">{t("tasks.title")}</SectionTitle>
           {tasks === null ? (
-            <p className="muted">{t("tasks.loading")}</p>
+            <p className="text-muted">{t("tasks.loading")}</p>
           ) : pending.length === 0 ? (
-            <div className="card empty-state">
-              <span className="empty-icon"><Icon name="check" size={22} /></span>
+            <Card as="div" className="flex items-center gap-3 space-y-0">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-success"><Icon name="check" size={22} /></span>
               <div>
-                <p className="strong">{t("tasks.none")}</p>
-                <p className="small muted">{t("tasks.noneHint")}</p>
+                <p className="font-semibold">{t("tasks.none")}</p>
+                <p className="text-sm text-muted">{t("tasks.noneHint")}</p>
               </div>
-            </div>
+            </Card>
           ) : (
-            <ul className="task-grid">
+            <ul className="grid grid-cols-1 gap-3 min-[24rem]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
               {pending.map((s) => {
                 const d = TASKS.find((x) => x.key === s.key)!;
                 return (
                   <li key={s.key}>
-                    <Link href={d.href} className={`task-card${d.tone ? ` ${d.tone}` : ""}`}>
-                      <span className="task-icon"><Icon name={d.icon} size={22} /></span>
-                      <span className="task-count">{s.more ? `${COUNT_LIMIT}+` : s.count}</span>
-                      <span className="task-label">{t(`tasks.items.${s.key}` as "tasks.items.stockAlerts", { count: s.count })}</span>
-                      <span className="task-go small">{t("tasks.open")} <Icon name="arrow" size={16} /></span>
+                    <Link href={d.href} className={taskCard}>
+                      <span className={cn("grid size-10 place-items-center rounded-lg", d.tone === "danger" ? "bg-danger/10 text-danger" : "bg-accent-soft text-accent")}><Icon name={d.icon} size={22} /></span>
+                      <span className="text-2xl leading-none font-bold tabular-nums sm:text-3xl">{s.more ? `${COUNT_LIMIT}+` : s.count}</span>
+                      <span className="col-span-2 font-medium">{t(`tasks.items.${s.key}` as "tasks.items.stockAlerts", { count: s.count })}</span>
+                      <span className="col-span-2 inline-flex items-center gap-1 self-end text-sm text-accent">{t("tasks.open")} <Icon name="arrow" size={16} /></span>
                     </Link>
                   </li>
                 );
@@ -105,12 +114,12 @@ export function Dashboard() {
       )}
 
       {shortcuts.length > 0 && (
-        <section aria-labelledby="home-shortcuts">
-          <h2 id="home-shortcuts" className="section-title">{t("shortcuts.title")}</h2>
-          <ul className="shortcut-list">
+        <section aria-labelledby="home-shortcuts" className="space-y-3">
+          <SectionTitle id="home-shortcuts">{t("shortcuts.title")}</SectionTitle>
+          <ul className="flex flex-wrap gap-2">
             {shortcuts.map((s) => (
               <li key={s.key}>
-                <Link href={s.href} className="shortcut">
+                <Link href={s.href} className={shortcut}>
                   <Icon name={s.icon} size={18} />
                   <span>{t(`shortcuts.items.${s.key}` as "shortcuts.items.newRequest")}</span>
                 </Link>
@@ -121,29 +130,29 @@ export function Dashboard() {
       )}
 
       {showKpis && (
-        <section aria-labelledby="home-kpis">
-          <div className="section-head">
-            <h2 id="home-kpis" className="section-title">{t("kpis.title")}</h2>
-            <Link href="/reports" className="small">{t("kpis.more")} →</Link>
+        <section aria-labelledby="home-kpis" className="space-y-3">
+          <div className="flex items-baseline justify-between gap-4">
+            <SectionTitle id="home-kpis">{t("kpis.title")}</SectionTitle>
+            <TextLink href="/reports" className="text-sm">{t("kpis.more")} →</TextLink>
           </div>
           {indicators === null ? (
-            <p className="muted">{t("kpis.loading")}</p>
+            <p className="text-muted">{t("kpis.loading")}</p>
           ) : indicators.length === 0 ? (
-            <p className="muted">{t("kpis.empty")}</p>
+            <p className="text-muted">{t("kpis.empty")}</p>
           ) : (
-            <div className="grid kpis">
+            <CardGrid dense>
               {indicators.map((i) => (
                 <IndicatorCard key={i.code} indicator={i} compact />
               ))}
-            </div>
+            </CardGrid>
           )}
         </section>
       )}
 
       {visibleTasks.length === 0 && shortcuts.length === 0 && !showKpis && (
-        <div className="card empty-state">
+        <Card as="div">
           <p>{user.roles.length === 0 ? t("noRole") : t("nothing")}</p>
-        </div>
+        </Card>
       )}
     </div>
   );

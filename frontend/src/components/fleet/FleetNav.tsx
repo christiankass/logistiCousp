@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { Profile } from "@/lib/auth";
 import type { MissionStatus, VehicleStatus } from "@/lib/fleet";
-import { Badge, ModuleNav } from "../common/ui";
+import { Badge, ModuleNav, type Tone } from "../ui";
 import { hasCapability } from "../useSession";
 
 export type FleetTab = "all" | "to_plan" | "mine" | "driving" | "in_progress" | "vehicles" | "drivers" | "new" | null;
@@ -30,8 +30,8 @@ export function FleetNav({ user, current }: { user: Profile; current: FleetTab }
   );
 }
 
-const missionTone: Partial<Record<MissionStatus, string>> = { DEMANDEE: "warn", PLANIFIEE: "ok", EN_COURS: "warn", TERMINEE: "ok", CLOTUREE: "ok", REJETEE: "danger", ANNULEE: "danger" };
-const vehicleTone: Partial<Record<VehicleStatus, string>> = { DISPONIBLE: "ok", EN_MISSION: "warn", EN_MAINTENANCE: "warn", IMMOBILISE: "danger", REFORME: "danger" };
+const missionTone: Partial<Record<MissionStatus, Tone>> = { DEMANDEE: "warn", PLANIFIEE: "ok", EN_COURS: "warn", TERMINEE: "ok", CLOTUREE: "ok", REJETEE: "danger", ANNULEE: "danger" };
+const vehicleTone: Partial<Record<VehicleStatus, Tone>> = { DISPONIBLE: "ok", EN_MISSION: "warn", EN_MAINTENANCE: "warn", IMMOBILISE: "danger", REFORME: "danger" };
 
 export function MissionBadge({ status }: { status: MissionStatus }) {
   const t = useTranslations("Fleet.missionStatus");

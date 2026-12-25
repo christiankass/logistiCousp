@@ -2,9 +2,29 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { parseNumber, procurementApi, type DeliveryLine, type PurchaseOrderDetail as Detail } from "@/lib/procurement";
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonGroup,
+  Card,
+  Facts,
+  Field,
+  Fieldset,
+  FormGrid,
+  Input,
+  Legend,
+  List,
+  PageTitle,
+  SectionTitle,
+  Table,
+  Td,
+  TextLink,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { ProcurementNav } from "./ProcurementNav";
 import { Fact } from "./PurchaseRequestDetail";
@@ -27,7 +47,7 @@ export function PurchaseOrderDetail({ id }: { id: number }) {
     procurementApi.order(ctx, id).then(setDetail).catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const run: Run = async (action) => {
@@ -51,7 +71,7 @@ export function PurchaseOrderDetail({ id }: { id: number }) {
     return (
       <>
         <ProcurementNav user={session.user} current={null} />
-        {error ? <p role="alert" className="form-error">{error}</p> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alert role="alert" tone="danger">{error}</Alert> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -65,14 +85,14 @@ export function PurchaseOrderDetail({ id }: { id: number }) {
     <>
       <ProcurementNav user={session.user} current={null} />
       <p>
-        <Link href="/procurement/orders">← {t("po.back")}</Link>
+        <TextLink href="/procurement/orders">← {t("po.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.number} <PurchaseOrderBadge status={d.status} />
-      </h1>
+      </PageTitle>
 
-      <div className="card">
-        <dl className="facts">
+      <Card as="div">
+        <Facts>
           <Fact label={t("po.supplier")}>{d.supplier.name}</Fact>
           <Fact label={t("po.warehouse")}>
             {d.delivery_warehouse.code} – {d.delivery_warehouse.name}
@@ -81,87 +101,85 @@ export function PurchaseOrderDetail({ id }: { id: number }) {
           <Fact label={t("po.expected")}>{date(d.expected_date)}</Fact>
           {d.purchase_request && (
             <Fact label={t("po.request")}>
-              <Link href={`/procurement/${d.purchase_request.id}`}>{d.purchase_request.number}</Link>
+              <TextLink href={`/procurement/${d.purchase_request.id}`}>{d.purchase_request.number}</TextLink>
             </Fact>
           )}
           <Fact label={t("po.createdBy")}>{d.created_by.full_name}</Fact>
           {d.validated_by && <Fact label={t("po.validatedBy")}>{d.validated_by.full_name}</Fact>}
           {d.sent_at && <Fact label={t("po.sentAt")}>{date(d.sent_at)}</Fact>}
           {d.status_reason && <Fact label={t("po.reason")}>{d.status_reason}</Fact>}
-        </dl>
-      </div>
+        </Facts>
+      </Card>
 
       {notice && (
-        <p className="form-ok" role="status">
+        <Alert tone="success" role="status">
           {notice}
-        </p>
+        </Alert>
       )}
       {error && (
-        <p role="alert" className="form-error">
+        <Alert role="alert" tone="danger">
           {error}
-        </p>
+        </Alert>
       )}
 
       <OrderActions detail={d} ctx={session} run={run} pending={pending} />
 
-      <h2>{t("detail.items")}</h2>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{t("detail.product")}</th>
-              <th className="num">{t("po.ordered")}</th>
-              <th className="num">{t("po.received")}</th>
-              <th className="num">{t("po.remaining")}</th>
-              <th className="num">{t("detail.unitPrice")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {d.items.map((i) => (
-              <tr key={i.id}>
-                <td>
-                  <strong>{i.product.name}</strong>
-                  <div className="muted small">
-                    {i.product.code} · {i.product.unit_code}
-                  </div>
-                </td>
-                <td className="num">{qty(i.qty_ordered)}</td>
-                <td className="num">{qty(i.qty_received)}</td>
-                <td className="num">{qty(i.qty_remaining)}</td>
-                <td className="num">{money(i.unit_price)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <SectionTitle>{t("detail.items")}</SectionTitle>
+      <Table>
+        <thead>
+          <Tr>
+            <Th>{t("detail.product")}</Th>
+            <Th align="right">{t("po.ordered")}</Th>
+            <Th align="right">{t("po.received")}</Th>
+            <Th align="right">{t("po.remaining")}</Th>
+            <Th align="right">{t("detail.unitPrice")}</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          {d.items.map((i) => (
+            <Tr key={i.id}>
+              <Td>
+                <strong>{i.product.name}</strong>
+                <div className="text-xs text-muted">
+                  {i.product.code} · {i.product.unit_code}
+                </div>
+              </Td>
+              <Td align="right">{qty(i.qty_ordered)}</Td>
+              <Td align="right">{qty(i.qty_received)}</Td>
+              <Td align="right">{qty(i.qty_remaining)}</Td>
+              <Td align="right">{money(i.unit_price)}</Td>
+            </Tr>
+          ))}
+        </tbody>
+      </Table>
 
       {d.can.receive && <ReceiptForm detail={d} ctx={session} run={run} pending={pending} />}
 
-      <h2>{t("po.deliveries")}</h2>
+      <SectionTitle>{t("po.deliveries")}</SectionTitle>
       {d.deliveries.length === 0 ? (
-        <p className="muted">{t("po.noDelivery")}</p>
+        <p className="text-muted">{t("po.noDelivery")}</p>
       ) : (
-        <ul>
+        <List>
           {d.deliveries.map((dl) => (
             <li key={dl.id}>
               <strong>{dl.number}</strong> · {format.dateTime(new Date(dl.received_at), "withTime")} · {t("detail.by", { name: dl.received_by_name })}
               {dl.supplier_delivery_note && ` · ${t("po.noteIs", { note: dl.supplier_delivery_note })}`}
-              <ul>
+              <List>
                 {dl.lines.map((l, n) => (
-                  <li key={n} className="small">
+                  <li key={n} className="text-sm">
                     {t("po.deliveredLine", {
                       product: l.product_code,
                       qty: qty(l.quantity),
                       lot: l.lot_number === "SANS-LOT" ? t("po.noLot") : l.lot_number,
                     })}
-                    {l.lot_status === "QUARANTAINE" && <span className="badge warn">{t("po.quarantine")}</span>}
+                    {l.lot_status === "QUARANTAINE" && <Badge tone="warn">{t("po.quarantine")}</Badge>}
                     {l.qty_rejected > 0 && ` · ${t("po.rejectedLine", { qty: qty(l.qty_rejected), reason: l.rejection_reason ?? "" })}`}
                   </li>
                 ))}
-              </ul>
+              </List>
             </li>
           ))}
-        </ul>
+        </List>
       )}
     </>
   );
@@ -176,57 +194,56 @@ function OrderActions({ detail: d, ctx, run, pending }: ActionProps) {
   if (!d.can.validate && !d.can.send && !d.can.cancel && !d.can.close) return null;
 
   return (
-    <section className="card actions-card">
-      <h2>{t("actions.title")}</h2>
+    <Card>
+      <SectionTitle>{t("actions.title")}</SectionTitle>
       {d.can.validate && (
-        <div className="form-grid">
-          <p className="muted wide">{t("po.validateIntro")}</p>
-          <label className="wide">
+        <FormGrid as="div">
+          <p className="col-span-full text-muted">{t("po.validateIntro")}</p>
+          <Field className="col-span-full">
             {t("decide.comment")}
-            <input value={comment} onChange={(e) => setComment(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="button" disabled={pending} onClick={() => run(() => procurementApi.approveOrder(ctx, d.id, "APPROUVE", comment.trim() || undefined))}>
+            <Input value={comment} onChange={(e) => setComment(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="button" disabled={pending} onClick={() => run(() => procurementApi.approveOrder(ctx, d.id, "APPROUVE", comment.trim() || undefined))}>
               {t("po.validate")}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="secondary"
+              variant="secondary"
               disabled={pending || comment.trim().length < 3}
               onClick={() => run(() => procurementApi.approveOrder(ctx, d.id, "REJETE", comment.trim()))}
             >
               {t("decide.reject")}
-            </button>
-          </div>
-        </div>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
       {d.can.send && (
-        <div className="actions">
-          <button type="button" disabled={pending} onClick={() => run(() => procurementApi.sendOrder(ctx, d.id))}>
+        <ButtonGroup>
+          <Button type="button" disabled={pending} onClick={() => run(() => procurementApi.sendOrder(ctx, d.id))}>
             {t("po.send")}
-          </button>
-        </div>
+          </Button>
+        </ButtonGroup>
       )}
       {(d.can.cancel || d.can.close) && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => (d.can.cancel ? procurementApi.cancelOrder(ctx, d.id, reason.trim()) : procurementApi.closeOrder(ctx, d.id, reason.trim())));
           }}
         >
-          <label className="wide">
+          <Field className="col-span-full">
             {d.can.cancel ? t("actions.cancelReason") : t("po.closeReason")}
-            <input required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" className="secondary" disabled={pending || reason.trim().length < 3}>
+            <Input required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" variant="secondary" disabled={pending || reason.trim().length < 3}>
               {d.can.cancel ? t("po.cancel") : t("po.close")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -247,8 +264,8 @@ function ReceiptForm({ detail: d, ctx, run, pending }: ActionProps) {
   const set = (itemId: number, patch: Partial<Entry>) => setEntries((all) => ({ ...all, [itemId]: { ...all[itemId], ...patch } }));
 
   return (
-    <form
-      className="card form-grid"
+    <FormGrid
+      card
       onSubmit={async (e) => {
         e.preventDefault();
         const lines: DeliveryLine[] = open
@@ -266,55 +283,55 @@ function ReceiptForm({ detail: d, ctx, run, pending }: ActionProps) {
         if (ok) setNote("");
       }}
     >
-      <h2 className="wide">{t("receipt.title")}</h2>
-      <p className="muted wide">{t("receipt.intro")}</p>
-      <label className="wide">
+      <SectionTitle className="col-span-full">{t("receipt.title")}</SectionTitle>
+      <p className="col-span-full text-muted">{t("receipt.intro")}</p>
+      <Field className="col-span-full">
         {t("receipt.note")}
-        <input value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
+        <Input value={note} onChange={(e) => setNote(e.target.value)} />
+      </Field>
       {open.map((i) => {
         const e = entries[i.id];
         const rejected = e.rejected.trim() !== "" && parseNumber(e.rejected) > 0;
         return (
-          <fieldset key={i.id} className="line wide">
-            <legend>
-              {i.product.name} <span className="muted small">({t("receipt.remaining", { qty: i.qty_remaining })})</span>
-            </legend>
-            <label>
+          <Fieldset key={i.id} layout="line">
+            <Legend>
+              {i.product.name} <span className="text-sm text-muted">({t("receipt.remaining", { qty: i.qty_remaining })})</span>
+            </Legend>
+            <Field className="basis-40">
               {t("receipt.accepted")}
-              <input inputMode="decimal" aria-label={`${t("receipt.accepted")} ${i.product.code}`} value={e.qty} onChange={(ev) => set(i.id, { qty: ev.target.value })} />
-            </label>
-            <label>
+              <Input inputMode="decimal" aria-label={`${t("receipt.accepted")} ${i.product.code}`} value={e.qty} onChange={(ev) => set(i.id, { qty: ev.target.value })} />
+            </Field>
+            <Field className="basis-40">
               {t("receipt.rejected")}
-              <input inputMode="decimal" aria-label={`${t("receipt.rejected")} ${i.product.code}`} value={e.rejected} onChange={(ev) => set(i.id, { rejected: ev.target.value })} />
-            </label>
+              <Input inputMode="decimal" aria-label={`${t("receipt.rejected")} ${i.product.code}`} value={e.rejected} onChange={(ev) => set(i.id, { rejected: ev.target.value })} />
+            </Field>
             {rejected && (
-              <label className="grow">
+              <Field className="grow basis-64">
                 {t("receipt.rejectionReason")}
-                <input required minLength={3} value={e.reason} onChange={(ev) => set(i.id, { reason: ev.target.value })} />
-              </label>
+                <Input required minLength={3} value={e.reason} onChange={(ev) => set(i.id, { reason: ev.target.value })} />
+              </Field>
             )}
             {i.product.is_lot_tracked && (
               <>
-                <label>
+                <Field className="basis-40">
                   {t("receipt.lot")}
-                  <input required aria-label={`${t("receipt.lot")} ${i.product.code}`} value={e.lot} onChange={(ev) => set(i.id, { lot: ev.target.value })} />
-                </label>
-                <label>
+                  <Input required aria-label={`${t("receipt.lot")} ${i.product.code}`} value={e.lot} onChange={(ev) => set(i.id, { lot: ev.target.value })} />
+                </Field>
+                <Field className="basis-40">
                   {t("receipt.expiry")}
-                  <input type="date" required={i.product.is_perishable} value={e.expiry} onChange={(ev) => set(i.id, { expiry: ev.target.value })} />
-                </label>
+                  <Input type="date" required={i.product.is_perishable} value={e.expiry} onChange={(ev) => set(i.id, { expiry: ev.target.value })} />
+                </Field>
               </>
             )}
-            {i.product.requires_qc && <p className="muted small">{t("receipt.qc")}</p>}
-          </fieldset>
+            {i.product.requires_qc && <p className="text-sm text-muted">{t("receipt.qc")}</p>}
+          </Fieldset>
         );
       })}
-      <div className="actions wide">
-        <button type="submit" disabled={pending}>
+      <ButtonGroup className="col-span-full">
+        <Button type="submit" disabled={pending}>
           {t("receipt.submit")}
-        </button>
-      </div>
-    </form>
+        </Button>
+      </ButtonGroup>
+    </FormGrid>
   );
 }

@@ -2,11 +2,11 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { parseNumber } from "@/lib/procurement";
 import { transferApi, type TransferDetail as Detail } from "@/lib/stockops";
-import { Alerts, Badge, Fact, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import { Alerts, Badge, Button, ButtonGroup, Card, Fact, Facts, Field, Input, PageTitle, Table, Td, TextLink, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { StockNav } from "./StockNav";
 import { TransferBadge } from "./TransferList";
@@ -33,13 +33,13 @@ export function TransferDetail({ id }: { id: number }) {
     transferApi.get(ctx, id).then(load).catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   if (detail === null) {
     return (
       <>
         <StockNav user={session.user} />
-        {error ? <Alerts error={error} /> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alerts error={error} /> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -70,116 +70,114 @@ export function TransferDetail({ id }: { id: number }) {
     <>
       <StockNav user={session.user} />
       <p>
-        <Link href="/stock/transfers">← {t("transfers.back")}</Link>
+        <TextLink href="/stock/transfers">← {t("transfers.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.number} <TransferBadge status={d.status} /> {d.late && <Badge tone="danger">{t("transfers.lateBadge")}</Badge>}
-      </h1>
-      <div className="card">
-        <dl className="facts">
+      </PageTitle>
+      <Card as="div">
+        <Facts>
           <Fact label={t("transfers.from")}>{d.source.organization_code} · {d.source.code} – {d.source.name}</Fact>
           <Fact label={t("transfers.to")}>{d.destination.organization_code} · {d.destination.code} – {d.destination.name}</Fact>
           <Fact label={t("transfers.createdBy")}>{d.created_by}</Fact>
           {d.validated_by && <Fact label={t("transfers.validatedBy")}>{d.validated_by}</Fact>}
-          <Fact label={t("transfers.shipped")}>{when(d.shipped_at)}{d.shipped_by && <div className="small muted">{d.shipped_by}</div>}</Fact>
-          <Fact label={t("transfers.received")}>{when(d.received_at)}{d.received_by && <div className="small muted">{d.received_by}</div>}</Fact>
-        </dl>
-        {d.notes && <p className="small">{d.notes}</p>}
-        {d.status_reason && <p className="small"><strong>{t("reason")}</strong> {d.status_reason}</p>}
-      </div>
+          <Fact label={t("transfers.shipped")}>{when(d.shipped_at)}{d.shipped_by && <div className="text-sm text-muted">{d.shipped_by}</div>}</Fact>
+          <Fact label={t("transfers.received")}>{when(d.received_at)}{d.received_by && <div className="text-sm text-muted">{d.received_by}</div>}</Fact>
+        </Facts>
+        {d.notes && <p className="text-sm">{d.notes}</p>}
+        {d.status_reason && <p className="text-sm"><strong>{t("reason")}</strong> {d.status_reason}</p>}
+      </Card>
       <Alerts error={error} notice={notice} />
 
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{t("product")}</th>
-              <th>{t("lot")}</th>
-              <th className="num">{t("transfers.qtyShipped")}</th>
-              <th className="num">{t("transfers.qtyReceived")}</th>
-              <th>{t("transfers.discrepancy")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {d.lines.map((l) => (
-              <tr key={l.id}>
-                <td>
-                  {l.product.code}
-                  <div className="small muted">{l.product.name}</div>
-                </td>
-                <td>
-                  {l.lot_number}
-                  {l.expiry_date && <div className="small muted">{format.dateTime(toDate(l.expiry_date), "short")}</div>}
-                </td>
-                <td className="num">{qty(l.qty_shipped)} {l.product.unit_code}</td>
-                <td className="num">
-                  {d.can.receive ? (
-                    <input inputMode="decimal" aria-label={t("transfers.receivedOf", { product: l.product.code, lot: l.lot_number })} value={received[l.id]?.qty ?? ""}
-                      onChange={(e) => setReceived((x) => ({ ...x, [l.id]: { ...x[l.id], qty: e.target.value } }))} />
-                  ) : l.qty_received === null ? "—" : (
-                    <span className={l.qty_received !== l.qty_shipped ? "alert-text" : undefined}>{qty(l.qty_received)}</span>
-                  )}
-                </td>
-                <td>
-                  {d.can.receive ? (
-                    gap(l.id, l.qty_shipped) !== 0 && (
-                      <input aria-label={t("transfers.reasonOf", { product: l.product.code, lot: l.lot_number })} required value={received[l.id]?.reason ?? ""}
-                        placeholder={t("transfers.reasonPlaceholder")} onChange={(e) => setReceived((x) => ({ ...x, [l.id]: { ...x[l.id], reason: e.target.value } }))} />
-                    )
-                  ) : (l.discrepancy_reason ?? "")}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table>
+        <thead>
+          <Tr>
+            <Th>{t("product")}</Th>
+            <Th>{t("lot")}</Th>
+            <Th align="right">{t("transfers.qtyShipped")}</Th>
+            <Th align="right">{t("transfers.qtyReceived")}</Th>
+            <Th>{t("transfers.discrepancy")}</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          {d.lines.map((l) => (
+            <Tr key={l.id}>
+              <Td>
+                {l.product.code}
+                <div className="text-xs text-muted">{l.product.name}</div>
+              </Td>
+              <Td>
+                {l.lot_number}
+                {l.expiry_date && <div className="text-xs text-muted">{format.dateTime(toDate(l.expiry_date), "short")}</div>}
+              </Td>
+              <Td align="right">{qty(l.qty_shipped)} {l.product.unit_code}</Td>
+              <Td align="right">
+                {d.can.receive ? (
+                  <Input className="ml-auto w-24 text-right" inputMode="decimal" aria-label={t("transfers.receivedOf", { product: l.product.code, lot: l.lot_number })} value={received[l.id]?.qty ?? ""}
+                    onChange={(e) => setReceived((x) => ({ ...x, [l.id]: { ...x[l.id], qty: e.target.value } }))} />
+                ) : l.qty_received === null ? "—" : (
+                  <span className={l.qty_received !== l.qty_shipped ? "text-danger" : undefined}>{qty(l.qty_received)}</span>
+                )}
+              </Td>
+              <Td>
+                {d.can.receive ? (
+                  gap(l.id, l.qty_shipped) !== 0 && (
+                    <Input className="min-w-36" aria-label={t("transfers.reasonOf", { product: l.product.code, lot: l.lot_number })} required value={received[l.id]?.reason ?? ""}
+                      placeholder={t("transfers.reasonPlaceholder")} onChange={(e) => setReceived((x) => ({ ...x, [l.id]: { ...x[l.id], reason: e.target.value } }))} />
+                  )
+                ) : (l.discrepancy_reason ?? "")}
+              </Td>
+            </Tr>
+          ))}
+        </tbody>
+      </Table>
 
-      {d.validation_blocked && <p className="card small">{t("transfers.sod")}</p>}
-      <div className="actions">
+      {d.validation_blocked && <Card as="p" className="text-sm">{t("transfers.sod")}</Card>}
+      <ButtonGroup>
         {d.can.submit && (
-          <button type="button" disabled={pending} onClick={() => void run(() => transferApi.submit(session, d.id), t("transfers.submitted"))}>
+          <Button type="button" disabled={pending} onClick={() => void run(() => transferApi.submit(session, d.id), t("transfers.submitted"))}>
             {t("transfers.submitForValidation")}
-          </button>
+          </Button>
         )}
         {d.can.ship && (
-          <button type="button" disabled={pending} onClick={() => void run(() => transferApi.ship(session, d.id), t("transfers.shippedNotice"))}>
+          <Button type="button" disabled={pending} onClick={() => void run(() => transferApi.ship(session, d.id), t("transfers.shippedNotice"))}>
             {t("transfers.ship")}
-          </button>
+          </Button>
         )}
         {d.can.receive && (
-          <button type="button" disabled={pending} onClick={() => void run(() => transferApi.receive(session, d.id, d.lines.map((l) => ({
+          <Button type="button" disabled={pending} onClick={() => void run(() => transferApi.receive(session, d.id, d.lines.map((l) => ({
             line_id: l.id, qty_received: parseNumber(received[l.id]?.qty || "0"), discrepancy_reason: received[l.id]?.reason || undefined,
           }))), t("transfers.receivedNotice"))}>
             {t("transfers.receive")}
-          </button>
+          </Button>
         )}
-      </div>
+      </ButtonGroup>
       {(d.can.validate || d.can.cancel) && (
-        <section className="card actions-card">
-          <label>
+        <Card>
+          <Field>
             {t("comment")}
-            <input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} />
-          </label>
-          <div className="actions">
+            <Input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} />
+          </Field>
+          <ButtonGroup>
             {d.can.validate && (
               <>
-                <button type="button" disabled={pending} onClick={() => void run(() => transferApi.validate(session, d.id, "APPROUVE", comment || undefined), t("transfers.validated"))}>
+                <Button type="button" disabled={pending} onClick={() => void run(() => transferApi.validate(session, d.id, "APPROUVE", comment || undefined), t("transfers.validated"))}>
                   {t("transfers.approve")}
-                </button>
-                <button type="button" className="secondary" disabled={pending || comment.trim().length < 3}
+                </Button>
+                <Button type="button" variant="secondary" disabled={pending || comment.trim().length < 3}
                   onClick={() => void run(() => transferApi.validate(session, d.id, "REJETE", comment), t("transfers.rejected"))}>
                   {t("transfers.reject")}
-                </button>
+                </Button>
               </>
             )}
             {d.can.cancel && (
-              <button type="button" className="danger" disabled={pending || comment.trim().length < 3}
+              <Button type="button" variant="danger" disabled={pending || comment.trim().length < 3}
                 onClick={() => void run(() => transferApi.cancel(session, d.id, comment), t("transfers.cancelled"))}>
                 {t("transfers.cancel")}
-              </button>
+              </Button>
             )}
-          </div>
-        </section>
+          </ButtonGroup>
+        </Card>
       )}
     </>
   );

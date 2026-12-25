@@ -2,13 +2,32 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import type { AssetCondition } from "@/lib/assets";
 import { ApiError } from "@/lib/auth";
 import { itApi, type EquipmentDetail as Detail, type ItOptions } from "@/lib/it";
+import { toDate } from "@/lib/date";
 import { AssetBadge } from "../assets/AssetNav";
 import { QrCode } from "../assets/QrLabel";
-import { Alerts, Badge, Fact, toDate } from "../common/ui";
+import {
+  Alerts,
+  Badge,
+  Button,
+  ButtonGroup,
+  ButtonLink,
+  Card,
+  CardGrid,
+  Fact,
+  Facts,
+  Field,
+  FormGrid,
+  Input,
+  List,
+  PageTitle,
+  SectionTitle,
+  Select,
+  SubTitle,
+  TextLink,
+} from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { CriticalityBadge, ItNav } from "./ItNav";
 
@@ -33,7 +52,7 @@ export function EquipmentDetail({ id }: { id: number }) {
     itApi.options(ctx).then(setOptions).catch(() => undefined);
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const run: Run = async (action, message) => {
@@ -57,7 +76,7 @@ export function EquipmentDetail({ id }: { id: number }) {
     return (
       <>
         <ItNav user={session.user} current={null} />
-        {error ? <Alerts error={error} /> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alerts error={error} /> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -71,20 +90,20 @@ export function EquipmentDetail({ id }: { id: number }) {
     <>
       <ItNav user={session.user} current={null} />
       <p>
-        <Link href="/it/equipment">← {t("detail.back")}</Link>
+        <TextLink href="/it/equipment">← {t("detail.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.hostname ?? d.designation} <AssetBadge status={d.status} /> <CriticalityBadge value={d.criticality} />
-      </h1>
-      <p className="muted">
+      </PageTitle>
+      <p className="text-muted">
         {t(`type.${d.it_type}`)} · {d.designation} · {d.inventory_number}
       </p>
 
-      <div className="stack">
-      <div className="grid">
-        <section className="card">
-          <h2>{t("detail.technical")}</h2>
-          <dl className="facts">
+      <div className="space-y-6">
+      <CardGrid>
+        <Card>
+          <SectionTitle>{t("detail.technical")}</SectionTitle>
+          <Facts>
             <Fact label={t("form.hostname")}>{d.hostname ?? "—"}</Fact>
             <Fact label={t("form.ip")}>{d.ip_address ?? "—"}</Fact>
             {d.mac_address && <Fact label={t("form.mac")}>{d.mac_address}</Fact>}
@@ -100,31 +119,31 @@ export function EquipmentDetail({ id }: { id: number }) {
             {d.rack_location && <Fact label={t("form.rack")}>{d.rack_location}</Fact>}
             {d.location_detail && <Fact label={t("form.location")}>{d.location_detail}</Fact>}
             {d.department && <Fact label={t("form.department")}>{d.department.name}</Fact>}
-          </dl>
-          {d.notes && <p className="small">{d.notes}</p>}
-          <p className="actions">
+          </Facts>
+          {d.notes && <p className="text-sm">{d.notes}</p>}
+          <ButtonGroup>
             {d.can.edit && (
-              <Link href={`/it/equipment/${d.id}/edit`} className="button-link secondary">
+              <ButtonLink href={`/it/equipment/${d.id}/edit`} variant="secondary">
                 {t("detail.edit")}
-              </Link>
+              </ButtonLink>
             )}
             {d.can.report && (
-              <Link href={`/maintenance/new?asset=${d.id}`} className="button-link secondary">
+              <ButtonLink href={`/maintenance/new?asset=${d.id}`} variant="secondary">
                 {t("detail.reportFault")}
-              </Link>
+              </ButtonLink>
             )}
-          </p>
-        </section>
+          </ButtonGroup>
+        </Card>
 
-        <section className="card">
-          <h2>{t("detail.acquisition")}</h2>
-          <dl className="facts">
+        <Card>
+          <SectionTitle>{t("detail.acquisition")}</SectionTitle>
+          <Facts>
             <Fact label={t("form.purchaseOrder")}>
               {d.purchase_order ? (
-                <Link href={`/procurement/orders/${d.purchase_order.id}`}>
+                <TextLink href={`/procurement/orders/${d.purchase_order.id}`}>
                   {d.purchase_order.number}
                   {d.purchase_order.supplier && ` – ${d.purchase_order.supplier}`}
-                </Link>
+                </TextLink>
               ) : (
                 "—"
               )}
@@ -138,123 +157,123 @@ export function EquipmentDetail({ id }: { id: number }) {
               {date(d.warranty_end)} {warrantyOver && <Badge tone="danger">{t("expiry.expired")}</Badge>}
             </Fact>
             <Fact label={t("form.condition")}>{ta(`condition.${d.condition}`)}</Fact>
-          </dl>
-          <div className="asset-label">
+          </Facts>
+          <div className="flex items-center gap-3">
             <QrCode value={d.qr_payload} label={ta("detail.qrAlt", { number: d.inventory_number })} size={96} />
-            <p className="small">
+            <p className="text-sm">
               {t("detail.assetSheet")}{" "}
-              <Link href={`/assets/${d.id}`}>{d.inventory_number}</Link>
+              <TextLink href={`/assets/${d.id}`}>{d.inventory_number}</TextLink>
             </p>
           </div>
-        </section>
+        </Card>
 
-        <section className="card">
-          <h2>{t("detail.assignment")}</h2>
+        <Card>
+          <SectionTitle>{t("detail.assignment")}</SectionTitle>
           {d.current_assignment ? (
             <p>
               <strong>{[d.current_assignment.assignee?.full_name, d.current_assignment.department?.name].filter(Boolean).join(" · ")}</strong>
               <br />
-              <span className="muted small">
+              <span className="text-sm text-muted">
                 {ta("detail.document", { number: d.current_assignment.document_number })} ·{" "}
                 {ta("detail.since", { date: date(d.current_assignment.assigned_at) })}
               </span>
             </p>
           ) : (
-            <p className="muted">{t("detail.notAssigned")}</p>
+            <p className="text-muted">{t("detail.notAssigned")}</p>
           )}
           <Alerts notice={notice} error={error} />
           <Actions detail={d} ctx={session} options={options} run={run} pending={pending} />
-        </section>
-      </div>
+        </Card>
+      </CardGrid>
 
-      <div className="grid">
-        <section className="card">
-          <h2>{t("detail.licenses")}</h2>
+      <CardGrid>
+        <Card>
+          <SectionTitle>{t("detail.licenses")}</SectionTitle>
           {d.licenses.length === 0 ? (
-            <p className="muted">{t("detail.noLicense")}</p>
+            <p className="text-muted">{t("detail.noLicense")}</p>
           ) : (
-            <ul className="history">
+            <List>
               {d.licenses.map((l) => (
                 <li key={l.id}>
-                  <Link href={`/it/licenses/${l.id}`}>
+                  <TextLink href={`/it/licenses/${l.id}`}>
                     <strong>{l.name}</strong>
-                  </Link>
+                  </TextLink>
                   {l.version && ` ${l.version}`}
-                  <div className="muted small">
+                  <div className="text-sm text-muted">
                     {l.number} · {l.valid_to ? t("detail.until", { date: date(l.valid_to) }) : t("expiry.none")}
                   </div>
                 </li>
               ))}
-            </ul>
+            </List>
           )}
           {d.can.manage_licenses && (
-            <p className="small">
-              <Link href="/it/licenses">{t("detail.manageLicenses")}</Link>
+            <p className="text-sm">
+              <TextLink href="/it/licenses">{t("detail.manageLicenses")}</TextLink>
             </p>
           )}
-        </section>
+        </Card>
 
-        <section className="card">
-          <h2>{t("detail.contracts")}</h2>
+        <Card>
+          <SectionTitle>{t("detail.contracts")}</SectionTitle>
           {d.contracts.length === 0 ? (
-            <p className="muted">{t("detail.noContract")}</p>
+            <p className="text-muted">{t("detail.noContract")}</p>
           ) : (
-            <ul className="history">
+            <List>
               {d.contracts.map((c) => (
                 <li key={c.id}>
-                  <Link href={`/it/contracts/${c.id}`}>
+                  <TextLink href={`/it/contracts/${c.id}`}>
                     <strong>{c.title}</strong>
-                  </Link>
-                  <div className="muted small">
+                  </TextLink>
+                  <div className="text-sm text-muted">
                     {t(`contractType.${c.contract_type}`)} · {c.supplier ?? "—"} · {t("detail.until", { date: date(c.end_date) })}
                   </div>
-                  {c.service_level && <div className="small">{c.service_level}</div>}
+                  {c.service_level && <div className="text-sm">{c.service_level}</div>}
                 </li>
               ))}
-            </ul>
+            </List>
           )}
-        </section>
+        </Card>
 
-        <section className="card">
-          <h2>{t("detail.tickets")}</h2>
+        <Card>
+          <SectionTitle>{t("detail.tickets")}</SectionTitle>
           {d.tickets.length === 0 ? (
-            <p className="muted">{t("detail.noTicket")}</p>
+            <p className="text-muted">{t("detail.noTicket")}</p>
           ) : (
-            <ul className="history">
+            <List>
               {d.tickets.map((k) => (
                 <li key={k.id}>
-                  <Link href={`/maintenance/${k.id}`}>
+                  <TextLink href={`/maintenance/${k.id}`}>
                     <strong>{k.number}</strong>
-                  </Link>{" "}
+                  </TextLink>{" "}
                   <Badge>{tm(`status.${k.status}`)}</Badge>
-                  <div className="small">{k.description}</div>
-                  <div className="muted small">
+                  <div className="text-sm">{k.description}</div>
+                  <div className="text-sm text-muted">
                     {format.dateTime(new Date(k.created_at), "short")}
                     {k.technician && ` · ${k.technician}`}
                   </div>
                 </li>
               ))}
-            </ul>
+            </List>
           )}
-        </section>
-      </div>
+        </Card>
+      </CardGrid>
 
       </div>
 
-      <h2>{t("detail.history")}</h2>
+      <SectionTitle>{t("detail.history")}</SectionTitle>
       {d.assignments.length === 0 ? (
-        <p className="muted">{t("detail.neverAssigned")}</p>
+        <p className="text-muted">{t("detail.neverAssigned")}</p>
       ) : (
-        <ul className="history">
+        <List>
           {d.assignments.map((a) => (
             <li key={a.id}>
               <strong>{a.document_number}</strong> · {[a.assignee?.full_name, a.department?.name].filter(Boolean).join(" · ")} ·{" "}
               {ta("detail.since", { date: date(a.assigned_at) })}
               {a.returned_at && ` · ${ta("detail.returned", { date: date(a.returned_at), condition: a.return_condition ? ta(`condition.${a.return_condition}`) : "—" })}`}
-              <div className="muted small">{ta("detail.by", { name: a.assigned_by })}</div>
+              <div className="text-sm text-muted">{ta("detail.by", { name: a.assigned_by })}</div>
             </li>
           ))}
-        </ul>
+        </List>
       )}
     </>
   );
@@ -276,8 +295,7 @@ function Actions({ detail: d, ctx, options, run, pending }: ActionProps) {
 
   if (d.can.assign) {
     return (
-      <form
-        className="form-grid"
+      <FormGrid
         onSubmit={(e) => {
           e.preventDefault();
           void run(
@@ -286,70 +304,69 @@ function Actions({ detail: d, ctx, options, run, pending }: ActionProps) {
           );
         }}
       >
-        <h3 className="wide">{t("detail.assign")}</h3>
-        <label>
+        <SubTitle className="col-span-full">{t("detail.assign")}</SubTitle>
+        <Field>
           {t("detail.agent")}
-          <select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+          <Select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
             <option value="">{ta("actions.nobody")}</option>
             {users.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.full_name}
               </option>
             ))}
-          </select>
-        </label>
-        <label>
+          </Select>
+        </Field>
+        <Field>
           {t("form.department")}
-          <select value={department} onChange={(e) => setDepartment(e.target.value)}>
+          <Select value={department} onChange={(e) => setDepartment(e.target.value)}>
             <option value="">{ta("actions.nobody")}</option>
             {departments.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.code} – {x.name}
               </option>
             ))}
-          </select>
-        </label>
-        <label className="wide">
+          </Select>
+        </Field>
+        <Field className="col-span-full">
           {ta("actions.note")}
-          <input value={note} onChange={(e) => setNote(e.target.value)} />
-        </label>
-        <div className="actions wide">
-          <button type="submit" disabled={pending || (!assignee && !department)}>
+          <Input value={note} onChange={(e) => setNote(e.target.value)} />
+        </Field>
+        <ButtonGroup className="col-span-full">
+          <Button type="submit" disabled={pending || (!assignee && !department)}>
             {ta("actions.confirmAssign")}
-          </button>
-        </div>
-      </form>
+          </Button>
+        </ButtonGroup>
+      </FormGrid>
     );
   }
 
   return (
-    <form
-      className="form-grid"
+    <FormGrid
       onSubmit={(e) => {
         e.preventDefault();
         void run(() => itApi.returnEquipment(ctx, d.id, condition, note.trim() || undefined), () => t("detail.returnedDone"));
       }}
     >
-      <h3 className="wide">{ta("actions.return")}</h3>
-      <label>
+      <SubTitle className="col-span-full">{ta("actions.return")}</SubTitle>
+      <Field>
         {ta("actions.returnCondition")}
-        <select value={condition} onChange={(e) => setCondition(e.target.value as AssetCondition)}>
+        <Select value={condition} onChange={(e) => setCondition(e.target.value as AssetCondition)}>
           {(options?.conditions ?? ["BON"]).map((x) => (
             <option key={x} value={x}>
               {ta(`condition.${x}`)}
             </option>
           ))}
-        </select>
-      </label>
-      <label>
+        </Select>
+      </Field>
+      <Field>
         {ta("actions.note")}
-        <input value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
-      <div className="actions wide">
-        <button type="submit" disabled={pending}>
+        <Input value={note} onChange={(e) => setNote(e.target.value)} />
+      </Field>
+      <ButtonGroup className="col-span-full">
+        <Button type="submit" disabled={pending}>
           {ta("actions.confirmReturn")}
-        </button>
-      </div>
-    </form>
+        </Button>
+      </ButtonGroup>
+    </FormGrid>
   );
 }

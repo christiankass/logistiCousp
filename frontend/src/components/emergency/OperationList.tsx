@@ -2,10 +2,9 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { OPERATION_STATUSES, emergencyApi, type OperationSummary } from "@/lib/emergency";
-import { Alerts } from "../common/ui";
+import { Alerts, Card, CardGrid, Field, FilterBar, PageTitle, SectionTitle, Select, TextLink } from "../ui";
 import { useSession } from "../useSession";
 import { EmergencyNav, OperationBadge } from "./EmergencyNav";
 
@@ -26,17 +25,17 @@ export function OperationList() {
       .catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, status, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
 
   return (
     <>
       <EmergencyNav user={ctx.user} current="operations" />
-      <h1>{t("list.title")}</h1>
-      <p className="muted">{t("list.intro")}</p>
-      <div className="filters">
-        <label>
+      <PageTitle>{t("list.title")}</PageTitle>
+      <p className="text-muted">{t("list.intro")}</p>
+      <FilterBar>
+        <Field>
           {t("list.statusFilter")}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="OPEN">{t("list.open")}</option>
             <option value="">{t("list.allStatuses")}</option>
             {OPERATION_STATUSES.map((s) => (
@@ -44,35 +43,35 @@ export function OperationList() {
                 {t(`status.${s}`)}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </Field>
+      </FilterBar>
       <Alerts error={error} />
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("list.empty")}</p>
+        <p className="text-muted">{t("list.empty")}</p>
       ) : (
-        <div className="grid">
+        <CardGrid>
           {rows.map((o) => (
-            <section key={o.id} className="card">
-              <h2>
-                <Link href={`/emergencies/${o.id}`}>{o.code}</Link> <OperationBadge status={o.status} />
-              </h2>
+            <Card key={o.id}>
+              <SectionTitle>
+                <TextLink href={`/emergencies/${o.id}`}>{o.code}</TextLink> <OperationBadge status={o.status} />
+              </SectionTitle>
               <p>
                 <strong>{o.name}</strong>
               </p>
-              <p className="muted small">
+              <p className="text-sm text-muted">
                 {t(`hazard.${o.hazard}`)} · {o.province.name} · {t("list.since", { date: format.dateTime(new Date(o.started_at), "short") })}
               </p>
-              <p className="small">
+              <p className="text-sm">
                 {t("list.coordinator", { name: o.coordinator.full_name })}
                 <br />
                 {t("list.counts", { requests: o.requests_count, deployed: o.deployed_count })}
               </p>
-            </section>
+            </Card>
           ))}
-        </div>
+        </CardGrid>
       )}
     </>
   );
