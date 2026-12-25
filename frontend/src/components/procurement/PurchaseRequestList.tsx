@@ -2,9 +2,9 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { PURCHASE_REQUEST_STATUSES, procurementApi, type PurchaseRequestSummary, type PurchaseRequestView } from "@/lib/procurement";
+import { Alert, Button, Field, FilterBar, Input, PageTitle, Select, Table, Td, TextLink, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { ProcurementNav } from "./ProcurementNav";
 import { PurchaseRequestBadge } from "./StatusBadges";
@@ -35,7 +35,7 @@ export function PurchaseRequestList({ view }: { view: PurchaseRequestView }) {
     return () => clearTimeout(timer);
   }, [ctx, view, status, q, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   async function loadMore() {
@@ -48,83 +48,81 @@ export function PurchaseRequestList({ view }: { view: PurchaseRequestView }) {
   return (
     <>
       <ProcurementNav user={session.user} current={view === "all" ? "requests" : view} />
-      <h1>{t(`requestViews.${view}`)}</h1>
-      <p className="muted">{t(`requestViewIntro.${view}`)}</p>
+      <PageTitle>{t(`requestViews.${view}`)}</PageTitle>
+      <p className="text-muted">{t(`requestViewIntro.${view}`)}</p>
 
-      <div className="filters">
-        <label>
+      <FilterBar>
+        <Field>
           {t("list.search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchRequests")} />
-        </label>
-        <label>
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchRequests")} />
+        </Field>
+        <Field>
           {t("list.statusFilter")}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">{t("list.allStatuses")}</option>
             {PURCHASE_REQUEST_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {t(`requestStatus.${s}`)}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </Field>
+      </FilterBar>
 
       {error && (
-        <p role="alert" className="form-error">
+        <Alert role="alert" tone="danger">
           {error}
-        </p>
+        </Alert>
       )}
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("list.empty")}</p>
+        <p className="text-muted">{t("list.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("list.number")}</th>
-                <th>{t("list.origin")}</th>
-                <th>{t("list.createdBy")}</th>
-                <th className="num">{t("list.lines")}</th>
-                <th className="num">{t("list.quotations")}</th>
-                <th className="num">{t("list.estimated")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <Link href={`/procurement/${r.id}`}>
-                      <strong>{r.number}</strong>
-                    </Link>
-                    <div>
-                      <PurchaseRequestBadge status={r.status} />
-                    </div>
-                  </td>
-                  <td>
-                    {r.origin_request ? (
-                      <Link href={`/requests/${r.origin_request.id}`}>{t("list.fromRequest", { number: r.origin_request.number })}</Link>
-                    ) : (
-                      (r.department?.name ?? t("list.direct"))
-                    )}
-                    <div className="muted small">{r.organization.code}</div>
-                  </td>
-                  <td>{r.created_by.full_name}</td>
-                  <td className="num">{r.items_count}</td>
-                  <td className="num">{r.quotations_count}</td>
-                  <td className="num">{format.number(r.estimated_amount, { style: "currency", currency: r.currency })}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("list.number")}</Th>
+              <Th>{t("list.origin")}</Th>
+              <Th>{t("list.createdBy")}</Th>
+              <Th align="right">{t("list.lines")}</Th>
+              <Th align="right">{t("list.quotations")}</Th>
+              <Th align="right">{t("list.estimated")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <Tr key={r.id}>
+                <Td>
+                  <TextLink href={`/procurement/${r.id}`}>
+                    <strong>{r.number}</strong>
+                  </TextLink>
+                  <div>
+                    <PurchaseRequestBadge status={r.status} />
+                  </div>
+                </Td>
+                <Td>
+                  {r.origin_request ? (
+                    <TextLink href={`/requests/${r.origin_request.id}`}>{t("list.fromRequest", { number: r.origin_request.number })}</TextLink>
+                  ) : (
+                    (r.department?.name ?? t("list.direct"))
+                  )}
+                  <div className="text-xs text-muted">{r.organization.code}</div>
+                </Td>
+                <Td>{r.created_by.full_name}</Td>
+                <Td align="right">{r.items_count}</Td>
+                <Td align="right">{r.quotations_count}</Td>
+                <Td align="right">{format.number(r.estimated_amount, { style: "currency", currency: r.currency })}</Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {cursor && (
         <p>
-          <button type="button" className="secondary" onClick={loadMore}>
+          <Button type="button" variant="secondary" onClick={loadMore}>
             {t("list.loadMore")}
-          </button>
+          </Button>
         </p>
       )}
     </>

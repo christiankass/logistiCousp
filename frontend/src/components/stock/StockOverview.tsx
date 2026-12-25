@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import { stockApi, type Balance, type Warehouse } from "@/lib/stock";
+import { Alert, Badge, Checkbox, CheckField, Field, FilterBar, Input, PageTitle, Table, Td, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { StockNav } from "./StockNav";
 import { WarehouseSelect } from "./WarehouseSelect";
@@ -37,94 +38,92 @@ export function StockOverview() {
     return () => clearTimeout(timer);
   }, [ctx, warehouseId, q, byLot, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
 
   const total = (rows ?? []).reduce((sum, r) => sum + r.stock_value, 0);
 
   return (
     <>
       <StockNav user={ctx.user} />
-      <h1>{t("overview.title")}</h1>
-      <p className="muted">{t("overview.intro")}</p>
+      <PageTitle>{t("overview.title")}</PageTitle>
+      <p className="text-muted">{t("overview.intro")}</p>
 
-      <div className="filters">
-        <label>
+      <FilterBar>
+        <Field>
           {t("warehouse")}
           <WarehouseSelect id="wh" warehouses={warehouses} value={warehouseId} onChange={setWarehouseId} allowAll />
-        </label>
-        <label>
+        </Field>
+        <Field>
           {t("search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchPlaceholder")} />
-        </label>
-        <label className="checkbox">
-          <input type="checkbox" checked={byLot} onChange={(e) => setByLot(e.target.checked)} />
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchPlaceholder")} />
+        </Field>
+        <CheckField>
+          <Checkbox checked={byLot} onChange={(e) => setByLot(e.target.checked)} />
           {t("overview.byLot")}
-        </label>
-      </div>
+        </CheckField>
+      </FilterBar>
 
-      {warehouses.length === 0 && rows !== null && <p className="muted">{t("noWarehouse")}</p>}
+      {warehouses.length === 0 && rows !== null && <p className="text-muted">{t("noWarehouse")}</p>}
       {error && (
-        <p role="alert" className="form-error">
+        <Alert role="alert" tone="danger">
           {error}
-        </p>
+        </Alert>
       )}
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("overview.empty")}</p>
+        <p className="text-muted">{t("overview.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("product")}</th>
-                <th>{t("warehouse")}</th>
-                {byLot && <th>{t("lot")}</th>}
-                <th>{byLot ? t("expiry") : t("overview.nextExpiry")}</th>
-                <th className="num">{t("overview.physical")}</th>
-                <th className="num">{t("overview.available")}</th>
-                <th className="num">{t("overview.value")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => {
-                const expiry = byLot ? r.lot?.expiry_date : r.next_expiry;
-                return (
-                  <tr key={`${r.warehouse.id}-${r.product.id}-${r.lot?.id ?? ""}`}>
-                    <td>
-                      <strong>{r.product.name}</strong>
-                      <div className="muted small">{r.product.code}</div>
-                    </td>
-                    <td>{r.warehouse.code}</td>
-                    {byLot && (
-                      <td>
-                        {r.lot?.lot_number === "SANS-LOT" ? t("noLot") : r.lot?.lot_number}
-                        {r.lot && r.lot.status !== "LIBERE" && <span className="badge warn"> {t(`lotStatus.${r.lot.status}` as "lotStatus.LIBERE")}</span>}
-                      </td>
-                    )}
-                    <td>{expiry ? format.dateTime(new Date(`${expiry}T00:00:00`), "short") : "—"}</td>
-                    <td className="num">
-                      {format.number(r.qty_physical, "quantity")} <span className="muted small">{r.product.unit_code}</span>
-                    </td>
-                    <td className="num">
-                      {format.number(r.qty_available, "quantity")}
-                      {r.alert && <span className={`badge ${r.alert === "CRITIQUE" ? "danger" : "warn"}`}>{t(`alert.${r.alert}`)}</span>}
-                    </td>
-                    <td className="num">{format.number(r.stock_value, "usd")}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={byLot ? 6 : 5}>{t("overview.totalValue")}</td>
-                <td className="num">
-                  <strong>{format.number(total, "usd")}</strong>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("product")}</Th>
+              <Th>{t("warehouse")}</Th>
+              {byLot && <Th>{t("lot")}</Th>}
+              <Th>{byLot ? t("expiry") : t("overview.nextExpiry")}</Th>
+              <Th align="right">{t("overview.physical")}</Th>
+              <Th align="right">{t("overview.available")}</Th>
+              <Th align="right">{t("overview.value")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const expiry = byLot ? r.lot?.expiry_date : r.next_expiry;
+              return (
+                <Tr key={`${r.warehouse.id}-${r.product.id}-${r.lot?.id ?? ""}`}>
+                  <Td>
+                    <strong>{r.product.name}</strong>
+                    <div className="text-xs text-muted">{r.product.code}</div>
+                  </Td>
+                  <Td>{r.warehouse.code}</Td>
+                  {byLot && (
+                    <Td>
+                      {r.lot?.lot_number === "SANS-LOT" ? t("noLot") : r.lot?.lot_number}
+                      {r.lot && r.lot.status !== "LIBERE" && <Badge tone="warn"> {t(`lotStatus.${r.lot.status}` as "lotStatus.LIBERE")}</Badge>}
+                    </Td>
+                  )}
+                  <Td>{expiry ? format.dateTime(new Date(`${expiry}T00:00:00`), "short") : "—"}</Td>
+                  <Td align="right">
+                    {format.number(r.qty_physical, "quantity")} <span className="text-xs text-muted">{r.product.unit_code}</span>
+                  </Td>
+                  <Td align="right">
+                    {format.number(r.qty_available, "quantity")}
+                    {r.alert && <Badge className="ml-1.5" tone={r.alert === "CRITIQUE" ? "danger" : "warn"}>{t(`alert.${r.alert}`)}</Badge>}
+                  </Td>
+                  <Td align="right">{format.number(r.stock_value, "usd")}</Td>
+                </Tr>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <Tr>
+              <Td colSpan={byLot ? 6 : 5}>{t("overview.totalValue")}</Td>
+              <Td align="right">
+                <strong>{format.number(total, "usd")}</strong>
+              </Td>
+            </Tr>
+          </tfoot>
+        </Table>
       )}
     </>
   );

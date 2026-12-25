@@ -2,9 +2,9 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { REQUEST_STATUSES, requestsApi, type RequestSummary, type RequestView } from "@/lib/requests";
+import { Alert, Badge, Button, Field, FilterBar, Input, PageTitle, Select, Table, Td, TextLink, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { RequestNav } from "./RequestNav";
 import { StatusBadge } from "./StatusBadge";
@@ -35,7 +35,7 @@ export function RequestList({ view }: { view: RequestView }) {
     return () => clearTimeout(timer);
   }, [ctx, view, status, q, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   async function loadMore() {
@@ -48,80 +48,78 @@ export function RequestList({ view }: { view: RequestView }) {
   return (
     <>
       <RequestNav user={session.user} current={view} />
-      <h1>{t(`nav.${view}`)}</h1>
-      <p className="muted">{t("list.intro")}</p>
+      <PageTitle>{t(`nav.${view}`)}</PageTitle>
+      <p className="text-muted">{t("list.intro")}</p>
 
-      <div className="filters">
-        <label>
+      <FilterBar>
+        <Field>
           {t("list.search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchPlaceholder")} />
-        </label>
-        <label>
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchPlaceholder")} />
+        </Field>
+        <Field>
           {t("list.statusFilter")}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">{t("list.allStatuses")}</option>
             {REQUEST_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {t(`status.${s}`)}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </Field>
+      </FilterBar>
 
       {error && (
-        <p role="alert" className="form-error">
+        <Alert role="alert" tone="danger">
           {error}
-        </p>
+        </Alert>
       )}
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("list.empty")}</p>
+        <p className="text-muted">{t("list.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("list.number")}</th>
-                <th>{t("list.department")}</th>
-                <th>{t("list.requester")}</th>
-                <th>{t("list.neededBy")}</th>
-                <th className="num">{t("list.lines")}</th>
-                <th className="num">{t("list.amount")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <Link href={`/requests/${r.id}`}>
-                      <strong>{r.number}</strong>
-                    </Link>
-                    <div>
-                      <StatusBadge status={r.status} />
-                      {r.priority !== "NORMALE" && <span className="badge warn">{t(`priority.${r.priority}`)}</span>}
-                    </div>
-                  </td>
-                  <td>
-                    {r.department.name}
-                    <div className="muted small">{r.organization.code}</div>
-                  </td>
-                  <td>{r.requester.full_name}</td>
-                  <td>{r.needed_by ? format.dateTime(new Date(`${r.needed_by}T00:00:00`), "short") : "—"}</td>
-                  <td className="num">{r.items_count}</td>
-                  <td className="num">{format.number(r.estimated_amount, "usd")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("list.number")}</Th>
+              <Th>{t("list.department")}</Th>
+              <Th>{t("list.requester")}</Th>
+              <Th>{t("list.neededBy")}</Th>
+              <Th align="right">{t("list.lines")}</Th>
+              <Th align="right">{t("list.amount")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <Tr key={r.id}>
+                <Td>
+                  <TextLink href={`/requests/${r.id}`}>
+                    <strong>{r.number}</strong>
+                  </TextLink>
+                  <div>
+                    <StatusBadge status={r.status} />
+                    {r.priority !== "NORMALE" && <Badge tone="warn">{t(`priority.${r.priority}`)}</Badge>}
+                  </div>
+                </Td>
+                <Td>
+                  {r.department.name}
+                  <div className="text-xs text-muted">{r.organization.code}</div>
+                </Td>
+                <Td>{r.requester.full_name}</Td>
+                <Td>{r.needed_by ? format.dateTime(new Date(`${r.needed_by}T00:00:00`), "short") : "—"}</Td>
+                <Td align="right">{r.items_count}</Td>
+                <Td align="right">{format.number(r.estimated_amount, "usd")}</Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {cursor && (
         <p>
-          <button type="button" className="secondary" onClick={loadMore}>
+          <Button type="button" variant="secondary" onClick={loadMore}>
             {t("list.loadMore")}
-          </button>
+          </Button>
         </p>
       )}
     </>

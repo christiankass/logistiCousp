@@ -4,6 +4,26 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/auth";
 import { stockApi, type Category, type Product, type Unit } from "@/lib/stock";
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonGroup,
+  Checkbox,
+  CheckField,
+  Field,
+  Fieldset,
+  FilterBar,
+  FormGrid,
+  Input,
+  PageTitle,
+  SectionTitle,
+  Select,
+  Table,
+  Td,
+  Th,
+  Tr,
+} from "../ui";
 import { hasCapability, useSession } from "../useSession";
 import { StockNav } from "./StockNav";
 
@@ -66,7 +86,7 @@ export function ProductList() {
     stockApi.units(ctx).then(setUnits).catch(() => undefined);
   }, [ctx, canManage]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
 
   async function loadMore() {
     if (!ctx || !cursor) return;
@@ -115,127 +135,124 @@ export function ProductList() {
   return (
     <>
       <StockNav user={ctx.user} />
-      <h1>{t("products.title")}</h1>
+      <PageTitle>{t("products.title")}</PageTitle>
 
-      <div className="filters">
-        <label>
+      <FilterBar>
+        <Field>
           {t("search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchPlaceholder")} />
-        </label>
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchPlaceholder")} />
+        </Field>
         {canManage && !draft && (
-          <button type="button" onClick={() => { setSaved(null); setDraft({ ...emptyDraft }); }}>
+          <Button type="button" onClick={() => { setSaved(null); setDraft({ ...emptyDraft }); }}>
             {t("products.new")}
-          </button>
+          </Button>
         )}
-      </div>
+      </FilterBar>
 
-      {saved && <p className="form-ok" role="status">{saved}</p>}
-      {error && !draft && <p role="alert" className="form-error">{error}</p>}
+      {saved && <Alert tone="success" role="status">{saved}</Alert>}
+      {error && !draft && <Alert role="alert" tone="danger">{error}</Alert>}
 
       {draft && (
-        <form className="card form-grid" onSubmit={onSubmit}>
-          <h2>{draft.id ? t("products.editTitle", { code: draft.code }) : t("products.new")}</h2>
-          <label>
+        <FormGrid card onSubmit={onSubmit}>
+          <SectionTitle>{draft.id ? t("products.editTitle", { code: draft.code }) : t("products.new")}</SectionTitle>
+          <Field>
             {t("products.code")}
-            <input required value={draft.code} onChange={(e) => set("code", e.target.value)} />
-          </label>
-          <label>
+            <Input required value={draft.code} onChange={(e) => set("code", e.target.value)} />
+          </Field>
+          <Field>
             {t("products.nameFr")}
-            <input required lang="fr" value={draft.name_fr} onChange={(e) => set("name_fr", e.target.value)} />
-          </label>
-          <label>
+            <Input required lang="fr" value={draft.name_fr} onChange={(e) => set("name_fr", e.target.value)} />
+          </Field>
+          <Field>
             {t("products.nameEn")}
-            <input required lang="en" value={draft.name_en} onChange={(e) => set("name_en", e.target.value)} />
-          </label>
-          <label>
+            <Input required lang="en" value={draft.name_en} onChange={(e) => set("name_en", e.target.value)} />
+          </Field>
+          <Field>
             {t("products.category")}
-            <select required value={draft.category_id} onChange={(e) => set("category_id", e.target.value === "" ? "" : Number(e.target.value))}>
+            <Select required value={draft.category_id} onChange={(e) => set("category_id", e.target.value === "" ? "" : Number(e.target.value))}>
               <option value="">—</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("products.unit")}
-            <select required value={draft.unit_code} onChange={(e) => set("unit_code", e.target.value)}>
+            <Select required value={draft.unit_code} onChange={(e) => set("unit_code", e.target.value)}>
               <option value="">—</option>
               {units.map((u) => <option key={u.code} value={u.code}>{u.name} ({u.code})</option>)}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("products.price")}
-            <input inputMode="decimal" value={draft.reference_price} onChange={(e) => set("reference_price", e.target.value)} />
-          </label>
-          <label>
+            <Input inputMode="decimal" value={draft.reference_price} onChange={(e) => set("reference_price", e.target.value)} />
+          </Field>
+          <Field>
             {t("products.minShelfLife")}
-            <input type="number" min={0} value={draft.min_shelf_life_days} onChange={(e) => set("min_shelf_life_days", Number(e.target.value))} />
-          </label>
-          <fieldset className="checks">
+            <Input type="number" min={0} value={draft.min_shelf_life_days} onChange={(e) => set("min_shelf_life_days", Number(e.target.value))} />
+          </Field>
+          <Fieldset layout="checks">
             {(["is_perishable", "is_lot_tracked", "requires_cold_chain", "requires_qc", "is_active"] as const).map((key) => (
-              <label key={key} className="checkbox">
-                <input
-                  type="checkbox"
+              <CheckField key={key}>
+                <Checkbox
                   checked={key === "is_lot_tracked" ? draft.is_lot_tracked || draft.is_perishable : draft[key]}
                   disabled={key === "is_lot_tracked" && draft.is_perishable}
                   onChange={(e) => set(key, e.target.checked)}
                 />
                 {t(`products.flags.${key}`)}
-              </label>
+              </CheckField>
             ))}
-          </fieldset>
-          {error && <p role="alert" className="form-error">{error}</p>}
-          <div className="actions">
-            <button type="submit" disabled={pending}>{pending ? t("saving") : t("save")}</button>
-            <button type="button" className="secondary" onClick={() => { setDraft(null); setError(null); }}>{t("cancel")}</button>
-          </div>
-        </form>
+          </Fieldset>
+          {error && <Alert role="alert" tone="danger">{error}</Alert>}
+          <ButtonGroup>
+            <Button type="submit" disabled={pending}>{pending ? t("saving") : t("save")}</Button>
+            <Button type="button" variant="secondary" onClick={() => { setDraft(null); setError(null); }}>{t("cancel")}</Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {products === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : products.length === 0 ? (
-        <p className="muted">{t("products.empty")}</p>
+        <p className="text-muted">{t("products.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("product")}</th>
-                <th>{t("products.category")}</th>
-                <th>{t("products.unit")}</th>
-                <th className="num">{t("overview.available")}</th>
-                <th className="num">{t("products.price")}</th>
-                {canManage && <th />}
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((p) => (
-                <tr key={p.id} className={p.is_active ? undefined : "inactive"}>
-                  <td>
-                    <strong>{p.name}</strong>
-                    <div className="muted small">
-                      {p.code}
-                      {p.is_perishable && <span className="badge">{t("products.flags.is_perishable")}</span>}
-                      {p.requires_cold_chain && <span className="badge">{t("products.flags.requires_cold_chain")}</span>}
-                      {!p.is_active && <span className="badge warn">{t("products.inactive")}</span>}
-                    </div>
-                  </td>
-                  <td>{p.category.name}</td>
-                  <td>{p.unit.name}</td>
-                  <td className="num">{format.number(p.stock.available, "quantity")}</td>
-                  <td className="num">{p.reference_price === null ? "—" : format.number(p.reference_price, "usd")}</td>
-                  {canManage && (
-                    <td>
-                      <button type="button" className="secondary small" onClick={() => edit(p)}>{t("edit")}</button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("product")}</Th>
+              <Th>{t("products.category")}</Th>
+              <Th>{t("products.unit")}</Th>
+              <Th align="right">{t("overview.available")}</Th>
+              <Th align="right">{t("products.price")}</Th>
+              {canManage && <Th />}
+            </Tr>
+          </thead>
+          <tbody>
+            {products.map((p) => (
+              <Tr key={p.id} dimmed={!p.is_active}>
+                <Td>
+                  <strong>{p.name}</strong>
+                  <div className="text-xs text-muted">
+                    {p.code}
+                    {p.is_perishable && <Badge>{t("products.flags.is_perishable")}</Badge>}
+                    {p.requires_cold_chain && <Badge>{t("products.flags.requires_cold_chain")}</Badge>}
+                    {!p.is_active && <Badge tone="warn">{t("products.inactive")}</Badge>}
+                  </div>
+                </Td>
+                <Td>{p.category.name}</Td>
+                <Td>{p.unit.name}</Td>
+                <Td align="right">{format.number(p.stock.available, "quantity")}</Td>
+                <Td align="right">{p.reference_price === null ? "—" : format.number(p.reference_price, "usd")}</Td>
+                {canManage && (
+                  <Td>
+                    <Button type="button" variant="secondary" size="sm" onClick={() => edit(p)}>{t("edit")}</Button>
+                  </Td>
+                )}
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {cursor && (
-        <button type="button" className="secondary" onClick={loadMore}>{t("loadMore")}</button>
+        <Button type="button" variant="secondary" onClick={loadMore}>{t("loadMore")}</Button>
       )}
     </>
   );

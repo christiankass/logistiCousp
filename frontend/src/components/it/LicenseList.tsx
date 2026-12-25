@@ -2,10 +2,10 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { LICENSE_VIEWS, itApi, type LicenseSummary, type LicenseView } from "@/lib/it";
-import { Alerts, Badge, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import { Alerts, Badge, Button, ButtonLink, Field, FilterBar, Input, PageTitle, Tab, Table, Tabs, Td, TextLink, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { ExpiryBadge, ItNav } from "./ItNav";
 
@@ -37,7 +37,7 @@ export function LicenseList({ view }: { view: LicenseView }) {
     return () => clearTimeout(timer);
   }, [ctx, view, q, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   async function loadMore() {
@@ -50,83 +50,81 @@ export function LicenseList({ view }: { view: LicenseView }) {
   return (
     <>
       <ItNav user={session.user} current="licenses" />
-      <div className="section-head">
-        <h1>{t(`licenses.views.${view}`)}</h1>
+      <div className="flex items-baseline justify-between gap-4">
+        <PageTitle>{t(`licenses.views.${view}`)}</PageTitle>
         {canCreate && (
-          <Link href="/it/licenses/new" className="button-link">
+          <ButtonLink href="/it/licenses/new">
             {t("licenses.new")}
-          </Link>
+          </ButtonLink>
         )}
       </div>
-      <p className="muted">{t("licenses.intro")}</p>
-      <nav className="tabs" aria-label={t("licenses.viewsLabel")}>
+      <p className="text-muted">{t("licenses.intro")}</p>
+      <Tabs aria-label={t("licenses.viewsLabel")}>
         {LICENSE_VIEWS.map((v) => (
-          <Link key={v} href={v === "all" ? "/it/licenses" : `/it/licenses?view=${v}`} aria-current={v === view ? "page" : undefined}>
+          <Tab key={v} href={v === "all" ? "/it/licenses" : `/it/licenses?view=${v}`} aria-current={v === view ? "page" : undefined}>
             {t(`licenses.tabs.${v}`)}
-          </Link>
+          </Tab>
         ))}
-      </nav>
-      <div className="filters">
-        <label>
+      </Tabs>
+      <FilterBar>
+        <Field>
           {t("licenses.search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("licenses.searchPlaceholder")} />
-        </label>
-      </div>
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("licenses.searchPlaceholder")} />
+        </Field>
+      </FilterBar>
       <Alerts error={error} />
       {rows === null ? (
-        !error && <p className="muted">{t("loading")}</p>
+        !error && <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("licenses.empty")}</p>
+        <p className="text-muted">{t("licenses.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("licenses.software")}</th>
-                <th>{t("licenses.type")}</th>
-                <th className="center">{t("licenses.seats")}</th>
-                <th>{t("licenses.validTo")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => {
-                const full = r.seats !== null && r.seats_used >= r.seats;
-                return (
-                  <tr key={r.id}>
-                    <td>
-                      <Link href={`/it/licenses/${r.id}`}>
-                        <strong>{r.name}</strong>
-                      </Link>
-                      {r.version && ` ${r.version}`}
-                      <div className="muted small">
-                        {[r.publisher, r.number, r.supplier?.name].filter(Boolean).join(" · ")}
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("licenses.software")}</Th>
+              <Th>{t("licenses.type")}</Th>
+              <Th align="center">{t("licenses.seats")}</Th>
+              <Th>{t("licenses.validTo")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const full = r.seats !== null && r.seats_used >= r.seats;
+              return (
+                <Tr key={r.id}>
+                  <Td>
+                    <TextLink href={`/it/licenses/${r.id}`}>
+                      <strong>{r.name}</strong>
+                    </TextLink>
+                    {r.version && ` ${r.version}`}
+                    <div className="text-xs text-muted">
+                      {[r.publisher, r.number, r.supplier?.name].filter(Boolean).join(" · ")}
+                    </div>
+                    {!r.is_active && <Badge>{t("licenses.inactive")}</Badge>}
+                  </Td>
+                  <Td>{t(`licenseType.${r.license_type}`)}</Td>
+                  <Td align="center" className="whitespace-nowrap">
+                    {r.seats === null ? t("licenses.unlimited", { used: r.seats_used }) : `${r.seats_used} / ${r.seats}`}
+                    {full && (
+                      <div>
+                        <Badge tone="warn">{t("licenses.full")}</Badge>
                       </div>
-                      {!r.is_active && <Badge>{t("licenses.inactive")}</Badge>}
-                    </td>
-                    <td>{t(`licenseType.${r.license_type}`)}</td>
-                    <td className="center nowrap">
-                      {r.seats === null ? t("licenses.unlimited", { used: r.seats_used }) : `${r.seats_used} / ${r.seats}`}
-                      {full && (
-                        <div>
-                          <Badge tone="warn">{t("licenses.full")}</Badge>
-                        </div>
-                      )}
-                    </td>
-                    <td className="nowrap">
-                      {r.valid_to ? format.dateTime(toDate(r.valid_to), "short") : "—"} <ExpiryBadge expiry={r.expiry} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    )}
+                  </Td>
+                  <Td className="whitespace-nowrap">
+                    {r.valid_to ? format.dateTime(toDate(r.valid_to), "short") : "—"} <ExpiryBadge expiry={r.expiry} />
+                  </Td>
+                </Tr>
+              );
+            })}
+          </tbody>
+        </Table>
       )}
       {cursor && (
         <p>
-          <button type="button" className="secondary" onClick={loadMore}>
+          <Button type="button" variant="secondary" onClick={loadMore}>
             {t("equipment.loadMore")}
-          </button>
+          </Button>
         </p>
       )}
     </>

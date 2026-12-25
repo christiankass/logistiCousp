@@ -2,10 +2,28 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { itApi, type ItOptions, type LicenseDetail as Detail } from "@/lib/it";
-import { Alerts, Badge, Fact, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import {
+  Alerts,
+  Badge,
+  Button,
+  ButtonGroup,
+  ButtonLink,
+  Card,
+  CardGrid,
+  Fact,
+  Facts,
+  Field,
+  FormGrid,
+  List,
+  PageTitle,
+  SectionTitle,
+  Select,
+  SubTitle,
+  TextLink,
+} from "../ui";
 import { useSession } from "../useSession";
 import { ExpiryBadge, ItNav } from "./ItNav";
 
@@ -37,7 +55,7 @@ export function LicenseDetail({ id }: { id: number }) {
       .catch(() => undefined);
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   if (d === null) {
     return (
@@ -46,7 +64,7 @@ export function LicenseDetail({ id }: { id: number }) {
         {error ? (
           <Alerts error={error} />
         ) : (
-          <p className="muted">{t("loading")}</p>
+          <p className="text-muted">{t("loading")}</p>
         )}
       </>
     );
@@ -85,20 +103,20 @@ export function LicenseDetail({ id }: { id: number }) {
     <>
       <ItNav user={session.user} current="licenses" />
       <p>
-        <Link href="/it/licenses">← {t("licenses.back")}</Link>
+        <TextLink href="/it/licenses">← {t("licenses.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.name} {d.version} <ExpiryBadge expiry={d.expiry} />{" "}
         {!d.is_active && <Badge>{t("licenses.inactive")}</Badge>}
-      </h1>
-      <p className="muted">
+      </PageTitle>
+      <p className="text-muted">
         {d.number} · {t(`licenseType.${d.license_type}`)}
       </p>
 
-      <div className="grid">
-        <section className="card">
-          <h2>{t("licenses.facts")}</h2>
-          <dl className="facts">
+      <CardGrid>
+        <Card>
+          <SectionTitle>{t("licenses.facts")}</SectionTitle>
+          <Facts>
             <Fact label={t("licenseForm.publisher")}>{d.publisher ?? "—"}</Fact>
             <Fact label={t("licenses.seats")}>
               {d.seats === null
@@ -117,9 +135,9 @@ export function LicenseDetail({ id }: { id: number }) {
             </Fact>
             <Fact label={t("form.purchaseOrder")}>
               {d.purchase_order ? (
-                <Link href={`/procurement/orders/${d.purchase_order.id}`}>
+                <TextLink href={`/procurement/orders/${d.purchase_order.id}`}>
                   {d.purchase_order.number}
-                </Link>
+                </TextLink>
               ) : (
                 "—"
               )}
@@ -137,40 +155,39 @@ export function LicenseDetail({ id }: { id: number }) {
                 showKey ? (
                   <code>{d.license_key}</code>
                 ) : (
-                  <button
+                  <Button
                     type="button"
-                    className="secondary"
+                    variant="secondary"
                     onClick={() => setShowKey(true)}
                   >
                     {t("licenses.showKey")}
-                  </button>
+                  </Button>
                 )
               ) : d.has_key ? (
-                <span className="muted">{t("licenses.keyHidden")}</span>
+                <span className="text-muted">{t("licenses.keyHidden")}</span>
               ) : (
                 "—"
               )}
             </Fact>
-          </dl>
-          {d.notes && <p className="small">{d.notes}</p>}
+          </Facts>
+          {d.notes && <p className="text-sm">{d.notes}</p>}
           {d.can.edit && (
-            <p className="actions">
-              <Link
+            <ButtonGroup>
+              <ButtonLink
                 href={`/it/licenses/${d.id}/edit`}
-                className="button-link secondary"
+                variant="secondary"
               >
                 {t("detail.edit")}
-              </Link>
-            </p>
+              </ButtonLink>
+            </ButtonGroup>
           )}
-        </section>
+        </Card>
 
-        <section className="card">
-          <h2>{t("licenses.assignTitle")}</h2>
+        <Card>
+          <SectionTitle>{t("licenses.assignTitle")}</SectionTitle>
           <Alerts notice={notice} error={error} />
           {d.can.assign ? (
-            <form
-              className="form-grid"
+            <FormGrid
               onSubmit={(e) => {
                 e.preventDefault();
                 const body =
@@ -183,9 +200,9 @@ export function LicenseDetail({ id }: { id: number }) {
                 );
               }}
             >
-              <label>
+              <Field>
                 {t("licenses.target")}
-                <select
+                <Select
                   value={target}
                   onChange={(e) => {
                     setTarget(e.target.value as "asset" | "user");
@@ -194,13 +211,13 @@ export function LicenseDetail({ id }: { id: number }) {
                 >
                   <option value="asset">{t("licenses.toDevice")}</option>
                   <option value="user">{t("licenses.toPerson")}</option>
-                </select>
-              </label>
-              <label>
+                </Select>
+              </Field>
+              <Field>
                 {target === "asset"
                   ? t("licenses.device")
                   : t("licenses.person")}
-                <select
+                <Select
                   required
                   value={chosen}
                   onChange={(e) => setChosen(e.target.value)}
@@ -217,49 +234,49 @@ export function LicenseDetail({ id }: { id: number }) {
                           {u.full_name}
                         </option>
                       ))}
-                </select>
-              </label>
-              <div className="actions wide">
-                <button type="submit" disabled={pending || !chosen}>
+                </Select>
+              </Field>
+              <ButtonGroup className="col-span-full">
+                <Button type="submit" disabled={pending || !chosen}>
                   {t("licenses.assign")}
-                </button>
-              </div>
-            </form>
+                </Button>
+              </ButtonGroup>
+            </FormGrid>
           ) : (
             d.can.edit && (
-              <p className="muted small">
+              <p className="text-sm text-muted">
                 {d.expiry === "expired"
                   ? t("licenses.renewFirst")
                   : t("licenses.noSeat")}
               </p>
             )
           )}
-          <h3>{t("licenses.current", { n: active.length })}</h3>
+          <SubTitle>{t("licenses.current", { n: active.length })}</SubTitle>
           {active.length === 0 ? (
-            <p className="muted">{t("licenses.noAssignment")}</p>
+            <p className="text-muted">{t("licenses.noAssignment")}</p>
           ) : (
-            <ul className="history">
+            <List>
               {active.map((a) => (
-                <li key={a.id} className="seat-row">
+                <li key={a.id} className="flex items-center justify-between gap-3">
                   <span>
                     {a.asset ? (
-                      <Link href={`/it/equipment/${a.asset.id}`}>
+                      <TextLink href={`/it/equipment/${a.asset.id}`}>
                         <strong>
                           {a.asset.hostname ?? a.asset.inventory_number}
                         </strong>
-                      </Link>
+                      </TextLink>
                     ) : (
                       <strong>{a.user?.full_name}</strong>
                     )}{" "}
-                    <span className="muted small">
+                    <span className="text-sm text-muted">
                       {a.asset ? a.asset.designation : t("licenses.namedUser")}{" "}
                       · {t("licenses.since", { date: date(a.assigned_at) })}
                     </span>
                   </span>
                   {d.can.release && (
-                    <button
+                    <Button
                       type="button"
-                      className="secondary small"
+                      variant="secondary" size="sm"
                       disabled={pending}
                       onClick={() =>
                         run(
@@ -269,14 +286,14 @@ export function LicenseDetail({ id }: { id: number }) {
                       }
                     >
                       {t("licenses.release")}
-                    </button>
+                    </Button>
                   )}
                 </li>
               ))}
-            </ul>
+            </List>
           )}
-        </section>
-      </div>
+        </Card>
+      </CardGrid>
     </>
   );
 }

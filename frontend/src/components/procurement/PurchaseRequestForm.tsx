@@ -12,6 +12,7 @@ import {
   type PurchaseRequestInput,
 } from "@/lib/procurement";
 import { stockApi, type Product } from "@/lib/stock";
+import { Alert, Button, ButtonGroup, Field, Fieldset, FormGrid, Input, Legend, PageTitle, Select } from "../ui";
 import { useSession } from "../useSession";
 import { ProcurementNav } from "./ProcurementNav";
 
@@ -69,7 +70,7 @@ export function PurchaseRequestForm({ id }: { id?: number }) {
     }
   }, [ctx, id, t]);
 
-  if (!ctx || options === null) return <p className="muted">{t("loading")}</p>;
+  if (!ctx || options === null) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const update = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -112,23 +113,23 @@ export function PurchaseRequestForm({ id }: { id?: number }) {
   return (
     <>
       <ProcurementNav user={session.user} current={draft ? null : "new"} />
-      <h1>{draft ? t("form.editTitle", { number: draft.number }) : t("form.newTitle")}</h1>
-      <p className="muted">{t("form.intro")}</p>
-      {draft?.origin_request && <p className="muted">{t("form.fromRequest", { number: draft.origin_request.number })}</p>}
+      <PageTitle>{draft ? t("form.editTitle", { number: draft.number }) : t("form.newTitle")}</PageTitle>
+      <p className="text-muted">{t("form.intro")}</p>
+      {draft?.origin_request && <p className="text-muted">{t("form.fromRequest", { number: draft.origin_request.number })}</p>}
 
       {options.organizations.length === 0 && !draft ? (
-        <p className="muted">{t("form.noOrganization")}</p>
+        <p className="text-muted">{t("form.noOrganization")}</p>
       ) : (
-        <form
-          className="card form-grid"
+        <FormGrid
+          card
           onSubmit={(e: FormEvent<HTMLFormElement>) => {
             e.preventDefault();
             void save(false);
           }}
         >
-          <label>
+          <Field>
             {t("form.organization")}
-            <select required disabled={!!draft} value={orgId} onChange={(e) => {
+            <Select required disabled={!!draft} value={orgId} onChange={(e) => {
               setOrgId(e.target.value === "" ? "" : Number(e.target.value));
               setDepartmentId("");
             }}>
@@ -138,44 +139,44 @@ export function PurchaseRequestForm({ id }: { id?: number }) {
                   {o.code}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("form.department")}
-            <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value === "" ? "" : Number(e.target.value))}>
+            <Select value={departmentId} onChange={(e) => setDepartmentId(e.target.value === "" ? "" : Number(e.target.value))}>
               <option value="">{t("form.noDepartment")}</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("form.budgetLine")}
-            <input value={budgetLine} onChange={(e) => setBudgetLine(e.target.value)} />
-          </label>
-          <label>
+            <Input value={budgetLine} onChange={(e) => setBudgetLine(e.target.value)} />
+          </Field>
+          <Field>
             {t("form.currency")}
-            <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+            <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
               {options.currencies.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
               ))}
-            </select>
-          </label>
-          <label className="wide">
+            </Select>
+          </Field>
+          <Field className="col-span-full">
             {t("form.justification")}
-            <input value={justification} onChange={(e) => setJustification(e.target.value)} placeholder={t("form.justificationPlaceholder")} />
-          </label>
+            <Input value={justification} onChange={(e) => setJustification(e.target.value)} placeholder={t("form.justificationPlaceholder")} />
+          </Field>
 
           {lines.map((line, index) => (
-            <fieldset key={line.key} className="line wide">
-              <legend>{t("form.lineN", { n: index + 1 })}</legend>
-              <label className="grow">
+            <Fieldset key={line.key} layout="line">
+              <Legend>{t("form.lineN", { n: index + 1 })}</Legend>
+              <Field className="grow basis-64">
                 {t("form.product")}
-                <select required value={line.product_id} onChange={(e) => {
+                <Select required value={line.product_id} onChange={(e) => {
                   const pid = e.target.value === "" ? "" : Number(e.target.value);
                   const ref = products.find((p) => p.id === pid)?.reference_price;
                   update(line.key, { product_id: pid, price: line.price || (ref == null ? "" : String(ref)) });
@@ -186,44 +187,44 @@ export function PurchaseRequestForm({ id }: { id?: number }) {
                       {p.name} ({p.code})
                     </option>
                   ))}
-                </select>
-              </label>
-              <label>
+                </Select>
+              </Field>
+              <Field className="basis-40">
                 {t("form.quantity")}
-                <input required inputMode="decimal" value={line.qty} onChange={(e) => update(line.key, { qty: e.target.value })} />
-              </label>
-              <label>
+                <Input required inputMode="decimal" value={line.qty} onChange={(e) => update(line.key, { qty: e.target.value })} />
+              </Field>
+              <Field className="basis-40">
                 {t("form.unitPrice")}
-                <input inputMode="decimal" value={line.price} onChange={(e) => update(line.key, { price: e.target.value })} />
-              </label>
+                <Input inputMode="decimal" value={line.price} onChange={(e) => update(line.key, { price: e.target.value })} />
+              </Field>
               {lines.length > 1 && (
-                <button type="button" className="secondary small" onClick={() => setLines((ls) => ls.filter((l) => l.key !== line.key))}>
+                <Button type="button" variant="secondary" size="sm" onClick={() => setLines((ls) => ls.filter((l) => l.key !== line.key))}>
                   {t("form.removeLine")}
-                </button>
+                </Button>
               )}
-            </fieldset>
+            </Fieldset>
           ))}
 
-          <div className="actions wide">
-            <button type="button" className="secondary" onClick={() => setLines((ls) => [...ls, newLine()])}>
+          <ButtonGroup className="col-span-full">
+            <Button type="button" variant="secondary" onClick={() => setLines((ls) => [...ls, newLine()])}>
               {t("form.addLine")}
-            </button>
-            <span className="muted">{t("form.estimatedTotal", { total: format.number(total, { style: "currency", currency }) })}</span>
-          </div>
+            </Button>
+            <span className="text-muted">{t("form.estimatedTotal", { total: format.number(total, { style: "currency", currency }) })}</span>
+          </ButtonGroup>
           {options.quotation_threshold > 0 && total >= options.quotation_threshold && (
-            <p className="muted wide">{t("form.competitionNotice", { min: options.min_quotations })}</p>
+            <p className="col-span-full text-muted">{t("form.competitionNotice", { min: options.min_quotations })}</p>
           )}
 
-          {error && <p role="alert" className="form-error wide">{error}</p>}
-          <div className="actions wide">
-            <button type="submit" className="secondary" disabled={pending || !ready}>
+          {error && <Alert role="alert" tone="danger" className="col-span-full">{error}</Alert>}
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" variant="secondary" disabled={pending || !ready}>
               {pending ? t("form.saving") : t("form.saveDraft")}
-            </button>
-            <button type="button" disabled={pending || !ready} onClick={() => void save(true)}>
+            </Button>
+            <Button type="button" disabled={pending || !ready} onClick={() => void save(true)}>
               {t("form.saveAndSubmit")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
     </>
   );

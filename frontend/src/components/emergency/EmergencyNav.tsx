@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { Profile } from "@/lib/auth";
 import type { OperationStatus, ShipmentStatus } from "@/lib/emergency";
-import { Badge, ModuleNav } from "../common/ui";
+import { Badge, ModuleNav, type Tone } from "../ui";
 import { hasCapability } from "../useSession";
 
 export type EmergencyTab = "operations" | "shipments" | "new" | null;
@@ -25,8 +25,8 @@ export function EmergencyNav({ user, current }: { user: Profile; current: Emerge
   );
 }
 
-const operationTone: Partial<Record<OperationStatus, string>> = { ACTIVE: "danger", PREPARATION: "warn", DESESCALADE: "warn", CLOTUREE: "ok" };
-const shipmentTone: Partial<Record<ShipmentStatus, string>> = { EN_TRANSIT: "warn", LIVREE: "ok", LIVREE_AVEC_ECART: "warn", PERDUE: "danger" };
+const operationTone: Partial<Record<OperationStatus, Tone>> = { ACTIVE: "danger", PREPARATION: "warn", DESESCALADE: "warn", CLOTUREE: "ok" };
+const shipmentTone: Partial<Record<ShipmentStatus, Tone>> = { EN_TRANSIT: "warn", LIVREE: "ok", LIVREE_AVEC_ECART: "warn", PERDUE: "danger" };
 
 export function OperationBadge({ status }: { status: OperationStatus }) {
   const t = useTranslations("Emergency.status");

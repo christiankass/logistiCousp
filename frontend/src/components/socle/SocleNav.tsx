@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { Profile } from "@/lib/auth";
-import { ModuleNav } from "../common/ui";
+import { ModuleNav } from "../ui";
 import { hasCapability } from "../useSession";
 
 export type SocleTab = "notifications" | "audit" | "workflows" | "users" | "modules" | null;

@@ -2,8 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import type { RequestStatus } from "@/lib/requests";
+import { Badge, type Tone } from "../ui";
 
-const tone: Partial<Record<RequestStatus, string>> = {
+const tone: Partial<Record<RequestStatus, Tone>> = {
   REJETEE: "danger",
   ANNULEE: "danger",
   EN_VALIDATION: "warn",
@@ -16,5 +17,5 @@ const tone: Partial<Record<RequestStatus, string>> = {
 /** Statut d'une demande, traduit (le code reste stable côté API). */
 export function StatusBadge({ status }: { status: RequestStatus }) {
   const t = useTranslations("Requests.status");
-  return <span className={`badge ${tone[status] ?? ""}`.trim()}>{t(status)}</span>;
+  return <Badge tone={tone[status]}>{t(status)}</Badge>;
 }

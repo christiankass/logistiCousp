@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import { moduleApi, type OrgModules } from "@/lib/admin";
-import { Alerts } from "../common/ui";
+import { Alerts, Checkbox, PageTitle, Table, Td, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { SocleNav } from "./SocleNav";
 
@@ -26,7 +26,7 @@ export function ModuleAdmin() {
     moduleApi.list(ctx).then(setOrgs).catch((e: unknown) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const toggle = async (org: OrgModules, code: string, name: string, enabled: boolean) => {
@@ -48,52 +48,49 @@ export function ModuleAdmin() {
   return (
     <>
       <SocleNav user={session.user} current="modules" />
-      <h1>{t("modules.title")}</h1>
-      <p className="muted">{t("modules.intro")}</p>
+      <PageTitle>{t("modules.title")}</PageTitle>
+      <p className="text-muted">{t("modules.intro")}</p>
       <Alerts error={error} notice={notice} />
       {orgs === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("modules.module")}</th>
-                {orgs.map((o) => (
-                  <th key={o.id} className="center" title={o.name}>{o.code}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {modules.map((m) => (
-                <tr key={m.code}>
-                  <td>
-                    {m.name} <span className="muted small">{m.code}</span>
-                    {m.locked && <><br /><span className="muted small">{t("modules.locked")}</span></>}
-                  </td>
-                  {orgs.map((o) => {
-                    const state = o.modules.find((x) => x.code === m.code);
-                    const enabled = state?.enabled ?? false;
-                    return (
-                      <td key={o.id} className="center">
-                        <input
-                          type="checkbox"
-                          aria-label={t("modules.toggle", { module: m.name, org: o.code })}
-                          checked={enabled}
-                          disabled={pending !== null || (m.locked && enabled)}
-                          title={state?.enabled_at ? t("modules.since", { date: format.dateTime(new Date(state.enabled_at), { dateStyle: "short" }) }) : undefined}
-                          onChange={(e) => toggle(o, m.code, m.name, e.target.checked)}
-                        />
-                      </td>
-                    );
-                  })}
-                </tr>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("modules.module")}</Th>
+              {orgs.map((o) => (
+                <Th key={o.id} align="center" title={o.name}>{o.code}</Th>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </Tr>
+          </thead>
+          <tbody>
+            {modules.map((m) => (
+              <Tr key={m.code}>
+                <Td>
+                  {m.name} <span className="text-xs text-muted">{m.code}</span>
+                  {m.locked && <><br /><span className="text-xs text-muted">{t("modules.locked")}</span></>}
+                </Td>
+                {orgs.map((o) => {
+                  const state = o.modules.find((x) => x.code === m.code);
+                  const enabled = state?.enabled ?? false;
+                  return (
+                    <Td key={o.id} align="center">
+                      <Checkbox
+                        aria-label={t("modules.toggle", { module: m.name, org: o.code })}
+                        checked={enabled}
+                        disabled={pending !== null || (m.locked && enabled)}
+                        title={state?.enabled_at ? t("modules.since", { date: format.dateTime(new Date(state.enabled_at), { dateStyle: "short" }) }) : undefined}
+                        onChange={(e) => toggle(o, m.code, m.name, e.target.checked)}
+                      />
+                    </Td>
+                  );
+                })}
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
-      <p className="small muted">{t("modules.hint")}</p>
+      <p className="text-sm text-muted">{t("modules.hint")}</p>
     </>
   );
 }

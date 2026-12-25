@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { tone, type Indicator } from "@/lib/bi";
-import { Badge } from "../common/ui";
+import { Badge, StatCard } from "../ui";
 
 /** Carte d'un indicateur (§5.7) : valeur, appréciation par rapport à la cible, détail. */
 export function IndicatorCard({ indicator: i, compact = false }: { indicator: Indicator; compact?: boolean }) {
@@ -35,17 +35,15 @@ export function IndicatorCard({ indicator: i, compact = false }: { indicator: In
   const quality = tone(i);
 
   return (
-    <section className="card" aria-label={t(`indicator.${i.code}`)}>
-      <p className="small muted">{t(`indicator.${i.code}`)}</p>
-      <p className={i.value === null ? "kpi muted kpi-empty" : "kpi"}>{value()}</p>
+    <StatCard label={t(`indicator.${i.code}`)} value={value()} tone={i.value === null ? "muted" : undefined}>
       {quality && (
         <p>
           <Badge tone={quality}>{t(`tone.${quality}`)}</Badge>
         </p>
       )}
-      <p className="small">{detail()}</p>
-      {target() && <p className="small muted">{target()}</p>}
-      {!compact && <p className="small muted">{t(i.snapshot ? "snapshot" : "period")}</p>}
-    </section>
+      <p className="text-sm">{detail()}</p>
+      {target() && <p className="text-sm text-muted">{target()}</p>}
+      {!compact && <p className="text-sm text-muted">{t(i.snapshot ? "snapshot" : "period")}</p>}
+    </StatCard>
   );
 }

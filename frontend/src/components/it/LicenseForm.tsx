@@ -6,7 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { LICENSE_TYPES, itApi, type ItOptions, type LicenseDetail, type LicenseInput, type LicenseType } from "@/lib/it";
 import { parseNumber } from "@/lib/procurement";
-import { Alerts } from "../common/ui";
+import { Alerts, Button, ButtonGroup, Checkbox, CheckField, Field, FormGrid, Input, PageTitle, Select, Textarea } from "../ui";
 import { useSession } from "../useSession";
 import { ItNav } from "./ItNav";
 
@@ -56,7 +56,7 @@ export function LicenseForm({ id }: { id?: number }) {
     }
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   const orgs = options?.organizations.filter((o) => o.manage) ?? [];
   const orders = options?.purchase_orders.filter((p) => String(p.organization_id) === form.organization_id) ?? [];
@@ -85,108 +85,108 @@ export function LicenseForm({ id }: { id?: number }) {
   }
 
   const input = (key: Text, label: string, type = "text", required = false, wide = false) => (
-    <label className={wide ? "wide" : undefined}>
+    <Field className={wide ? "col-span-full" : undefined}>
       {label}
-      <input type={type} required={required} value={form[key]} onChange={set(key)} />
-    </label>
+      <Input type={type} required={required} value={form[key]} onChange={set(key)} />
+    </Field>
   );
 
   return (
     <>
       <ItNav user={session.user} current="licenses" />
-      <h1>{existing ? t("licenseForm.editTitle", { number: existing.number }) : t("licenseForm.newTitle")}</h1>
-      <p className="muted">{t("licenseForm.intro")}</p>
+      <PageTitle>{existing ? t("licenseForm.editTitle", { number: existing.number }) : t("licenseForm.newTitle")}</PageTitle>
+      <p className="text-muted">{t("licenseForm.intro")}</p>
       <Alerts error={error} />
-      <form
-        className="card form-grid"
+      <FormGrid
+        card
         onSubmit={(e) => {
           e.preventDefault();
           void save();
         }}
       >
         {id === undefined && orgs.length > 1 && (
-          <label>
+          <Field>
             {t("licenseForm.organization")}
-            <select required value={form.organization_id} onChange={set("organization_id")}>
+            <Select required value={form.organization_id} onChange={set("organization_id")}>
               {orgs.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.code}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
         )}
         {input("name", t("licenseForm.name"), "text", true, true)}
         {input("publisher", t("licenseForm.publisher"))}
         {input("version", t("licenseForm.version"))}
-        <label>
+        <Field>
           {t("licenseForm.type")}
-          <select value={form.license_type} onChange={set("license_type")}>
+          <Select value={form.license_type} onChange={set("license_type")}>
             {LICENSE_TYPES.map((x) => (
               <option key={x} value={x}>
                 {t(`licenseType.${x}`)}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
         {input("seats", t("licenseForm.seats"), "number")}
         {input("valid_from", t("licenseForm.validFrom"), "date")}
         {input("valid_to", t("licenseForm.validTo"), "date")}
-        <label className="wide">
+        <Field className="col-span-full">
           {t("licenseForm.key")}
-          <input value={form.license_key} onChange={set("license_key")} autoComplete="off" />
-          <span className="muted small">{t("licenseForm.keyHint")}</span>
-        </label>
-        <label>
+          <Input value={form.license_key} onChange={set("license_key")} autoComplete="off" />
+          <span className="text-sm text-muted">{t("licenseForm.keyHint")}</span>
+        </Field>
+        <Field>
           {t("licenseForm.supplier")}
-          <select value={form.supplier_id} onChange={set("supplier_id")}>
+          <Select value={form.supplier_id} onChange={set("supplier_id")}>
             <option value="">{t("form.none")}</option>
             {options?.suppliers.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
             ))}
-          </select>
-        </label>
-        <label>
+          </Select>
+        </Field>
+        <Field>
           {t("form.purchaseOrder")}
-          <select value={form.purchase_order_id} onChange={set("purchase_order_id")}>
+          <Select value={form.purchase_order_id} onChange={set("purchase_order_id")}>
             <option value="">{t("form.noPurchaseOrder")}</option>
             {orders.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.number} – {p.supplier}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
         {input("cost", t("licenseForm.cost"))}
-        <label>
+        <Field>
           {t("form.currency")}
-          <select value={form.currency} onChange={set("currency")}>
+          <Select value={form.currency} onChange={set("currency")}>
             {(options?.currencies ?? ["USD"]).map((c) => (
               <option key={c}>{c}</option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
         {id !== undefined && (
-          <label className="checkbox">
-            <input type="checkbox" checked={form.is_active} onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))} />{" "}
+          <CheckField>
+            <Checkbox checked={form.is_active} onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))} />{" "}
             {t("licenseForm.active")}
-          </label>
+          </CheckField>
         )}
-        <label className="wide">
+        <Field className="col-span-full">
           {t("form.notes")}
-          <textarea rows={2} value={form.notes} onChange={set("notes")} />
-        </label>
-        <div className="actions wide">
-          <button type="submit" disabled={pending}>
+          <Textarea rows={2} value={form.notes} onChange={set("notes")} />
+        </Field>
+        <ButtonGroup className="col-span-full">
+          <Button type="submit" disabled={pending}>
             {t("form.save")}
-          </button>
-          <button type="button" className="secondary" onClick={() => router.push(id ? `/it/licenses/${id}` : "/it/licenses")}>
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => router.push(id ? `/it/licenses/${id}` : "/it/licenses")}>
             {t("form.cancel")}
-          </button>
-        </div>
-      </form>
+          </Button>
+        </ButtonGroup>
+      </FormGrid>
     </>
   );
 }

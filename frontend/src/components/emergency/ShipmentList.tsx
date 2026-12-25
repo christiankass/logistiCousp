@@ -2,10 +2,11 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { SHIPMENT_STATUSES, emergencyApi, type ShipmentSummary } from "@/lib/emergency";
-import { Alerts, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import { Alerts, Button, Disclosure, Field, FilterBar, FormGrid, Input, PageTitle, Select, Table, Td, TextLink, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { EmergencyNav, ShipmentBadge } from "./EmergencyNav";
 
@@ -32,68 +33,66 @@ export function ShipmentList() {
       .catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, status, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
 
   return (
     <>
       <EmergencyNav user={ctx.user} current="shipments" />
-      <h1>{t("shipments.title")}</h1>
-      <p className="muted">{t("shipments.intro")}</p>
-      <div className="filters">
-        <label>
+      <PageTitle>{t("shipments.title")}</PageTitle>
+      <p className="text-muted">{t("shipments.intro")}</p>
+      <FilterBar>
+        <Field>
           {t("list.statusFilter")}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">{t("list.allStatuses")}</option>
             {SHIPMENT_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {t(`shipmentStatus.${s}`)}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </Field>
+      </FilterBar>
       <Alerts error={error} />
       {canCreate && <NewShipment />}
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("shipments.empty")}</p>
+        <p className="text-muted">{t("shipments.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("shipments.number")}</th>
-                <th>{t("shipments.status")}</th>
-                <th>{t("shipments.request")}</th>
-                <th>{t("shipments.destination")}</th>
-                <th>{t("shipments.transport")}</th>
-                <th>{t("shipments.lastLocation")}</th>
-                <th>{t("shipments.dispatched")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((s) => (
-                <tr key={s.id}>
-                  <td>
-                    <Link href={`/shipments/${s.id}`}>{s.number}</Link>
-                    {s.operation && <div className="small muted">{s.operation.code}</div>}
-                  </td>
-                  <td>
-                    <ShipmentBadge status={s.status} />
-                  </td>
-                  <td>
-                    <Link href={`/requests/${s.request.id}`}>{s.request.number}</Link>
-                  </td>
-                  <td>{s.destination.name}</td>
-                  <td>{s.mission ? `${s.mission.number}${s.mission.plate_number ? ` · ${s.mission.plate_number}` : ""}` : (s.carrier ?? "—")}</td>
-                  <td>{s.last_location ?? "—"}</td>
-                  <td>{s.dispatched_at ? format.dateTime(toDate(s.dispatched_at), "withTime") : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("shipments.number")}</Th>
+              <Th>{t("shipments.status")}</Th>
+              <Th>{t("shipments.request")}</Th>
+              <Th>{t("shipments.destination")}</Th>
+              <Th>{t("shipments.transport")}</Th>
+              <Th>{t("shipments.lastLocation")}</Th>
+              <Th>{t("shipments.dispatched")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((s) => (
+              <Tr key={s.id}>
+                <Td>
+                  <TextLink href={`/shipments/${s.id}`}>{s.number}</TextLink>
+                  {s.operation && <div className="text-xs text-muted">{s.operation.code}</div>}
+                </Td>
+                <Td>
+                  <ShipmentBadge status={s.status} />
+                </Td>
+                <Td>
+                  <TextLink href={`/requests/${s.request.id}`}>{s.request.number}</TextLink>
+                </Td>
+                <Td>{s.destination.name}</Td>
+                <Td>{s.mission ? `${s.mission.number}${s.mission.plate_number ? ` · ${s.mission.plate_number}` : ""}` : (s.carrier ?? "—")}</Td>
+                <Td>{s.last_location ?? "—"}</Td>
+                <Td>{s.dispatched_at ? format.dateTime(toDate(s.dispatched_at), "withTime") : "—"}</Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
     </>
   );
@@ -139,16 +138,15 @@ function NewShipment() {
   };
 
   return (
-    <details className="card">
-      <summary>{t("create")}</summary>
+    <Disclosure title={t("create")}>
       {candidates.requests.length === 0 ? (
-        <p className="muted">{t("noCandidates")}</p>
+        <p className="text-muted">{t("noCandidates")}</p>
       ) : (
-        <form onSubmit={submit} className="form-grid">
+        <FormGrid onSubmit={submit}>
           <Alerts error={error} />
-          <label>
+          <Field>
             {t("request")}
-            <select required value={requestId} onChange={(e) => setRequestId(e.target.value)}>
+            <Select required value={requestId} onChange={(e) => setRequestId(e.target.value)}>
               <option value="">{t("choose")}</option>
               {candidates.requests.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -156,11 +154,11 @@ function NewShipment() {
                   {r.operation_code ? ` · ${r.operation_code}` : ""}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("mission")}
-            <select value={missionId} onChange={(e) => setMissionId(e.target.value)}>
+            <Select value={missionId} onChange={(e) => setMissionId(e.target.value)}>
               <option value="">{t("noMission")}</option>
               {candidates.missions.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -168,24 +166,24 @@ function NewShipment() {
                   {m.plate_number ? ` · ${m.plate_number}` : ""}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
           {!missionId && (
-            <label>
+            <Field>
               {t("carrier")}
-              <input value={carrier} onChange={(e) => setCarrier(e.target.value)} required maxLength={150} />
-            </label>
+              <Input value={carrier} onChange={(e) => setCarrier(e.target.value)} required maxLength={150} />
+            </Field>
           )}
-          <label>
+          <Field>
             {t("waybill")}
-            <input value={waybill} onChange={(e) => setWaybill(e.target.value)} maxLength={50} />
-          </label>
-          <p className="small muted">{t("createHint")}</p>
-          <button type="submit" disabled={pending}>
+            <Input value={waybill} onChange={(e) => setWaybill(e.target.value)} maxLength={50} />
+          </Field>
+          <p className="text-sm text-muted">{t("createHint")}</p>
+          <Button type="submit" disabled={pending}>
             {pending ? tc("form.sending") : t("submit")}
-          </button>
-        </form>
+          </Button>
+        </FormGrid>
       )}
-    </details>
+    </Disclosure>
   );
 }

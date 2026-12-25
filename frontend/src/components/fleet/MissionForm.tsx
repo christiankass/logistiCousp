@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { fleetApi, type FleetOptions } from "@/lib/fleet";
-import { Alerts } from "../common/ui";
+import { Alerts, Button, ButtonGroup, Field, FormGrid, Input, PageTitle, Select } from "../ui";
 import { useSession } from "../useSession";
 import { FleetNav } from "./FleetNav";
 
@@ -24,7 +24,7 @@ export function MissionForm() {
     fleetApi.options(ctx).then(setOptions).catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   const sites = options?.sites.filter((s) => s.request) ?? [];
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -47,51 +47,51 @@ export function MissionForm() {
   return (
     <>
       <FleetNav user={session.user} current="new" />
-      <h1>{t("form.title")}</h1>
-      <p className="muted">{t("form.intro")}</p>
+      <PageTitle>{t("form.title")}</PageTitle>
+      <p className="text-muted">{t("form.intro")}</p>
       <Alerts error={error} />
       {options && sites.length === 0 ? (
-        <p className="muted">{t("form.noSite")}</p>
+        <p className="text-muted">{t("form.noSite")}</p>
       ) : (
-        <form
-          className="card form-grid"
+        <FormGrid
+          card
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
           }}
         >
-          <label>
+          <Field>
             {t("form.site")}
-            <select required value={form.site || String(sites[0]?.id ?? "")} onChange={set("site")}>
+            <Select required value={form.site || String(sites[0]?.id ?? "")} onChange={set("site")}>
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.code} – {s.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("form.destination")}
-            <input required minLength={2} value={form.destination} onChange={set("destination")} />
-          </label>
-          <label className="wide">
+            <Input required minLength={2} value={form.destination} onChange={set("destination")} />
+          </Field>
+          <Field className="col-span-full">
             {t("form.purpose")}
-            <input required minLength={3} value={form.purpose} onChange={set("purpose")} />
-          </label>
-          <label>
+            <Input required minLength={3} value={form.purpose} onChange={set("purpose")} />
+          </Field>
+          <Field>
             {t("form.start")}
-            <input type="datetime-local" required value={form.start} onChange={set("start")} />
-          </label>
-          <label>
+            <Input type="datetime-local" required value={form.start} onChange={set("start")} />
+          </Field>
+          <Field>
             {t("form.end")}
-            <input type="datetime-local" required value={form.end} onChange={set("end")} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" disabled={pending}>
+            <Input type="datetime-local" required value={form.end} onChange={set("end")} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending}>
               {t("form.submit")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
     </>
   );

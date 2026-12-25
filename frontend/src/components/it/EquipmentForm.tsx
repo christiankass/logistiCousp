@@ -7,7 +7,7 @@ import { ASSET_CONDITIONS, type AssetCondition } from "@/lib/assets";
 import { ApiError } from "@/lib/auth";
 import { CRITICALITIES, IT_TYPES, itApi, type Criticality, type EquipmentDetail, type EquipmentInput, type ItOptions, type ItType } from "@/lib/it";
 import { parseNumber } from "@/lib/procurement";
-import { Alerts } from "../common/ui";
+import { Alerts, Button, ButtonGroup, Field, FormGrid, Input, PageTitle, SectionTitle, Select, Textarea } from "../ui";
 import { useSession } from "../useSession";
 import { ItNav } from "./ItNav";
 
@@ -77,7 +77,7 @@ export function EquipmentForm({ id }: { id?: number }) {
     }
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   const sites = options?.sites.filter((s) => s.manage) ?? [];
   const orgId = sites.find((s) => String(s.id) === form.site_id)?.organization_id ?? existing?.organization.id;
@@ -112,91 +112,91 @@ export function EquipmentForm({ id }: { id?: number }) {
   }
 
   const input = (key: Text, label: string, type = "text", required = false, wide = false, placeholder?: string) => (
-    <label className={wide ? "wide" : undefined}>
+    <Field className={wide ? "col-span-full" : undefined}>
       {label}
-      <input type={type} required={required} value={form[key]} onChange={set(key)} placeholder={placeholder} />
-    </label>
+      <Input type={type} required={required} value={form[key]} onChange={set(key)} placeholder={placeholder} />
+    </Field>
   );
 
   return (
     <>
       <ItNav user={session.user} current={id === undefined ? "new" : null} />
-      <h1>{existing ? t("form.editTitle", { number: existing.inventory_number }) : t("form.newTitle")}</h1>
-      <p className="muted">{t("form.intro")}</p>
+      <PageTitle>{existing ? t("form.editTitle", { number: existing.inventory_number }) : t("form.newTitle")}</PageTitle>
+      <p className="text-muted">{t("form.intro")}</p>
       <Alerts error={error} />
       {options && id === undefined && sites.length === 0 ? (
-        <p className="muted">{t("form.noSite")}</p>
+        <p className="text-muted">{t("form.noSite")}</p>
       ) : (
-        <form
-          className="card form-grid"
+        <FormGrid
+          card
           onSubmit={(e) => {
             e.preventDefault();
             void save();
           }}
         >
-          <h2 className="wide">{t("form.identification")}</h2>
-          <label>
+          <SectionTitle className="col-span-full">{t("form.identification")}</SectionTitle>
+          <Field>
             {t("form.type")}
-            <select value={form.it_type} onChange={set("it_type")}>
+            <Select value={form.it_type} onChange={set("it_type")}>
               {IT_TYPES.map((x) => (
                 <option key={x} value={x}>
                   {t(`type.${x}`)}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
           {id === undefined && (
             <>
-              <label>
+              <Field>
                 {t("form.site")}
-                <select required value={form.site_id} onChange={set("site_id")}>
+                <Select required value={form.site_id} onChange={set("site_id")}>
                   <option value="">{t("form.choose")}</option>
                   {sites.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.code} – {s.name}
                     </option>
                   ))}
-                </select>
-              </label>
-              <label>
+                </Select>
+              </Field>
+              <Field>
                 {t("form.category")}
-                <select required value={form.category_id} onChange={set("category_id")}>
+                <Select required value={form.category_id} onChange={set("category_id")}>
                   <option value="">{t("form.choose")}</option>
                   {options?.categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
                   ))}
-                </select>
-              </label>
+                </Select>
+              </Field>
             </>
           )}
           {input("designation", t("form.designation"), "text", true, true)}
           {input("brand", t("form.brand"))}
           {input("model", t("form.model"))}
           {input("serial_number", t("form.serial"))}
-          <label>
+          <Field>
             {t("form.criticality")}
-            <select value={form.criticality} onChange={set("criticality")}>
+            <Select value={form.criticality} onChange={set("criticality")}>
               {CRITICALITIES.map((x) => (
                 <option key={x} value={x}>
                   {t(`criticality.${x}`)}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("form.condition")}
-            <select value={form.condition} onChange={set("condition")}>
+            <Select value={form.condition} onChange={set("condition")}>
               {ASSET_CONDITIONS.map((c) => (
                 <option key={c} value={c}>
                   {ta(`condition.${c}`)}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
 
-          <h2 className="wide">{t("form.technical")}</h2>
+          <SectionTitle className="col-span-full">{t("form.technical")}</SectionTitle>
           {input("hostname", t("form.hostname"), "text", false, false, "insp-srv-01")}
           {input("ip_address", t("form.ip"), "text", false, false, "10.10.1.10")}
           {input("mac_address", t("form.mac"), "text", false, false, "AA:BB:CC:00:11:22")}
@@ -206,57 +206,57 @@ export function EquipmentForm({ id }: { id?: number }) {
           {input("storage_gb", t("form.storage"), "text")}
           {input("rack_location", t("form.rack"))}
 
-          <h2 className="wide">{t("form.acquisition")}</h2>
-          <label>
+          <SectionTitle className="col-span-full">{t("form.acquisition")}</SectionTitle>
+          <Field>
             {t("form.purchaseOrder")}
-            <select value={form.purchase_order_id} onChange={set("purchase_order_id")}>
+            <Select value={form.purchase_order_id} onChange={set("purchase_order_id")}>
               <option value="">{t("form.noPurchaseOrder")}</option>
               {orders.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.number} – {p.supplier}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
           {input("acquisition_date", t("form.acquisitionDate"), "date")}
           {input("acquisition_value", t("form.acquisitionValue"))}
-          <label>
+          <Field>
             {t("form.currency")}
-            <select value={form.currency} onChange={set("currency")}>
+            <Select value={form.currency} onChange={set("currency")}>
               {(options?.currencies ?? ["USD"]).map((c) => (
                 <option key={c}>{c}</option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
           {input("funding_source", t("form.funding"))}
           {input("warranty_end", t("form.warranty"), "date")}
 
-          <h2 className="wide">{t("form.placement")}</h2>
-          <label>
+          <SectionTitle className="col-span-full">{t("form.placement")}</SectionTitle>
+          <Field>
             {t("form.department")}
-            <select value={form.department_id} onChange={set("department_id")}>
+            <Select value={form.department_id} onChange={set("department_id")}>
               <option value="">{t("form.noDepartment")}</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.code} – {d.name}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
           {input("location_detail", t("form.location"), "text", false, true)}
-          <label className="wide">
+          <Field className="col-span-full">
             {t("form.notes")}
-            <textarea rows={3} value={form.notes} onChange={set("notes")} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" disabled={pending}>
+            <Textarea rows={3} value={form.notes} onChange={set("notes")} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending}>
               {t("form.save")}
-            </button>
-            <button type="button" className="secondary" onClick={() => router.push(id ? `/it/equipment/${id}` : "/it/equipment")}>
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => router.push(id ? `/it/equipment/${id}` : "/it/equipment")}>
               {t("form.cancel")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
     </>
   );

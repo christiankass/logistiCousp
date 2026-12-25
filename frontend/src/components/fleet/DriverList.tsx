@@ -4,7 +4,25 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import { fleetApi, type Driver, type FleetOptions } from "@/lib/fleet";
-import { Alerts, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import {
+  Alerts,
+  Badge,
+  Button,
+  ButtonGroup,
+  Checkbox,
+  CheckField,
+  Field,
+  FormGrid,
+  Input,
+  PageTitle,
+  SectionTitle,
+  Select,
+  Table,
+  Td,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession } from "../useSession";
 import { FleetNav } from "./FleetNav";
 
@@ -37,7 +55,7 @@ export function DriverList() {
     if (ctx) fleetApi.options(ctx).then(setOptions).catch(() => undefined);
   }, [ctx]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   const orgs = options?.organizations ?? [];
 
@@ -66,128 +84,126 @@ export function DriverList() {
   return (
     <>
       <FleetNav user={session.user} current="drivers" />
-      <h1>{t("drivers.title")}</h1>
-      <p className="muted">{t("drivers.intro")}</p>
+      <PageTitle>{t("drivers.title")}</PageTitle>
+      <p className="text-muted">{t("drivers.intro")}</p>
       {canManage && !form && (
         <p>
-          <button type="button" onClick={() => setForm({ id: null, organization_id: "", full_name: "", license_number: "", license_categories: "B", license_valid_to: "", user_id: "", is_active: true })}>
+          <Button type="button" onClick={() => setForm({ id: null, organization_id: "", full_name: "", license_number: "", license_categories: "B", license_valid_to: "", user_id: "", is_active: true })}>
             {t("drivers.new")}
-          </button>
+          </Button>
         </p>
       )}
       <Alerts notice={notice} error={error} />
       {form && (
-        <form
-          className="card form-grid"
+        <FormGrid
+          card
           onSubmit={(e) => {
             e.preventDefault();
             void save();
           }}
         >
-          <h2 className="wide">{form.id === null ? t("drivers.new") : t("drivers.edit")}</h2>
+          <SectionTitle className="col-span-full">{form.id === null ? t("drivers.new") : t("drivers.edit")}</SectionTitle>
           {form.id === null && orgs.length > 1 && (
-            <label>
+            <Field>
               {t("drivers.organization")}
-              <select value={form.organization_id} onChange={set("organization_id")}>
+              <Select value={form.organization_id} onChange={set("organization_id")}>
                 {orgs.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.code}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
           )}
-          <label>
+          <Field>
             {t("drivers.name")}
-            <input required minLength={3} value={form.full_name} onChange={set("full_name")} />
-          </label>
-          <label>
+            <Input required minLength={3} value={form.full_name} onChange={set("full_name")} />
+          </Field>
+          <Field>
             {t("drivers.license")}
-            <input required minLength={3} value={form.license_number} onChange={set("license_number")} />
-          </label>
-          <label>
+            <Input required minLength={3} value={form.license_number} onChange={set("license_number")} />
+          </Field>
+          <Field>
             {t("drivers.categories")}
-            <input required value={form.license_categories} onChange={set("license_categories")} />
-          </label>
-          <label>
+            <Input required value={form.license_categories} onChange={set("license_categories")} />
+          </Field>
+          <Field>
             {t("drivers.validTo")}
-            <input type="date" required value={form.license_valid_to} onChange={set("license_valid_to")} />
-          </label>
-          <label>
+            <Input type="date" required value={form.license_valid_to} onChange={set("license_valid_to")} />
+          </Field>
+          <Field>
             {t("drivers.account")}
-            <select value={form.user_id} onChange={set("user_id")}>
+            <Select value={form.user_id} onChange={set("user_id")}>
               <option value="">{t("drivers.noAccount")}</option>
               {(options?.users ?? []).map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.full_name}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
           {form.id !== null && (
-            <label className="checkbox">
-              <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
+            <CheckField>
+              <Checkbox checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
               {t("drivers.active")}
-            </label>
+            </CheckField>
           )}
-          <div className="actions wide">
-            <button type="submit">{t("drivers.save")}</button>
-            <button type="button" className="secondary" onClick={() => setForm(null)}>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit">{t("drivers.save")}</Button>
+            <Button type="button" variant="secondary" onClick={() => setForm(null)}>
               {t("drivers.cancel")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("drivers.empty")}</p>
+        <p className="text-muted">{t("drivers.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("drivers.name")}</th>
-                <th>{t("drivers.license")}</th>
-                <th>{t("drivers.validTo")}</th>
-                <th>{t("drivers.account")}</th>
-                {canManage && <th />}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id} className={r.is_active ? undefined : "inactive"}>
-                  <td>
-                    <strong>{r.full_name}</strong> {!r.is_active && <span className="badge">{t("drivers.inactive")}</span>}
-                  </td>
-                  <td>
-                    {r.license_number}
-                    <div className="muted small">{r.license_categories}</div>
-                  </td>
-                  <td>
-                    {format.dateTime(toDate(r.license_valid_to), "short")}
-                    {r.license_expired && <span className="badge danger">{t("drivers.expired")}</span>}
-                  </td>
-                  <td>{r.email ?? t("drivers.noAccount")}</td>
-                  {canManage && (
-                    <td>
-                      <button
-                        type="button"
-                        className="secondary small"
-                        onClick={() => setForm({
-                          id: r.id, organization_id: String(r.organization_id), full_name: r.full_name, license_number: r.license_number,
-                          license_categories: r.license_categories, license_valid_to: r.license_valid_to, user_id: r.user_id ? String(r.user_id) : "", is_active: r.is_active,
-                        })}
-                      >
-                        {t("drivers.edit")}
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("drivers.name")}</Th>
+              <Th>{t("drivers.license")}</Th>
+              <Th>{t("drivers.validTo")}</Th>
+              <Th>{t("drivers.account")}</Th>
+              {canManage && <Th />}
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <Tr key={r.id} dimmed={!r.is_active}>
+                <Td>
+                  <strong>{r.full_name}</strong> {!r.is_active && <Badge>{t("drivers.inactive")}</Badge>}
+                </Td>
+                <Td>
+                  {r.license_number}
+                  <div className="text-xs text-muted">{r.license_categories}</div>
+                </Td>
+                <Td>
+                  {format.dateTime(toDate(r.license_valid_to), "short")}
+                  {r.license_expired && <Badge tone="danger">{t("drivers.expired")}</Badge>}
+                </Td>
+                <Td>{r.email ?? t("drivers.noAccount")}</Td>
+                {canManage && (
+                  <Td>
+                    <Button
+                      type="button"
+                      variant="secondary" size="sm"
+                      onClick={() => setForm({
+                        id: r.id, organization_id: String(r.organization_id), full_name: r.full_name, license_number: r.license_number,
+                        license_categories: r.license_categories, license_valid_to: r.license_valid_to, user_id: r.user_id ? String(r.user_id) : "", is_active: r.is_active,
+                      })}
+                    >
+                      {t("drivers.edit")}
+                    </Button>
+                  </Td>
+                )}
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
     </>
   );

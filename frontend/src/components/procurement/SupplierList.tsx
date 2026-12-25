@@ -4,6 +4,24 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import { procurementApi, type Supplier, type SupplierInput } from "@/lib/procurement";
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonGroup,
+  Checkbox,
+  CheckField,
+  Field,
+  FilterBar,
+  FormGrid,
+  Input,
+  PageTitle,
+  SectionTitle,
+  Table,
+  Td,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession } from "../useSession";
 import { ProcurementNav } from "./ProcurementNav";
 
@@ -37,7 +55,7 @@ export function SupplierList() {
     return () => clearTimeout(timer);
   }, [load, q]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   async function save() {
@@ -61,54 +79,54 @@ export function SupplierList() {
   }
 
   const field = (key: keyof SupplierInput, label: string, required = false, wide = false) => (
-    <label className={wide ? "wide" : undefined}>
+    <Field className={wide ? "col-span-full" : undefined}>
       {label}
-      <input
+      <Input
         required={required}
         value={String(editing?.form[key] ?? "")}
         onChange={(e) => setEditing((ed) => (ed ? { ...ed, form: { ...ed.form, [key]: e.target.value } } : ed))}
       />
-    </label>
+    </Field>
   );
 
   return (
     <>
       <ProcurementNav user={session.user} current="suppliers" />
-      <h1>{t("suppliers.title")}</h1>
-      <p className="muted">{t("suppliers.intro")}</p>
+      <PageTitle>{t("suppliers.title")}</PageTitle>
+      <p className="text-muted">{t("suppliers.intro")}</p>
 
-      <div className="filters">
-        <label>
+      <FilterBar>
+        <Field>
           {t("list.search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("suppliers.searchPlaceholder")} />
-        </label>
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("suppliers.searchPlaceholder")} />
+        </Field>
         {canManage && !editing && (
-          <button type="button" onClick={() => setEditing({ id: null, form: { ...empty } })}>
+          <Button type="button" onClick={() => setEditing({ id: null, form: { ...empty } })}>
             {t("suppliers.new")}
-          </button>
+          </Button>
         )}
-      </div>
+      </FilterBar>
 
       {notice && (
-        <p className="form-ok" role="status">
+        <Alert tone="success" role="status">
           {notice}
-        </p>
+        </Alert>
       )}
       {error && (
-        <p role="alert" className="form-error">
+        <Alert role="alert" tone="danger">
           {error}
-        </p>
+        </Alert>
       )}
 
       {editing && (
-        <form
-          className="card form-grid"
+        <FormGrid
+          card
           onSubmit={(e) => {
             e.preventDefault();
             void save();
           }}
         >
-          <h2 className="wide">{editing.id === null ? t("suppliers.new") : t("suppliers.edit")}</h2>
+          <SectionTitle className="col-span-full">{editing.id === null ? t("suppliers.new") : t("suppliers.edit")}</SectionTitle>
           {field("code", t("suppliers.code"), true)}
           {field("name", t("suppliers.name"), true)}
           {field("email", t("suppliers.email"))}
@@ -118,65 +136,62 @@ export function SupplierList() {
           {field("tax_number", t("suppliers.taxNumber"))}
           {field("address", t("suppliers.address"), false, true)}
           {editing.id !== null && (
-            <label className="checkbox wide">
-              <input
-                type="checkbox"
+            <CheckField className="col-span-full">
+              <Checkbox
                 checked={editing.form.is_active !== false}
                 onChange={(e) => setEditing((ed) => (ed ? { ...ed, form: { ...ed.form, is_active: e.target.checked } } : ed))}
               />
               {t("suppliers.active")}
-            </label>
+            </CheckField>
           )}
-          <div className="actions wide">
-            <button type="submit" disabled={pending}>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending}>
               {t("suppliers.save")}
-            </button>
-            <button type="button" className="secondary" onClick={() => setEditing(null)}>
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setEditing(null)}>
               {t("quotes.cancel")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("suppliers.empty")}</p>
+        <p className="text-muted">{t("suppliers.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("suppliers.name")}</th>
-                <th>{t("suppliers.contact")}</th>
-                <th>{t("suppliers.rccm")}</th>
-                {canManage && <th />}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((s) => (
-                <tr key={s.id}>
-                  <td>
-                    <strong>{s.name}</strong> {!s.is_active && <span className="badge danger">{t("suppliers.inactive")}</span>}
-                    <div className="muted small">{s.code}</div>
-                  </td>
-                  <td>
-                    {s.email ?? "—"}
-                    {s.phone && <div className="muted small">{s.phone}</div>}
-                  </td>
-                  <td>{s.rccm ?? "—"}</td>
-                  {canManage && (
-                    <td>
-                      <button type="button" className="secondary small" onClick={() => setEditing({ id: s.id, form: { ...s } })}>
-                        {t("suppliers.edit")}
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("suppliers.name")}</Th>
+              <Th>{t("suppliers.contact")}</Th>
+              <Th>{t("suppliers.rccm")}</Th>
+              {canManage && <Th />}
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((s) => (
+              <Tr key={s.id}>
+                <Td>
+                  <strong>{s.name}</strong> {!s.is_active && <Badge tone="danger">{t("suppliers.inactive")}</Badge>}
+                  <div className="text-xs text-muted">{s.code}</div>
+                </Td>
+                <Td>
+                  {s.email ?? "—"}
+                  {s.phone && <div className="text-xs text-muted">{s.phone}</div>}
+                </Td>
+                <Td>{s.rccm ?? "—"}</Td>
+                {canManage && (
+                  <Td>
+                    <Button type="button" variant="secondary" size="sm" onClick={() => setEditing({ id: s.id, form: { ...s } })}>
+                      {t("suppliers.edit")}
+                    </Button>
+                  </Td>
+                )}
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
     </>
   );

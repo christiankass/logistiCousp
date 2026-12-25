@@ -1,12 +1,12 @@
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { ButtonLink, Card, PageTitle } from "@/components/ui";
 
 export default function NotFound() {
   const t = useTranslations("NotFound");
   return (
-    <section className="hero">
-      <h1>{t("title")}</h1>
-      <Link href="/">{t("back")}</Link>
-    </section>
+    <Card className="mx-auto mt-8 max-w-md text-center">
+      <PageTitle>{t("title")}</PageTitle>
+      <ButtonLink href="/">{t("back")}</ButtonLink>
+    </Card>
   );
 }

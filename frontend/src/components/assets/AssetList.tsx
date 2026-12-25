@@ -2,10 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { ASSET_STATUSES, assetsApi, type AssetOptions, type AssetSummary, type AssetView } from "@/lib/assets";
 import { ApiError } from "@/lib/auth";
-import { Alerts } from "../common/ui";
+import { Alerts, Button, Field, FilterBar, Input, PageTitle, Select, Table, Td, TextLink, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { AssetBadge, AssetNav } from "./AssetNav";
 
@@ -43,7 +43,7 @@ export function AssetList({ view }: { view: AssetView }) {
     return () => clearTimeout(timer);
   }, [ctx, view, status, site, q, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   async function loadMore() {
@@ -66,107 +66,105 @@ export function AssetList({ view }: { view: AssetView }) {
   return (
     <>
       <AssetNav user={session.user} current={view} />
-      <h1>{t(`views.${view}`)}</h1>
-      <p className="muted">{t(`viewIntro.${view}`)}</p>
+      <PageTitle>{t(`views.${view}`)}</PageTitle>
+      <p className="text-muted">{t(`viewIntro.${view}`)}</p>
 
-      <form
-        className="filters"
+      <FilterBar
+        as="form"
         onSubmit={(e) => {
           e.preventDefault();
           if (code.trim()) void openCode();
         }}
       >
-        <label>
+        <Field>
           {t("list.scan")}
-          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t("list.scanPlaceholder")} />
-        </label>
-        <button type="submit" className="secondary" disabled={!code.trim()}>
+          <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t("list.scanPlaceholder")} />
+        </Field>
+        <Button type="submit" variant="secondary" disabled={!code.trim()}>
           {t("list.open")}
-        </button>
-      </form>
+        </Button>
+      </FilterBar>
 
-      <div className="filters">
-        <label>
+      <FilterBar>
+        <Field>
           {t("list.search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchPlaceholder")} />
-        </label>
-        <label>
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchPlaceholder")} />
+        </Field>
+        <Field>
           {t("list.statusFilter")}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">{t("list.allStatuses")}</option>
             {ASSET_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {t(`status.${s}`)}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
         {options && options.sites.length > 1 && (
-          <label>
+          <Field>
             {t("list.siteFilter")}
-            <select value={site} onChange={(e) => setSite(e.target.value ? Number(e.target.value) : "")}>
+            <Select value={site} onChange={(e) => setSite(e.target.value ? Number(e.target.value) : "")}>
               <option value="">{t("list.allSites")}</option>
               {options.sites.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.code} – {s.name}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
         )}
-      </div>
+      </FilterBar>
 
       <Alerts error={error} />
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("list.empty")}</p>
+        <p className="text-muted">{t("list.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("list.number")}</th>
-                <th>{t("list.designation")}</th>
-                <th>{t("list.site")}</th>
-                <th>{t("list.assignedTo")}</th>
-                <th>{t("list.condition")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <Link href={`/assets/${r.id}`}>
-                      <strong>{r.inventory_number}</strong>
-                    </Link>
-                    <div>
-                      <AssetBadge status={r.status} />
-                    </div>
-                  </td>
-                  <td>
-                    {r.designation}
-                    <div className="muted small">
-                      {[r.category.name, r.brand, r.model].filter(Boolean).join(" · ")}
-                    </div>
-                  </td>
-                  <td>
-                    {r.site.code}
-                    {r.location_detail && <div className="muted small">{r.location_detail}</div>}
-                  </td>
-                  <td>{r.assigned_to ?? "—"}</td>
-                  <td>{t(`condition.${r.condition}`)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("list.number")}</Th>
+              <Th>{t("list.designation")}</Th>
+              <Th>{t("list.site")}</Th>
+              <Th>{t("list.assignedTo")}</Th>
+              <Th>{t("list.condition")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <Tr key={r.id}>
+                <Td>
+                  <TextLink href={`/assets/${r.id}`}>
+                    <strong>{r.inventory_number}</strong>
+                  </TextLink>
+                  <div>
+                    <AssetBadge status={r.status} />
+                  </div>
+                </Td>
+                <Td>
+                  {r.designation}
+                  <div className="text-xs text-muted">
+                    {[r.category.name, r.brand, r.model].filter(Boolean).join(" · ")}
+                  </div>
+                </Td>
+                <Td>
+                  {r.site.code}
+                  {r.location_detail && <div className="text-xs text-muted">{r.location_detail}</div>}
+                </Td>
+                <Td>{r.assigned_to ?? "—"}</Td>
+                <Td>{t(`condition.${r.condition}`)}</Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {cursor && (
         <p>
-          <button type="button" className="secondary" onClick={loadMore}>
+          <Button type="button" variant="secondary" onClick={loadMore}>
             {t("list.loadMore")}
-          </button>
+          </Button>
         </p>
       )}
     </>

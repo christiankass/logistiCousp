@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { ApiError, changePassword, loadSession, logout, type Session } from "@/lib/auth";
+import { Alert, Button, ButtonGroup, ButtonLink, Card, Field, Input, PageTitle } from "./ui";
 
 /**
  * Changement de son mot de passe. Obligatoire quand le mot de passe est
@@ -66,65 +67,73 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <section className="card login-card">
-      <h1>{t("title")}</h1>
-      <p className={required ? "form-error" : "muted"} role={required ? "status" : undefined}>
+    <Card className="mx-auto mt-4 max-w-md sm:mt-10 sm:p-8">
+      <PageTitle>{t("title")}</PageTitle>
+      <p className={required ? "font-medium text-danger" : "text-muted"} role={required ? "status" : undefined}>
         {required ? t("required") : t("intro")}
       </p>
-      <form onSubmit={onSubmit} noValidate>
+      <form onSubmit={onSubmit} noValidate className="space-y-4 pt-2">
         <input type="email" autoComplete="username" value={session.user.email} readOnly hidden />
-        <label htmlFor="current-password">{t("current")}</label>
-        <input
-          id="current-password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={current}
-          onChange={(e) => setCurrent(e.target.value)}
-        />
-        <label htmlFor="new-password">{t("new")}</label>
-        <input
-          id="new-password"
-          type="password"
-          autoComplete="new-password"
-          minLength={12}
-          required
-          aria-describedby="new-password-hint"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <span id="new-password-hint" className="small muted">
+        <Field htmlFor="current-password">
+          {t("current")}
+          <Input
+            id="current-password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+          />
+        </Field>
+        <Field htmlFor="new-password">
+          {t("new")}
+          <Input
+            id="new-password"
+            type="password"
+            autoComplete="new-password"
+            minLength={12}
+            required
+            aria-describedby="new-password-hint"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </Field>
+        <p id="new-password-hint" className="-mt-3 text-sm text-muted">
           {t("hint")}
-        </span>
-        <label htmlFor="confirm-password">{t("confirm")}</label>
-        <input
-          id="confirm-password"
-          type="password"
-          autoComplete="new-password"
-          required
-          value={confirmation}
-          onChange={(e) => setConfirmation(e.target.value)}
-        />
-        {mismatch && <p className="form-error">{t("mismatch")}</p>}
+        </p>
+        <Field htmlFor="confirm-password">
+          {t("confirm")}
+          <Input
+            id="confirm-password"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={confirmation}
+            onChange={(e) => setConfirmation(e.target.value)}
+          />
+        </Field>
+        {mismatch && <Alert tone="danger">{t("mismatch")}</Alert>}
         {error && (
-          <p role="alert" className="form-error">
+          <Alert tone="danger" role="alert">
             {error}
-          </p>
+          </Alert>
         )}
-        {done && !required && <p role="status">{t("done")}</p>}
-        <button type="submit" disabled={pending || !current || !password || !confirmation || mismatch}>
-          {pending ? t("submitting") : t("submit")}
-        </button>{" "}
-        {required ? (
-          <button type="button" className="secondary" onClick={onLogout}>
-            {t("logout")}
-          </button>
-        ) : (
-          <Link href="/" className="button-link secondary">
-            {t("back")}
-          </Link>
-        )}
+        {done && !required && <Alert tone="success" role="status">{t("done")}</Alert>}
+        <ButtonGroup>
+          <Button type="submit" disabled={pending || !current || !password || !confirmation || mismatch}>
+            {pending ? t("submitting") : t("submit")}
+          </Button>
+          {required ? (
+            <Button type="button" variant="secondary" onClick={onLogout}>
+              {t("logout")}
+            </Button>
+          ) : (
+            <ButtonLink href="/" variant="secondary">
+              {t("back")}
+            </ButtonLink>
+          )}
+        </ButtonGroup>
       </form>
-    </section>
+    </Card>
   );
 }

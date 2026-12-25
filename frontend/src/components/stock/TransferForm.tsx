@@ -2,12 +2,12 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { parseNumber } from "@/lib/procurement";
 import { stockApi, type Balance } from "@/lib/stock";
 import { transferApi } from "@/lib/stockops";
-import { Alerts } from "../common/ui";
+import { Alerts, Button, ButtonGroup, Field, Fieldset, FormGrid, Input, Legend, PageTitle, Select, TextLink } from "../ui";
 import { useSession } from "../useSession";
 import { StockNav } from "./StockNav";
 
@@ -42,7 +42,7 @@ export function TransferForm() {
     stockApi.balances(ctx, { warehouse_id: Number(source), only_in_stock: true }).then(setStock).catch(() => setStock([]));
   }, [ctx, source]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   const available = (product: string) => stock.find((b) => b.product.id === Number(product))?.qty_available ?? 0;
 
@@ -66,41 +66,41 @@ export function TransferForm() {
     <>
       <StockNav user={session.user} />
       <p>
-        <Link href="/stock/transfers">← {t("transfers.back")}</Link>
+        <TextLink href="/stock/transfers">← {t("transfers.back")}</TextLink>
       </p>
-      <h1>{t("transfers.new")}</h1>
-      <p className="muted">{t("transfers.newIntro")}</p>
+      <PageTitle>{t("transfers.new")}</PageTitle>
+      <p className="text-muted">{t("transfers.newIntro")}</p>
       <Alerts error={error} />
       {options && (
-        <form className="card form-grid" onSubmit={submit(true)}>
-          <label>
+        <FormGrid card onSubmit={submit(true)}>
+          <Field>
             {t("transfers.from")}
-            <select value={source} onChange={(e) => { setSource(e.target.value); setLines([{ key: Date.now(), product: "", quantity: "" }]); }}>
+            <Select value={source} onChange={(e) => { setSource(e.target.value); setLines([{ key: Date.now(), product: "", quantity: "" }]); }}>
               {options.sources.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.organization_code} · {w.code} – {w.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("transfers.to")}
-            <select required value={dest} onChange={(e) => setDest(e.target.value)}>
+            <Select required value={dest} onChange={(e) => setDest(e.target.value)}>
               <option value="">{t("choose")}</option>
               {options.destinations.filter((w) => String(w.id) !== source).map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.organization_code} · {w.code} – {w.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <fieldset className="wide">
-            <legend>{t("transfers.items")}</legend>
+            </Select>
+          </Field>
+          <Fieldset>
+            <Legend>{t("transfers.items")}</Legend>
             {lines.map((l, i) => (
-              <div key={l.key} className="line">
-                <label>
+              <div key={l.key} className="flex flex-wrap items-end gap-3 text-sm">
+                <Field className="grow basis-48">
                   {t("product")}
-                  <select value={l.product} aria-label={t("transfers.productOf", { n: i + 1 })}
+                  <Select value={l.product} aria-label={t("transfers.productOf", { n: i + 1 })}
                     onChange={(e) => setLines((list) => list.map((x) => (x.key === l.key ? { ...x, product: e.target.value } : x)))}>
                     <option value="">{t("choose")}</option>
                     {stock.map((b) => (
@@ -108,32 +108,32 @@ export function TransferForm() {
                         {b.product.code} · {b.product.name}
                       </option>
                     ))}
-                  </select>
-                </label>
-                <label>
+                  </Select>
+                </Field>
+                <Field className="grow basis-48">
                   {t("quantity")}
-                  <input inputMode="decimal" aria-label={t("transfers.quantityOf", { n: i + 1 })} value={l.quantity}
+                  <Input inputMode="decimal" aria-label={t("transfers.quantityOf", { n: i + 1 })} value={l.quantity}
                     onChange={(e) => setLines((list) => list.map((x) => (x.key === l.key ? { ...x, quantity: e.target.value } : x)))} />
-                </label>
-                {l.product && <span className="small muted">{t("transfers.available", { qty: format.number(available(l.product), "quantity") })}</span>}
+                </Field>
+                {l.product && <span className="text-sm text-muted">{t("transfers.available", { qty: format.number(available(l.product), "quantity") })}</span>}
               </div>
             ))}
-            <button type="button" className="secondary" onClick={() => setLines((list) => [...list, { key: Date.now(), product: "", quantity: "" }])}>
+            <Button type="button" variant="secondary" onClick={() => setLines((list) => [...list, { key: Date.now(), product: "", quantity: "" }])}>
               {t("transfers.addLine")}
-            </button>
-          </fieldset>
-          <label className="wide">
+            </Button>
+          </Fieldset>
+          <Field className="col-span-full">
             {t("notes")}
-            <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
-          </label>
-          <p className="wide small muted">{t("transfers.fefoHint")}</p>
-          <div className="wide actions">
-            <button type="submit" disabled={pending || !dest}>{t("transfers.submitForValidation")}</button>
-            <button type="button" className="secondary" disabled={pending || !dest} onClick={() => void submit(false)()}>
+            <Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
+          </Field>
+          <p className="col-span-full text-sm text-muted">{t("transfers.fefoHint")}</p>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending || !dest}>{t("transfers.submitForValidation")}</Button>
+            <Button type="button" variant="secondary" disabled={pending || !dest} onClick={() => void submit(false)()}>
               {t("transfers.saveDraft")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
     </>
   );

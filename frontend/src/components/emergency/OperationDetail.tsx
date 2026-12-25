@@ -2,11 +2,37 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { emergencyApi, type EmergencyOptions, type Need, type OperationDetail as Detail, type OperationStatus, type TeamRole } from "@/lib/emergency";
 import { parseNumber } from "@/lib/procurement";
-import { Alerts, Badge, Fact, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import {
+  Alerts,
+  Badge,
+  Button,
+  ButtonGroup,
+  ButtonLink,
+  Card,
+  CardGrid,
+  Fact,
+  Facts,
+  Field,
+  Fieldset,
+  FormGrid,
+  Input,
+  Legend,
+  List,
+  PageTitle,
+  SectionTitle,
+  Select,
+  SubTitle,
+  Table,
+  Td,
+  Textarea,
+  TextLink,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { EmergencyNav, OperationBadge, ShipmentBadge } from "./EmergencyNav";
 
@@ -30,7 +56,7 @@ export function OperationDetail({ id }: { id: number }) {
     emergencyApi.options(ctx).then(setOptions).catch(fail);
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const act: Act = async (action) => {
@@ -54,7 +80,7 @@ export function OperationDetail({ id }: { id: number }) {
     return (
       <>
         <EmergencyNav user={session.user} current={null} />
-        {error ? <Alerts error={error} /> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alerts error={error} /> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -66,14 +92,14 @@ export function OperationDetail({ id }: { id: number }) {
     <>
       <EmergencyNav user={session.user} current={null} />
       <p>
-        <Link href="/emergencies">← {t("detail.back")}</Link>
+        <TextLink href="/emergencies">← {t("detail.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.code} <OperationBadge status={d.status} />
-      </h1>
-      <p className="muted">{d.name}</p>
-      <div className="card">
-        <dl className="facts">
+      </PageTitle>
+      <p className="text-muted">{d.name}</p>
+      <Card as="div">
+        <Facts>
           <Fact label={t("detail.hazard")}>{t(`hazard.${d.hazard}`)}</Fact>
           <Fact label={t("detail.province")}>{d.province.name}</Fact>
           <Fact label={t("detail.coordinator")}>{d.coordinator.full_name}</Fact>
@@ -81,189 +107,185 @@ export function OperationDetail({ id }: { id: number }) {
           {d.ended_at && <Fact label={t("detail.ended")}>{format.dateTime(new Date(d.ended_at), "short")}</Fact>}
           {d.zone_description && <Fact label={t("detail.zone")}>{d.zone_description}</Fact>}
           {d.closing_notes && <Fact label={t("detail.closingNotes")}>{d.closing_notes}</Fact>}
-        </dl>
-        <p className="actions">
-          <Link href={`/emergencies/${d.id}/report`} className="button-link secondary">
+        </Facts>
+        <ButtonGroup>
+          <ButtonLink href={`/emergencies/${d.id}/report`} variant="secondary">
             {t("detail.report")}
-          </Link>
-        </p>
-      </div>
+          </ButtonLink>
+        </ButtonGroup>
+      </Card>
       <Alerts notice={notice} error={error} />
       {d.next_statuses.length > 0 && <PhaseCard detail={d} ctx={session} act={act} pending={pending} />}
 
-      <h2>{t("needs.title")}</h2>
-      <p className="muted small">{t("needs.intro")}</p>
+      <SectionTitle>{t("needs.title")}</SectionTitle>
+      <p className="text-sm text-muted">{t("needs.intro")}</p>
       {d.needs.length === 0 ? (
-        <p className="muted">{t("needs.empty")}</p>
+        <p className="text-muted">{t("needs.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("needs.product")}</th>
-                <th className="num">{t("needs.needed")}</th>
-                <th className="num">{t("needs.approved")}</th>
-                <th className="num">{t("needs.shipped")}</th>
-                <th className="num">{t("needs.held")}</th>
-                <th>{t("needs.coverage")}</th>
-                <th>{t("needs.stock")}</th>
-                {d.can.contribute && <th />}
-              </tr>
-            </thead>
-            <tbody>
-              {d.needs.map((n) => (
-                <tr key={n.id}>
-                  <td>
-                    {n.product.code}
-                    <div className="muted small">{n.product.name}</div>
-                  </td>
-                  <td className="num">{qty(n.qty_needed)} {n.product.unit_code}</td>
-                  <td className="num">{qty(n.qty_approved)}</td>
-                  <td className="num">{qty(n.qty_shipped)}</td>
-                  <td className="num">{n.qty_held > 0 ? qty(n.qty_held) : "—"}</td>
-                  <td>
-                    <Coverage value={n.coverage} />
-                  </td>
-                  <td className="small">
-                    {n.stock.length === 0
-                      ? "—"
-                      : n.stock.map((s) => (
-                          <div key={s.warehouse_id}>
-                            {t("needs.stockLine", { warehouse: s.warehouse_code, available: qty(s.available) })}
-                            {s.preemptable > 0 && <span className="muted"> · {t("needs.preemptable", { qty: qty(s.preemptable) })}</span>}
-                          </div>
-                        ))}
-                  </td>
-                  {d.can.contribute && (
-                    <td>
-                      <button type="button" className="secondary small" disabled={pending}
-                        onClick={() => void act(async () => {
-                          await emergencyApi.deleteNeed(session, d.id, n.id);
-                          return t("needs.deleted", { product: n.product.code });
-                        })}
-                      >
-                        {t("needs.delete")}
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("needs.product")}</Th>
+              <Th align="right">{t("needs.needed")}</Th>
+              <Th align="right">{t("needs.approved")}</Th>
+              <Th align="right">{t("needs.shipped")}</Th>
+              <Th align="right">{t("needs.held")}</Th>
+              <Th>{t("needs.coverage")}</Th>
+              <Th>{t("needs.stock")}</Th>
+              {d.can.contribute && <Th />}
+            </Tr>
+          </thead>
+          <tbody>
+            {d.needs.map((n) => (
+              <Tr key={n.id}>
+                <Td>
+                  {n.product.code}
+                  <div className="text-xs text-muted">{n.product.name}</div>
+                </Td>
+                <Td align="right">{qty(n.qty_needed)} {n.product.unit_code}</Td>
+                <Td align="right">{qty(n.qty_approved)}</Td>
+                <Td align="right">{qty(n.qty_shipped)}</Td>
+                <Td align="right">{n.qty_held > 0 ? qty(n.qty_held) : "—"}</Td>
+                <Td>
+                  <Coverage value={n.coverage} />
+                </Td>
+                <Td className="text-xs">
+                  {n.stock.length === 0
+                    ? "—"
+                    : n.stock.map((s) => (
+                        <div key={s.warehouse_id}>
+                          {t("needs.stockLine", { warehouse: s.warehouse_code, available: qty(s.available) })}
+                          {s.preemptable > 0 && <span className="text-muted"> · {t("needs.preemptable", { qty: qty(s.preemptable) })}</span>}
+                        </div>
+                      ))}
+                </Td>
+                {d.can.contribute && (
+                  <Td>
+                    <Button type="button" variant="secondary" size="sm" disabled={pending}
+                      onClick={() => void act(async () => {
+                        await emergencyApi.deleteNeed(session, d.id, n.id);
+                        return t("needs.deleted", { product: n.product.code });
+                      })}
+                    >
+                      {t("needs.delete")}
+                    </Button>
+                  </Td>
+                )}
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {d.can.contribute && options && <NeedForm detail={d} options={options} ctx={session} act={act} pending={pending} />}
       {d.can.preempt && d.needs.length > 0 && <PreemptForm detail={d} ctx={session} act={act} pending={pending} />}
       {d.holds.length > 0 && (
         <>
-          <h3>{t("holds.title")}</h3>
-          <ul className="history">
+          <SubTitle>{t("holds.title")}</SubTitle>
+          <List>
             {d.holds.map((h) => (
               <li key={`${h.warehouse_code}-${h.product_code}`}>
                 {t("holds.line", { qty: qty(h.quantity), unit: h.unit_code, product: h.product_name, warehouse: h.warehouse_code })}
-                <span className="muted small"> · {t("holds.until", { date: format.dateTime(new Date(h.expires_at), "withTime") })}</span>
+                <span className="text-sm text-muted"> · {t("holds.until", { date: format.dateTime(new Date(h.expires_at), "withTime") })}</span>
               </li>
             ))}
-          </ul>
+          </List>
         </>
       )}
 
       {d.can.mobilize && options && <MobilizeForm detail={d} options={options} ctx={session} act={act} pending={pending} />}
 
-      <div className="grid">
-        <section className="card">
-          <h2>{t("resources.requests")}</h2>
+      <CardGrid>
+        <Card>
+          <SectionTitle>{t("resources.requests")}</SectionTitle>
           {d.requests.length === 0 ? (
-            <p className="muted">{t("resources.none")}</p>
+            <p className="text-muted">{t("resources.none")}</p>
           ) : (
-            <ul className="history">
+            <List>
               {d.requests.map((r) => (
                 <li key={r.id}>
-                  <Link href={`/requests/${r.id}`}>{r.number}</Link> <Badge>{t(`requestStatus.${r.status}`)}</Badge>
-                  <div className="muted small">{r.requester} → {r.destination}</div>
+                  <TextLink href={`/requests/${r.id}`}>{r.number}</TextLink> <Badge>{t(`requestStatus.${r.status}`)}</Badge>
+                  <div className="text-sm text-muted">{r.requester} → {r.destination}</div>
                 </li>
               ))}
-            </ul>
+            </List>
           )}
-        </section>
-        <section className="card">
-          <h2>{t("resources.missions")}</h2>
+        </Card>
+        <Card>
+          <SectionTitle>{t("resources.missions")}</SectionTitle>
           {d.missions.length === 0 ? (
-            <p className="muted">{t("resources.none")}</p>
+            <p className="text-muted">{t("resources.none")}</p>
           ) : (
-            <ul className="history">
+            <List>
               {d.missions.map((m) => (
                 <li key={m.id}>
-                  <Link href={`/fleet/missions/${m.id}`}>{m.number}</Link> · {m.destination}
-                  <div className="muted small">{[m.plate_number, m.distance_km !== null && `${format.number(m.distance_km)} km`].filter(Boolean).join(" · ")}</div>
+                  <TextLink href={`/fleet/missions/${m.id}`}>{m.number}</TextLink> · {m.destination}
+                  <div className="text-sm text-muted">{[m.plate_number, m.distance_km !== null && `${format.number(m.distance_km)} km`].filter(Boolean).join(" · ")}</div>
                 </li>
               ))}
-            </ul>
+            </List>
           )}
-        </section>
-        <section className="card">
-          <h2>{t("resources.shipments")}</h2>
+        </Card>
+        <Card>
+          <SectionTitle>{t("resources.shipments")}</SectionTitle>
           {d.shipments.length === 0 ? (
-            <p className="muted">{t("resources.none")}</p>
+            <p className="text-muted">{t("resources.none")}</p>
           ) : (
-            <ul className="history">
+            <List>
               {d.shipments.map((s) => (
                 <li key={s.id}>
-                  <Link href={`/shipments/${s.id}`}>{s.number}</Link> <ShipmentBadge status={s.status} />
-                  <div className="muted small">{s.request_number}{s.carrier && ` · ${s.carrier}`}</div>
+                  <TextLink href={`/shipments/${s.id}`}>{s.number}</TextLink> <ShipmentBadge status={s.status} />
+                  <div className="text-sm text-muted">{s.request_number}{s.carrier && ` · ${s.carrier}`}</div>
                 </li>
               ))}
-            </ul>
+            </List>
           )}
           {d.can.ship && (
             <p>
-              <Link href="/shipments" className="button-link secondary">{t("resources.newShipment")}</Link>
+              <ButtonLink href="/shipments" variant="secondary">{t("resources.newShipment")}</ButtonLink>
             </p>
           )}
-        </section>
-      </div>
+        </Card>
+      </CardGrid>
 
-      <h2>{t("team.title")}</h2>
+      <SectionTitle>{t("team.title")}</SectionTitle>
       {d.team.length === 0 ? (
-        <p className="muted">{t("team.empty")}</p>
+        <p className="text-muted">{t("team.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("team.member")}</th>
-                <th>{t("team.role")}</th>
-                <th>{t("team.period")}</th>
-                {d.can.contribute && <th />}
-              </tr>
-            </thead>
-            <tbody>
-              {d.team.map((m) => (
-                <tr key={`${m.user_id}-${m.deployed_from}`}>
-                  <td>
-                    {m.full_name} {m.active && <Badge tone="ok">{t("team.deployed")}</Badge>}
-                  </td>
-                  <td>{t(`teamRole.${m.team_role}`)}</td>
-                  <td>{m.deployed_to ? t("team.range", { from: date(m.deployed_from), to: date(m.deployed_to) }) : t("team.since", { from: date(m.deployed_from) })}</td>
-                  {d.can.contribute && (
-                    <td>
-                      {m.active && (
-                        <button type="button" className="secondary small" disabled={pending}
-                          onClick={() => void act(async () => {
-                            await emergencyApi.release(session, d.id, { user_id: m.user_id, deployed_from: m.deployed_from, deployed_to: new Date().toISOString().slice(0, 10) });
-                            return t("team.released", { name: m.full_name });
-                          })}
-                        >
-                          {t("team.release")}
-                        </button>
-                      )}
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("team.member")}</Th>
+              <Th>{t("team.role")}</Th>
+              <Th>{t("team.period")}</Th>
+              {d.can.contribute && <Th />}
+            </Tr>
+          </thead>
+          <tbody>
+            {d.team.map((m) => (
+              <Tr key={`${m.user_id}-${m.deployed_from}`}>
+                <Td>
+                  {m.full_name} {m.active && <Badge tone="ok">{t("team.deployed")}</Badge>}
+                </Td>
+                <Td>{t(`teamRole.${m.team_role}`)}</Td>
+                <Td>{m.deployed_to ? t("team.range", { from: date(m.deployed_from), to: date(m.deployed_to) }) : t("team.since", { from: date(m.deployed_from) })}</Td>
+                {d.can.contribute && (
+                  <Td>
+                    {m.active && (
+                      <Button type="button" variant="secondary" size="sm" disabled={pending}
+                        onClick={() => void act(async () => {
+                          await emergencyApi.release(session, d.id, { user_id: m.user_id, deployed_from: m.deployed_from, deployed_to: new Date().toISOString().slice(0, 10) });
+                          return t("team.released", { name: m.full_name });
+                        })}
+                      >
+                        {t("team.release")}
+                      </Button>
+                    )}
+                  </Td>
+                )}
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {d.can.contribute && options && <DeployForm detail={d} options={options} ctx={session} act={act} pending={pending} />}
     </>
@@ -275,8 +297,8 @@ function Coverage({ value }: { value: number | null }) {
   if (value === null) return <>—</>;
   const tone = value >= 1 ? "ok" : value >= 0.5 ? "warn" : "danger";
   return (
-    <span className="coverage">
-      <meter min={0} max={1} low={0.5} high={0.99} optimum={1} value={value} />
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+      <meter className="w-20" min={0} max={1} low={0.5} high={0.99} optimum={1} value={value} />
       <Badge tone={tone}>{format.number(value, { style: "percent" })}</Badge>
     </span>
   );
@@ -290,27 +312,27 @@ function PhaseCard({ detail: d, ctx, act, pending }: { detail: Detail; ctx: Sess
     return t("phase.done", { status: t(`status.${to}`) });
   });
   return (
-    <section className="card actions-card">
-      <h2>{t("phase.title")}</h2>
-      <div className="actions">
+    <Card>
+      <SectionTitle>{t("phase.title")}</SectionTitle>
+      <ButtonGroup>
         {d.next_statuses.filter((s) => s !== "CLOTUREE").map((s) => (
-          <button key={s} type="button" className="secondary" disabled={pending} onClick={() => void move(s)}>
+          <Button key={s} type="button" variant="secondary" disabled={pending} onClick={() => void move(s)}>
             {t(`phase.to.${s}`)}
-          </button>
+          </Button>
         ))}
-      </div>
+      </ButtonGroup>
       {d.next_statuses.includes("CLOTUREE") && (
-        <form className="form-grid" onSubmit={(e) => { e.preventDefault(); void move("CLOTUREE"); }}>
-          <label className="wide">
+        <FormGrid onSubmit={(e) => { e.preventDefault(); void move("CLOTUREE"); }}>
+          <Field className="col-span-full">
             {t("phase.closingNotes")}
-            <textarea required minLength={10} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("phase.closingPlaceholder")} />
-          </label>
-          <div className="wide">
-            <button type="submit" className="danger" disabled={pending || notes.trim().length < 10}>{t("phase.close")}</button>
-          </div>
-        </form>
+            <Textarea required minLength={10} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("phase.closingPlaceholder")} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" variant="danger" disabled={pending || notes.trim().length < 10}>{t("phase.close")}</Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -319,8 +341,8 @@ function NeedForm({ detail: d, options, ctx, act, pending }: { detail: Detail; o
   const [product, setProduct] = useState("");
   const [quantity, setQuantity] = useState("");
   return (
-    <form
-      className="card form-grid"
+    <FormGrid
+      card
       onSubmit={(e) => {
         e.preventDefault();
         const p = options.products.find((x) => x.id === Number(product));
@@ -330,27 +352,27 @@ function NeedForm({ detail: d, options, ctx, act, pending }: { detail: Detail; o
         }).then((ok) => ok && (setProduct(""), setQuantity("")));
       }}
     >
-      <h3 className="wide">{t("add")}</h3>
-      <label>
+      <SubTitle className="col-span-full">{t("add")}</SubTitle>
+      <Field>
         {t("product")}
-        <select required value={product} onChange={(e) => setProduct(e.target.value)}>
+        <Select required value={product} onChange={(e) => setProduct(e.target.value)}>
           <option value="">{t("choose")}</option>
           {options.products.map((p) => (
             <option key={p.id} value={p.id}>
               {p.code} · {p.name}
             </option>
           ))}
-        </select>
-      </label>
-      <label>
+        </Select>
+      </Field>
+      <Field>
         {t("needed")}
-        <input required inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-      </label>
-      <p className="wide muted small">{t("addHint")}</p>
-      <div className="wide">
-        <button type="submit" disabled={pending}>{t("submit")}</button>
-      </div>
-    </form>
+        <Input required inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+      </Field>
+      <p className="col-span-full text-sm text-muted">{t("addHint")}</p>
+      <ButtonGroup className="col-span-full">
+        <Button type="submit" disabled={pending}>{t("submit")}</Button>
+      </ButtonGroup>
+    </FormGrid>
   );
 }
 
@@ -363,8 +385,8 @@ function PreemptForm({ detail: d, ctx, act, pending }: { detail: Detail; ctx: Se
   const [quantity, setQuantity] = useState("");
   const stock = chosen?.stock.find((s) => s.warehouse_id === Number(warehouse));
   return (
-    <form
-      className="card form-grid"
+    <FormGrid
+      card
       onSubmit={(e) => {
         e.preventDefault();
         if (!chosen) return;
@@ -377,11 +399,11 @@ function PreemptForm({ detail: d, ctx, act, pending }: { detail: Detail; ctx: Se
         }).then((ok) => ok && setQuantity(""));
       }}
     >
-      <h3 className="wide">{t("title")}</h3>
-      <p className="wide muted small">{t("intro")}</p>
-      <label>
+      <SubTitle className="col-span-full">{t("title")}</SubTitle>
+      <p className="col-span-full text-sm text-muted">{t("intro")}</p>
+      <Field>
         {t("product")}
-        <select value={need} onChange={(e) => {
+        <Select value={need} onChange={(e) => {
           setNeed(e.target.value);
           const n = d.needs.find((x) => x.id === Number(e.target.value));
           setWarehouse(n?.stock[0] ? String(n.stock[0].warehouse_id) : "");
@@ -391,31 +413,31 @@ function PreemptForm({ detail: d, ctx, act, pending }: { detail: Detail; ctx: Se
               {n.product.code} · {n.product.name}
             </option>
           ))}
-        </select>
-      </label>
-      <label>
+        </Select>
+      </Field>
+      <Field>
         {t("warehouse")}
-        <select required value={warehouse} onChange={(e) => setWarehouse(e.target.value)}>
+        <Select required value={warehouse} onChange={(e) => setWarehouse(e.target.value)}>
           {chosen?.stock.map((s) => (
             <option key={s.warehouse_id} value={s.warehouse_id}>
               {s.warehouse_code}
             </option>
           ))}
-        </select>
-      </label>
-      <label>
+        </Select>
+      </Field>
+      <Field>
         {t("quantity")}
-        <input required inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-      </label>
+        <Input required inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+      </Field>
       {stock && (
-        <p className="wide small">
+        <p className="col-span-full text-sm">
           {t("capacity", { available: format.number(stock.available, "quantity"), preemptable: format.number(stock.preemptable, "quantity"), unit: chosen?.product.unit_code ?? "" })}
         </p>
       )}
-      <div className="wide">
-        <button type="submit" className="danger" disabled={pending || !warehouse}>{t("submit")}</button>
-      </div>
-    </form>
+      <ButtonGroup className="col-span-full">
+        <Button type="submit" variant="danger" disabled={pending || !warehouse}>{t("submit")}</Button>
+      </ButtonGroup>
+    </FormGrid>
   );
 }
 
@@ -435,8 +457,8 @@ function MobilizeForm({ detail: d, options, ctx, act, pending }: { detail: Detai
   const items = d.needs.map((n) => ({ product_id: n.product.id, qty_requested: lines[n.product.id] ? parseNumber(lines[n.product.id]) : 0 })).filter((i) => i.qty_requested > 0);
 
   return (
-    <form
-      className="card form-grid"
+    <FormGrid
+      card
       onSubmit={(e) => {
         e.preventDefault();
         void act(async () => {
@@ -448,50 +470,50 @@ function MobilizeForm({ detail: d, options, ctx, act, pending }: { detail: Detai
         });
       }}
     >
-      <h2 className="wide">{t("title")}</h2>
-      <p className="wide muted small">{t("intro")}</p>
-      <label>
+      <SectionTitle className="col-span-full">{t("title")}</SectionTitle>
+      <p className="col-span-full text-sm text-muted">{t("intro")}</p>
+      <Field>
         {t("department")}
-        <select required value={department} onChange={(e) => setDepartment(e.target.value)}>
+        <Select required value={department} onChange={(e) => setDepartment(e.target.value)}>
           {departments.map((x) => (
             <option key={x.id} value={x.id}>
               {x.code} – {x.name}
             </option>
           ))}
-        </select>
-      </label>
-      <label>
+        </Select>
+      </Field>
+      <Field>
         {t("warehouse")}
-        <select value={warehouse} onChange={(e) => setWarehouse(e.target.value)}>
+        <Select value={warehouse} onChange={(e) => setWarehouse(e.target.value)}>
           {warehouses.map((x) => (
             <option key={x.id} value={x.id}>
               {x.code} – {x.name}
             </option>
           ))}
-        </select>
-      </label>
-      <label className="wide">
+        </Select>
+      </Field>
+      <Field className="col-span-full">
         {t("justification")}
-        <input maxLength={2000} value={justification} onChange={(e) => setJustification(e.target.value)} placeholder={t("justificationPlaceholder")} />
-      </label>
+        <Input maxLength={2000} value={justification} onChange={(e) => setJustification(e.target.value)} placeholder={t("justificationPlaceholder")} />
+      </Field>
       {d.needs.length === 0 ? (
-        <p className="wide muted">{t("noNeeds")}</p>
+        <p className="col-span-full text-muted">{t("noNeeds")}</p>
       ) : (
-        <fieldset className="wide line">
-          <legend>{t("items")}</legend>
+        <Fieldset layout="line">
+          <Legend>{t("items")}</Legend>
           {d.needs.map((n) => (
-            <label key={n.id}>
+            <Field className="basis-40" key={n.id}>
               {n.product.code}
-              <input inputMode="decimal" value={lines[n.product.id] ?? ""} onChange={(e) => setLines((l) => ({ ...l, [n.product.id]: e.target.value }))} />
-              <span className="muted small">{t("remaining", { qty: format.number(remaining(n), "quantity"), unit: n.product.unit_code })}</span>
-            </label>
+              <Input inputMode="decimal" value={lines[n.product.id] ?? ""} onChange={(e) => setLines((l) => ({ ...l, [n.product.id]: e.target.value }))} />
+              <span className="text-sm text-muted">{t("remaining", { qty: format.number(remaining(n), "quantity"), unit: n.product.unit_code })}</span>
+            </Field>
           ))}
-        </fieldset>
+        </Fieldset>
       )}
-      <div className="wide">
-        <button type="submit" disabled={pending || items.length === 0 || !department}>{t("submit")}</button>
-      </div>
-    </form>
+      <ButtonGroup className="col-span-full">
+        <Button type="submit" disabled={pending || items.length === 0 || !department}>{t("submit")}</Button>
+      </ButtonGroup>
+    </FormGrid>
   );
 }
 
@@ -501,8 +523,8 @@ function DeployForm({ detail: d, options, ctx, act, pending }: { detail: Detail;
   const [form, setForm] = useState({ user: "", role: "", from: new Date().toISOString().slice(0, 10), to: "" });
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
   return (
-    <form
-      className="card form-grid"
+    <FormGrid
+      card
       onSubmit={(e) => {
         e.preventDefault();
         const name = users.find((u) => u.id === Number(form.user))?.full_name ?? "";
@@ -512,40 +534,40 @@ function DeployForm({ detail: d, options, ctx, act, pending }: { detail: Detail;
         }).then((ok) => ok && setForm((f) => ({ ...f, user: "", role: "" })));
       }}
     >
-      <h3 className="wide">{t("team.add")}</h3>
-      <label>
+      <SubTitle className="col-span-full">{t("team.add")}</SubTitle>
+      <Field>
         {t("team.member")}
-        <select required value={form.user} onChange={set("user")}>
+        <Select required value={form.user} onChange={set("user")}>
           <option value="">{t("needs.choose")}</option>
           {users.map((u) => (
             <option key={u.id} value={u.id}>
               {u.full_name}
             </option>
           ))}
-        </select>
-      </label>
-      <label>
+        </Select>
+      </Field>
+      <Field>
         {t("team.role")}
-        <select required value={form.role} onChange={set("role")}>
+        <Select required value={form.role} onChange={set("role")}>
           <option value="">{t("needs.choose")}</option>
           {options.team_roles.map((r) => (
             <option key={r} value={r}>
               {t(`teamRole.${r}`)}
             </option>
           ))}
-        </select>
-      </label>
-      <label>
+        </Select>
+      </Field>
+      <Field>
         {t("team.from")}
-        <input type="date" required value={form.from} onChange={set("from")} />
-      </label>
-      <label>
+        <Input type="date" required value={form.from} onChange={set("from")} />
+      </Field>
+      <Field>
         {t("team.to")}
-        <input type="date" value={form.to} onChange={set("to")} />
-      </label>
-      <div className="wide">
-        <button type="submit" disabled={pending}>{t("team.submit")}</button>
-      </div>
-    </form>
+        <Input type="date" value={form.to} onChange={set("to")} />
+      </Field>
+      <ButtonGroup className="col-span-full">
+        <Button type="submit" disabled={pending}>{t("team.submit")}</Button>
+      </ButtonGroup>
+    </FormGrid>
   );
 }

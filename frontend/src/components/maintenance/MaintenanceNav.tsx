@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { Profile } from "@/lib/auth";
 import type { Priority, TicketStatus } from "@/lib/maintenance";
-import { Badge, ModuleNav } from "../common/ui";
+import { Badge, ModuleNav, type Tone } from "../ui";
 import { hasCapability } from "../useSession";
 
 export type MaintenanceTab = "all" | "open" | "mine" | "assigned" | "to_validate" | "plans" | "new" | null;
@@ -31,10 +31,10 @@ export function MaintenanceNav({ user, current }: { user: Profile; current: Main
   );
 }
 
-const statusTone: Partial<Record<TicketStatus, string>> = {
-  OUVERT: "danger", AFFECTE: "warn", EN_COURS: "warn", EN_ATTENTE_PIECES: "warn", RESOLU: "ok", VALIDE: "ok", ANNULE: "muted",
+const statusTone: Partial<Record<TicketStatus, Tone>> = {
+  OUVERT: "danger", AFFECTE: "warn", EN_COURS: "warn", EN_ATTENTE_PIECES: "warn", RESOLU: "ok", VALIDE: "ok",
 };
-const priorityTone: Partial<Record<Priority, string>> = { CRITIQUE: "danger", HAUTE: "warn" };
+const priorityTone: Partial<Record<Priority, Tone>> = { CRITIQUE: "danger", HAUTE: "warn" };
 
 export function TicketBadge({ status }: { status: TicketStatus }) {
   const t = useTranslations("Maintenance.status");

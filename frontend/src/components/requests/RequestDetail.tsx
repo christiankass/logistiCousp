@@ -2,9 +2,34 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { requestsApi, type Availability, type HistoryEvent, type RequestDetail as Detail } from "@/lib/requests";
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonGroup,
+  ButtonLink,
+  Card,
+  Checkbox,
+  CheckField,
+  Facts,
+  Field,
+  Fieldset,
+  FormGrid,
+  Input,
+  Legend,
+  List,
+  PageTitle,
+  SectionTitle,
+  Select,
+  SubTitle,
+  Table,
+  Td,
+  TextLink,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { RequestNav } from "./RequestNav";
 import { StatusBadge } from "./StatusBadge";
@@ -34,7 +59,7 @@ export function RequestDetail({ id }: { id: number }) {
     if (ctx) load(ctx);
   }, [ctx, load]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const run: Run = async (action) => {
@@ -62,7 +87,7 @@ export function RequestDetail({ id }: { id: number }) {
     return (
       <>
         <RequestNav user={session.user} current={null} />
-        {error ? <p role="alert" className="form-error">{error}</p> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alert role="alert" tone="danger">{error}</Alert> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -75,18 +100,18 @@ export function RequestDetail({ id }: { id: number }) {
     <>
       <RequestNav user={session.user} current={null} />
       <p>
-        <Link href="/requests">← {t("detail.back")}</Link>
+        <TextLink href="/requests">← {t("detail.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.number} <StatusBadge status={d.status} />
-        {d.priority !== "NORMALE" && <span className="badge warn">{t(`priority.${d.priority}`)}</span>}
-      </h1>
+        {d.priority !== "NORMALE" && <Badge tone="warn">{t(`priority.${d.priority}`)}</Badge>}
+      </PageTitle>
       {d.current_step && (
-        <p className="muted">{t("detail.step", { order: d.current_step.order, count: d.current_step.count, role: d.current_step.role.name })}</p>
+        <p className="text-muted">{t("detail.step", { order: d.current_step.order, count: d.current_step.count, role: d.current_step.role.name })}</p>
       )}
 
-      <div className="card">
-        <dl className="facts">
+      <Card as="div">
+        <Facts>
           <Fact label={t("detail.requester")}>{d.requester.full_name}</Fact>
           <Fact label={t("detail.department")}>
             {d.department.name} ({d.organization.code})
@@ -97,72 +122,70 @@ export function RequestDetail({ id }: { id: number }) {
           <Fact label={t("detail.amount")}>{format.number(d.estimated_amount, "usd")}</Fact>
           {d.justification && <Fact label={t("detail.justification")}>{d.justification}</Fact>}
           {d.allow_partial && <Fact label={t("detail.partial")}>✓</Fact>}
-        </dl>
-      </div>
+        </Facts>
+      </Card>
 
       {notice && (
-        <p className="form-ok" role="status">
+        <Alert tone="success" role="status">
           {notice}
-        </p>
+        </Alert>
       )}
       {error && (
-        <p role="alert" className="form-error">
+        <Alert role="alert" tone="danger">
           {error}
-        </p>
+        </Alert>
       )}
 
       <Actions detail={d} ctx={session} run={run} pending={pending} />
 
-      <h2>{t("detail.items")}</h2>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{t("detail.product")}</th>
-              <th className="num">{t("detail.requested")}</th>
-              <th className="num">{t("detail.approved")}</th>
-              <th className="num">{t("detail.reserved")}</th>
-              <th className="num">{t("detail.shipped")}</th>
-              <th className="num">{t("detail.received")}</th>
-              <th>{t("detail.source")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {d.items.map((i) => (
-              <tr key={i.id}>
-                <td>
-                  <strong>{i.product.name}</strong>
-                  <div className="muted small">
-                    {i.product.code} · {i.product.unit_code}
-                    {i.comment && ` · ${i.comment}`}
+      <SectionTitle>{t("detail.items")}</SectionTitle>
+      <Table>
+        <thead>
+          <Tr>
+            <Th>{t("detail.product")}</Th>
+            <Th align="right">{t("detail.requested")}</Th>
+            <Th align="right">{t("detail.approved")}</Th>
+            <Th align="right">{t("detail.reserved")}</Th>
+            <Th align="right">{t("detail.shipped")}</Th>
+            <Th align="right">{t("detail.received")}</Th>
+            <Th>{t("detail.source")}</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          {d.items.map((i) => (
+            <Tr key={i.id}>
+              <Td>
+                <strong>{i.product.name}</strong>
+                <div className="text-xs text-muted">
+                  {i.product.code} · {i.product.unit_code}
+                  {i.comment && ` · ${i.comment}`}
+                </div>
+                {i.reservations.filter((r) => r.status === "ACTIVE").map((r) => (
+                  <div key={`${r.lot_number}-${r.expires_at}`} className="text-xs text-muted">
+                    {t("detail.reservedLot", {
+                      lot: r.lot_number === "SANS-LOT" ? t("detail.noLot") : r.lot_number,
+                      expiry: r.expiry_date ? date(r.expiry_date) : t("detail.noExpiry"),
+                      qty: qty(r.quantity),
+                    })}
+                    {r.expires_at && ` · ${t("detail.reservedUntil", { date: format.dateTime(new Date(r.expires_at), "withTime") })}`}
                   </div>
-                  {i.reservations.filter((r) => r.status === "ACTIVE").map((r) => (
-                    <div key={`${r.lot_number}-${r.expires_at}`} className="muted small">
-                      {t("detail.reservedLot", {
-                        lot: r.lot_number === "SANS-LOT" ? t("detail.noLot") : r.lot_number,
-                        expiry: r.expiry_date ? date(r.expiry_date) : t("detail.noExpiry"),
-                        qty: qty(r.quantity),
-                      })}
-                      {r.expires_at && ` · ${t("detail.reservedUntil", { date: format.dateTime(new Date(r.expires_at), "withTime") })}`}
-                    </div>
-                  ))}
-                </td>
-                <td className="num">{qty(i.qty_requested)}</td>
-                <td className="num">{qty(i.qty_approved)}</td>
-                <td className="num">{qty(i.qty_reserved)}</td>
-                <td className="num">{qty(i.qty_shipped)}</td>
-                <td className="num">{qty(i.qty_received)}</td>
-                <td>{i.source_warehouse?.code ?? "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                ))}
+              </Td>
+              <Td align="right">{qty(i.qty_requested)}</Td>
+              <Td align="right">{qty(i.qty_approved)}</Td>
+              <Td align="right">{qty(i.qty_reserved)}</Td>
+              <Td align="right">{qty(i.qty_shipped)}</Td>
+              <Td align="right">{qty(i.qty_received)}</Td>
+              <Td>{i.source_warehouse?.code ?? "—"}</Td>
+            </Tr>
+          ))}
+        </tbody>
+      </Table>
 
       {d.shipments.length > 0 && (
         <>
-          <h2>{t("detail.shipments")}</h2>
-          <ul>
+          <SectionTitle>{t("detail.shipments")}</SectionTitle>
+          <List>
             {d.shipments.map((s) => (
               <li key={s.id}>
                 <strong>{s.number}</strong> · {t(`shipmentStatus.${s.status}` as "shipmentStatus.LIVREE")}
@@ -171,18 +194,18 @@ export function RequestDetail({ id }: { id: number }) {
                 {s.dispatched_at && ` · ${format.dateTime(new Date(s.dispatched_at), "withTime")}`}
               </li>
             ))}
-          </ul>
+          </List>
         </>
       )}
 
-      <h2>{t("detail.history")}</h2>
+      <SectionTitle>{t("detail.history")}</SectionTitle>
       {history.length === 0 ? (
-        <p className="muted">{t("detail.noHistory")}</p>
+        <p className="text-muted">{t("detail.noHistory")}</p>
       ) : (
-        <ol className="history">
+        <List ordered>
           {history.map((e, n) => (
             <li key={n}>
-              <span className="muted small">{format.dateTime(new Date(e.at), "withTime")}</span>{" "}
+              <span className="text-sm text-muted">{format.dateTime(new Date(e.at), "withTime")}</span>{" "}
               {e.kind === "DECISION" && e.decision && e.step ? (
                 <strong>
                   {t(`decision.${e.decision}`)} – {t("detail.stepN", { order: e.step.order, role: e.step.role.name })}
@@ -190,11 +213,11 @@ export function RequestDetail({ id }: { id: number }) {
               ) : (
                 e.to_status && <StatusBadge status={e.to_status} />
               )}{" "}
-              <span className="muted">{t("detail.by", { name: e.by.full_name })}</span>
-              {e.comment && <div className="small"><em>{e.comment}</em></div>}
+              <span className="text-muted">{t("detail.by", { name: e.by.full_name })}</span>
+              {e.comment && <div className="text-sm"><em>{e.comment}</em></div>}
             </li>
           ))}
-        </ol>
+        </List>
       )}
     </>
   );
@@ -203,7 +226,7 @@ export function RequestDetail({ id }: { id: number }) {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="muted small">{label}</dt>
+      <dt className="text-sm text-muted">{label}</dt>
       <dd>{children}</dd>
     </div>
   );
@@ -223,62 +246,60 @@ function Actions({ detail: d, ctx, run, pending }: ActionProps) {
   if (!any) return null;
 
   return (
-    <section className="card actions-card">
-      <h2>{t("actions.title")}</h2>
+    <Card>
+      <SectionTitle>{t("actions.title")}</SectionTitle>
 
       {(d.can.edit || d.can.submit) && (
-        <div className="actions">
+        <ButtonGroup>
           {d.can.edit && (
-            <Link href={`/requests/${d.id}/edit`} className="button-link secondary">
+            <ButtonLink href={`/requests/${d.id}/edit`} variant="secondary">
               {t("actions.edit")}
-            </Link>
+            </ButtonLink>
           )}
           {d.can.submit && (
-            <button type="button" disabled={pending} onClick={() => run(() => requestsApi.submit(ctx, d.id, d.version))}>
+            <Button type="button" disabled={pending} onClick={() => run(() => requestsApi.submit(ctx, d.id, d.version))}>
               {t("actions.submit")}
-            </button>
+            </Button>
           )}
-        </div>
+        </ButtonGroup>
       )}
 
       {d.can.decide && d.current_step && <DecisionPanel detail={d} ctx={ctx} run={run} pending={pending} />}
 
       {d.can.prepare && (
-        <div className="actions">
-          <button type="button" disabled={pending} onClick={() => run(() => requestsApi.prepare(ctx, d.id, d.version))}>
+        <ButtonGroup>
+          <Button type="button" disabled={pending} onClick={() => run(() => requestsApi.prepare(ctx, d.id, d.version))}>
             {t("actions.prepare")}
-          </button>
-        </div>
+          </Button>
+        </ButtonGroup>
       )}
 
       {d.can.ship && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => requestsApi.ship(ctx, d.id, d.version, { carrier: carrier.trim() || undefined, waybill_number: waybill.trim() || undefined }));
           }}
         >
-          <p className="muted wide">{t("actions.shipIntro")}</p>
-          <label>
+          <p className="col-span-full text-muted">{t("actions.shipIntro")}</p>
+          <Field>
             {t("detail.carrier")}
-            <input value={carrier} onChange={(e) => setCarrier(e.target.value)} />
-          </label>
-          <label>
+            <Input value={carrier} onChange={(e) => setCarrier(e.target.value)} />
+          </Field>
+          <Field>
             {t("detail.waybill")}
-            <input value={waybill} onChange={(e) => setWaybill(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" disabled={pending}>
+            <Input value={waybill} onChange={(e) => setWaybill(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending}>
               {t("actions.ship")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {d.can.receive && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             const lines = d.items.map((i) => {
@@ -289,42 +310,41 @@ function Actions({ detail: d, ctx, run, pending }: ActionProps) {
             void run(() => requestsApi.receipt(ctx, d.id, d.version, { lines }));
           }}
         >
-          <p className="muted wide">{t("actions.receiptIntro")}</p>
+          <p className="col-span-full text-muted">{t("actions.receiptIntro")}</p>
           {d.items.map((i) => {
             const r = received[i.id] ?? { qty: String(i.qty_shipped), reason: "" };
             const gap = Number(r.qty.replace(",", ".")) < i.qty_shipped;
             return (
-              <fieldset key={i.id} className="line wide">
-                <legend>{i.product.name}</legend>
-                <label>
-                  {t("detail.received")} <span className="muted small">/ {i.qty_shipped}</span>
-                  <input
+              <Fieldset key={i.id} layout="line">
+                <Legend>{i.product.name}</Legend>
+                <Field className="basis-40">
+                  {t("detail.received")} <span className="text-sm text-muted">/ {i.qty_shipped}</span>
+                  <Input
                     inputMode="decimal"
                     aria-label={`${t("detail.received")} ${i.product.code}`}
                     value={r.qty}
                     onChange={(e) => setReceived((all) => ({ ...all, [i.id]: { ...r, qty: e.target.value } }))}
                   />
-                </label>
+                </Field>
                 {gap && (
-                  <label className="grow">
+                  <Field className="grow basis-64">
                     {t("actions.gapReason")}
-                    <input required value={r.reason} onChange={(e) => setReceived((all) => ({ ...all, [i.id]: { ...r, reason: e.target.value } }))} />
-                  </label>
+                    <Input required value={r.reason} onChange={(e) => setReceived((all) => ({ ...all, [i.id]: { ...r, reason: e.target.value } }))} />
+                  </Field>
                 )}
-              </fieldset>
+              </Fieldset>
             );
           })}
-          <div className="actions wide">
-            <button type="submit" disabled={pending}>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending}>
               {t("actions.receipt")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
 
       {(d.can.cancel || d.can.close) && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() =>
@@ -332,18 +352,18 @@ function Actions({ detail: d, ctx, run, pending }: ActionProps) {
             );
           }}
         >
-          <label className="wide">
+          <Field className="col-span-full">
             {d.can.cancel ? t("actions.cancelReason") : t("actions.closeReason")}
-            <input required={d.can.cancel} minLength={d.can.cancel ? 3 : undefined} value={reason} onChange={(e) => setReason(e.target.value)} />
-          </label>
-          <div className="actions wide">
-            <button type="submit" className="secondary" disabled={pending || (d.can.cancel && reason.trim().length < 3)}>
+            <Input required={d.can.cancel} minLength={d.can.cancel ? 3 : undefined} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" variant="secondary" disabled={pending || (d.can.cancel && reason.trim().length < 3)}>
               {d.can.cancel ? t("actions.cancel") : t("actions.close")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -392,89 +412,87 @@ function DecisionPanel({ detail: d, ctx, run, pending }: ActionProps) {
   const needsReason = comment.trim().length < 3;
 
   return (
-    <div className="form-grid">
-      <h3 className="wide">{t("decide.title")}</h3>
-      <p className="muted wide">
+    <FormGrid as="div">
+      <SubTitle className="col-span-full">{t("decide.title")}</SubTitle>
+      <p className="col-span-full text-muted">
         {t("decide.intro", { order: step.order, count: step.count, role: step.role.name })} {step.is_last && t("decide.finalIntro")}
       </p>
 
       {step.is_last && availability !== null && (
-        <div className="table-wrap wide">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("detail.product")}</th>
-                <th className="num">{t("detail.requested")}</th>
-                <th>{t("decide.warehouse")}</th>
-                <th className="num">{t("decide.toServe")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {availability.map((row) => {
-                const a = allocation[row.item_id] ?? { warehouse_id: "", quantity: "0" };
-                const set = (patch: Partial<typeof a>) => setAllocation((all) => ({ ...all, [row.item_id]: { ...a, ...patch } }));
-                return (
-                  <tr key={row.item_id}>
-                    <td>
-                      {row.product.name}
-                      <div className="muted small">{row.product.code}</div>
-                    </td>
-                    <td className="num">{format.number(row.qty_requested, "quantity")}</td>
-                    <td>
-                      <select
-                        aria-label={`${t("decide.warehouse")} ${row.product.code}`}
-                        value={a.warehouse_id}
-                        onChange={(e) => {
-                          const wid = e.target.value === "" ? "" : Number(e.target.value);
-                          const stock = row.warehouses.find((w) => w.id === wid)?.qty_available ?? 0;
-                          set({ warehouse_id: wid, quantity: String(Math.min(stock, row.qty_requested)) });
-                        }}
-                      >
-                        <option value="">{row.warehouses.every((w) => w.qty_available <= 0) ? t("decide.noStock") : "—"}</option>
-                        {row.warehouses.map((w) => (
-                          <option key={w.id} value={w.id}>
-                            {w.code} · {t("decide.available", { qty: format.number(w.qty_available, "quantity") })}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="num">
-                      <input
-                        inputMode="decimal"
-                        aria-label={`${t("decide.toServe")} ${row.product.code}`}
-                        value={a.quantity}
-                        onChange={(e) => set({ quantity: e.target.value })}
-                        disabled={a.warehouse_id === ""}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <Table className="col-span-full">
+          <thead>
+            <Tr>
+              <Th>{t("detail.product")}</Th>
+              <Th align="right">{t("detail.requested")}</Th>
+              <Th>{t("decide.warehouse")}</Th>
+              <Th align="right">{t("decide.toServe")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {availability.map((row) => {
+              const a = allocation[row.item_id] ?? { warehouse_id: "", quantity: "0" };
+              const set = (patch: Partial<typeof a>) => setAllocation((all) => ({ ...all, [row.item_id]: { ...a, ...patch } }));
+              return (
+                <Tr key={row.item_id}>
+                  <Td>
+                    {row.product.name}
+                    <div className="text-xs text-muted">{row.product.code}</div>
+                  </Td>
+                  <Td align="right">{format.number(row.qty_requested, "quantity")}</Td>
+                  <Td>
+                    <Select className="min-w-40"
+                      aria-label={`${t("decide.warehouse")} ${row.product.code}`}
+                      value={a.warehouse_id}
+                      onChange={(e) => {
+                        const wid = e.target.value === "" ? "" : Number(e.target.value);
+                        const stock = row.warehouses.find((w) => w.id === wid)?.qty_available ?? 0;
+                        set({ warehouse_id: wid, quantity: String(Math.min(stock, row.qty_requested)) });
+                      }}
+                    >
+                      <option value="">{row.warehouses.every((w) => w.qty_available <= 0) ? t("decide.noStock") : "—"}</option>
+                      {row.warehouses.map((w) => (
+                        <option key={w.id} value={w.id}>
+                          {w.code} · {t("decide.available", { qty: format.number(w.qty_available, "quantity") })}
+                        </option>
+                      ))}
+                    </Select>
+                  </Td>
+                  <Td align="right">
+                    <Input className="ml-auto w-24 text-right"
+                      inputMode="decimal"
+                      aria-label={`${t("decide.toServe")} ${row.product.code}`}
+                      value={a.quantity}
+                      onChange={(e) => set({ quantity: e.target.value })}
+                      disabled={a.warehouse_id === ""}
+                    />
+                  </Td>
+                </Tr>
+              );
+            })}
+          </tbody>
+        </Table>
       )}
       {step.is_last && (
-        <label className="checkbox wide">
-          <input type="checkbox" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} />
+        <CheckField className="col-span-full">
+          <Checkbox checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} />
           {t("decide.allowPartial")}
-        </label>
+        </CheckField>
       )}
-      <label className="wide">
+      <Field className="col-span-full">
         {t("decide.commentRequired")}
-        <input value={comment} onChange={(e) => setComment(e.target.value)} />
-      </label>
-      <div className="actions wide">
-        <button type="button" disabled={pending} onClick={() => decide("APPROUVE")}>
+        <Input value={comment} onChange={(e) => setComment(e.target.value)} />
+      </Field>
+      <ButtonGroup className="col-span-full">
+        <Button type="button" disabled={pending} onClick={() => decide("APPROUVE")}>
           {t("decide.approve")}
-        </button>
-        <button type="button" className="secondary" disabled={pending || needsReason} onClick={() => decide("RENVOYE")}>
+        </Button>
+        <Button type="button" variant="secondary" disabled={pending || needsReason} onClick={() => decide("RENVOYE")}>
           {t("decide.return")}
-        </button>
-        <button type="button" className="secondary" disabled={pending || needsReason} onClick={() => decide("REJETE")}>
+        </Button>
+        <Button type="button" variant="secondary" disabled={pending || needsReason} onClick={() => decide("REJETE")}>
           {t("decide.reject")}
-        </button>
-      </div>
-    </div>
+        </Button>
+      </ButtonGroup>
+    </FormGrid>
   );
 }

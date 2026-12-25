@@ -2,10 +2,9 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { MISSION_STATUSES, fleetApi, type MissionSummary, type MissionView } from "@/lib/fleet";
-import { Alerts } from "../common/ui";
+import { Alerts, Button, Field, FilterBar, Input, PageTitle, Select, Table, Td, TextLink, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { FleetNav, MissionBadge } from "./FleetNav";
 
@@ -35,7 +34,7 @@ export function MissionList({ view }: { view: MissionView }) {
     return () => clearTimeout(timer);
   }, [ctx, view, status, q, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   async function loadMore() {
@@ -50,74 +49,72 @@ export function MissionList({ view }: { view: MissionView }) {
   return (
     <>
       <FleetNav user={session.user} current={view} />
-      <h1>{t(`views.${view}`)}</h1>
-      <p className="muted">{t(`viewIntro.${view}`)}</p>
-      <div className="filters">
-        <label>
+      <PageTitle>{t(`views.${view}`)}</PageTitle>
+      <p className="text-muted">{t(`viewIntro.${view}`)}</p>
+      <FilterBar>
+        <Field>
           {t("list.search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchPlaceholder")} />
-        </label>
-        <label>
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchPlaceholder")} />
+        </Field>
+        <Field>
           {t("list.statusFilter")}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">{t("list.allStatuses")}</option>
             {MISSION_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {t(`missionStatus.${s}`)}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </Field>
+      </FilterBar>
       <Alerts error={error} />
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("list.empty")}</p>
+        <p className="text-muted">{t("list.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("list.number")}</th>
-                <th>{t("list.destination")}</th>
-                <th>{t("list.period")}</th>
-                <th>{t("list.vehicle")}</th>
-                <th>{t("list.requestedBy")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <Link href={`/fleet/missions/${r.id}`}>
-                      <strong>{r.number}</strong>
-                    </Link>
-                    <div>
-                      <MissionBadge status={r.status} />
-                    </div>
-                  </td>
-                  <td>
-                    {r.destination}
-                    <div className="muted small">{r.purpose}</div>
-                  </td>
-                  <td>{range(r.planned_start, r.planned_end)}</td>
-                  <td>
-                    {r.vehicle ? r.vehicle.plate_number : <span className="muted">{t("list.notAssigned")}</span>}
-                    {r.driver && <div className="muted small">{r.driver.full_name}</div>}
-                  </td>
-                  <td>{r.requested_by.full_name}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("list.number")}</Th>
+              <Th>{t("list.destination")}</Th>
+              <Th>{t("list.period")}</Th>
+              <Th>{t("list.vehicle")}</Th>
+              <Th>{t("list.requestedBy")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <Tr key={r.id}>
+                <Td>
+                  <TextLink href={`/fleet/missions/${r.id}`}>
+                    <strong>{r.number}</strong>
+                  </TextLink>
+                  <div>
+                    <MissionBadge status={r.status} />
+                  </div>
+                </Td>
+                <Td>
+                  {r.destination}
+                  <div className="text-xs text-muted">{r.purpose}</div>
+                </Td>
+                <Td>{range(r.planned_start, r.planned_end)}</Td>
+                <Td>
+                  {r.vehicle ? r.vehicle.plate_number : <span className="text-muted">{t("list.notAssigned")}</span>}
+                  {r.driver && <div className="text-xs text-muted">{r.driver.full_name}</div>}
+                </Td>
+                <Td>{r.requested_by.full_name}</Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {cursor && (
         <p>
-          <button type="button" className="secondary" onClick={loadMore}>
+          <Button type="button" variant="secondary" onClick={loadMore}>
             {t("list.loadMore")}
-          </button>
+          </Button>
         </p>
       )}
     </>

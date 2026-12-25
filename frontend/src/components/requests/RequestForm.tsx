@@ -6,6 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { PRIORITIES, requestsApi, type DraftInput, type Priority, type RequestDetail, type RequestOptions } from "@/lib/requests";
 import { stockApi, type Product } from "@/lib/stock";
+import { Alert, Button, ButtonGroup, Checkbox, CheckField, Field, Fieldset, FormGrid, Input, Legend, PageTitle, Select } from "../ui";
 import { useSession } from "../useSession";
 import { RequestNav } from "./RequestNav";
 
@@ -70,7 +71,7 @@ export function RequestForm({ id }: { id?: number }) {
     [options, departmentId],
   );
 
-  if (!ctx || options === null) return <p className="muted">{t("loading")}</p>;
+  if (!ctx || options === null) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const update = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -112,19 +113,19 @@ export function RequestForm({ id }: { id?: number }) {
   return (
     <>
       <RequestNav user={session.user} current={draft ? null : "new"} />
-      <h1>{draft ? t("form.editTitle", { number: draft.number }) : t("form.newTitle")}</h1>
-      <p className="muted">{t("form.intro")}</p>
+      <PageTitle>{draft ? t("form.editTitle", { number: draft.number }) : t("form.newTitle")}</PageTitle>
+      <p className="text-muted">{t("form.intro")}</p>
 
       {options.departments.length === 0 ? (
-        <p className="muted">{t("form.noDepartment")}</p>
+        <p className="text-muted">{t("form.noDepartment")}</p>
       ) : (
-        <form className="card form-grid" onSubmit={(e: FormEvent<HTMLFormElement>) => {
+        <FormGrid card onSubmit={(e: FormEvent<HTMLFormElement>) => {
             e.preventDefault();
             void save(false);
           }}>
-          <label>
+          <Field>
             {t("form.department")}
-            <select
+            <Select
               required
               value={departmentId}
               onChange={(e) => {
@@ -140,100 +141,100 @@ export function RequestForm({ id }: { id?: number }) {
                   {d.name} ({d.organization.code})
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("form.site")}
-            <select required value={siteId} onChange={(e) => setSiteId(e.target.value === "" ? "" : Number(e.target.value))}>
+            <Select required value={siteId} onChange={(e) => setSiteId(e.target.value === "" ? "" : Number(e.target.value))}>
               <option value="">—</option>
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("form.warehouse")}
-            <select value={warehouseId} onChange={(e) => setWarehouseId(e.target.value === "" ? "" : Number(e.target.value))}>
+            <Select value={warehouseId} onChange={(e) => setWarehouseId(e.target.value === "" ? "" : Number(e.target.value))}>
               <option value="">{t("form.noPreference")}</option>
               {warehouses.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.code} – {w.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("form.priority")}
-            <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
+            <Select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
               {PRIORITIES.map((p) => (
                 <option key={p} value={p}>
                   {t(`priority.${p}`)}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("form.neededBy")}
-            <input type="date" value={neededBy} onChange={(e) => setNeededBy(e.target.value)} />
-          </label>
-          <label className="wide">
+            <Input type="date" value={neededBy} onChange={(e) => setNeededBy(e.target.value)} />
+          </Field>
+          <Field className="col-span-full">
             {t("form.justification")}
-            <input value={justification} onChange={(e) => setJustification(e.target.value)} placeholder={t("form.justificationPlaceholder")} />
-          </label>
-          <label className="checkbox wide">
-            <input type="checkbox" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} />
+            <Input value={justification} onChange={(e) => setJustification(e.target.value)} placeholder={t("form.justificationPlaceholder")} />
+          </Field>
+          <CheckField className="col-span-full">
+            <Checkbox checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} />
             {t("form.allowPartial")}
-          </label>
+          </CheckField>
 
           {lines.map((line, index) => (
-            <fieldset key={line.key} className="line wide">
-              <legend>{t("form.lineN", { n: index + 1 })}</legend>
-              <label className="grow">
+            <Fieldset key={line.key} layout="line">
+              <Legend>{t("form.lineN", { n: index + 1 })}</Legend>
+              <Field className="grow basis-64">
                 {t("form.product")}
-                <select required value={line.product_id} onChange={(e) => update(line.key, { product_id: e.target.value === "" ? "" : Number(e.target.value) })}>
+                <Select required value={line.product_id} onChange={(e) => update(line.key, { product_id: e.target.value === "" ? "" : Number(e.target.value) })}>
                   <option value="">{t("form.chooseProduct")}</option>
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name} ({p.code})
                     </option>
                   ))}
-                </select>
-              </label>
-              <label>
+                </Select>
+              </Field>
+              <Field className="basis-40">
                 {t("form.quantity")}{" "}
-                <span className="muted small">{products.find((p) => p.id === line.product_id)?.unit.name}</span>
-                <input required inputMode="decimal" value={line.qty} onChange={(e) => update(line.key, { qty: e.target.value })} />
-              </label>
-              <label className="grow">
+                <span className="text-sm text-muted">{products.find((p) => p.id === line.product_id)?.unit.name}</span>
+                <Input required inputMode="decimal" value={line.qty} onChange={(e) => update(line.key, { qty: e.target.value })} />
+              </Field>
+              <Field className="grow basis-64">
                 {t("form.comment")}
-                <input value={line.comment} onChange={(e) => update(line.key, { comment: e.target.value })} />
-              </label>
+                <Input value={line.comment} onChange={(e) => update(line.key, { comment: e.target.value })} />
+              </Field>
               {lines.length > 1 && (
-                <button type="button" className="secondary small" onClick={() => setLines((ls) => ls.filter((l) => l.key !== line.key))}>
+                <Button type="button" variant="secondary" size="sm" onClick={() => setLines((ls) => ls.filter((l) => l.key !== line.key))}>
                   {t("form.removeLine")}
-                </button>
+                </Button>
               )}
-            </fieldset>
+            </Fieldset>
           ))}
 
-          <div className="actions wide">
-            <button type="button" className="secondary" onClick={() => setLines((ls) => [...ls, newLine()])}>
+          <ButtonGroup className="col-span-full">
+            <Button type="button" variant="secondary" onClick={() => setLines((ls) => [...ls, newLine()])}>
               {t("form.addLine")}
-            </button>
-          </div>
+            </Button>
+          </ButtonGroup>
 
-          {error && <p role="alert" className="form-error wide">{error}</p>}
-          <div className="actions wide">
-            <button type="submit" className="secondary" disabled={pending || !ready}>
+          {error && <Alert role="alert" tone="danger" className="col-span-full">{error}</Alert>}
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" variant="secondary" disabled={pending || !ready}>
               {pending ? t("form.saving") : t("form.saveDraft")}
-            </button>
-            <button type="button" disabled={pending || !ready} onClick={() => void save(true)}>
+            </Button>
+            <Button type="button" disabled={pending || !ready} onClick={() => void save(true)}>
               {t("form.saveAndSubmit")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
     </>
   );

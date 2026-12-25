@@ -2,11 +2,11 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { itApi, type MyEquipment as Mine } from "@/lib/it";
+import { toDate } from "@/lib/date";
 import { AssetBadge } from "../assets/AssetNav";
-import { Alerts, toDate } from "../common/ui";
+import { Alerts, ButtonLink, Card, CardGrid, List, PageTitle, SectionTitle, SubTitle } from "../ui";
 import { useSession } from "../useSession";
 import { ExpiryBadge, ItNav } from "./ItNav";
 
@@ -28,36 +28,36 @@ export function MyEquipment() {
       );
   }, [ctx, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   return (
     <>
       <ItNav user={session.user} current="mine" />
-      <header className="page-head">
-        <h1>{t("mine.title")}</h1>
-        <p className="muted">{t("mine.intro")}</p>
+      <header className="space-y-1">
+        <PageTitle>{t("mine.title")}</PageTitle>
+        <p className="text-muted">{t("mine.intro")}</p>
       </header>
       <Alerts error={error} />
       {data === null ? (
-        !error && <p className="muted">{t("loading")}</p>
+        !error && <p className="text-muted">{t("loading")}</p>
       ) : (
-        <div className="stack">
-          <h2 className="section-title">{t("mine.equipment")}</h2>
+        <div className="space-y-6">
+          <SectionTitle>{t("mine.equipment")}</SectionTitle>
           {data.equipment.length === 0 ? (
-            <p className="muted">{t("mine.noEquipment")}</p>
+            <p className="text-muted">{t("mine.noEquipment")}</p>
           ) : (
-            <div className="grid">
+            <CardGrid>
               {data.equipment.map((e) => (
-                <section key={e.id} className="card">
-                  <h3>
+                <Card key={e.id}>
+                  <SubTitle>
                     {e.designation} <AssetBadge status={e.status} />
-                  </h3>
-                  <p className="muted small">
+                  </SubTitle>
+                  <p className="text-sm text-muted">
                     {t(`type.${e.it_type}`)} ·{" "}
                     {[e.brand, e.model].filter(Boolean).join(" ")}
                   </p>
-                  <p className="small">
+                  <p className="text-sm">
                     {e.hostname && (
                       <>
                         {t("form.hostname")} : <strong>{e.hostname}</strong>
@@ -70,27 +70,27 @@ export function MyEquipment() {
                   </p>
                   {data.can.report &&
                     (e.status === "AFFECTE" || e.status === "DISPONIBLE") && (
-                      <Link
+                      <ButtonLink
                         href={`/maintenance/new?asset=${e.id}`}
-                        className="button-link secondary"
+                        variant="secondary"
                       >
                         {t("detail.reportFault")}
-                      </Link>
+                      </ButtonLink>
                     )}
-                </section>
+                </Card>
               ))}
-            </div>
+            </CardGrid>
           )}
 
-          <h2 className="section-title">{t("mine.licenses")}</h2>
+          <SectionTitle>{t("mine.licenses")}</SectionTitle>
           {data.licenses.length === 0 ? (
-            <p className="muted">{t("mine.noLicense")}</p>
+            <p className="text-muted">{t("mine.noLicense")}</p>
           ) : (
-            <ul className="history">
+            <List>
               {data.licenses.map((l, n) => (
                 <li key={`${l.id}-${n}`}>
                   <strong>{l.name}</strong> {l.version}{" "}
-                  <span className="muted small">
+                  <span className="text-sm text-muted">
                     {[
                       l.publisher,
                       l.on_equipment &&
@@ -100,7 +100,7 @@ export function MyEquipment() {
                       .join(" · ")}
                   </span>
                   {l.valid_to && (
-                    <div className="small">
+                    <div className="text-sm">
                       {t("detail.until", {
                         date: format.dateTime(toDate(l.valid_to), "short"),
                       })}{" "}
@@ -109,9 +109,9 @@ export function MyEquipment() {
                   )}
                 </li>
               ))}
-            </ul>
+            </List>
           )}
-          <p className="muted small">{t("mine.help")}</p>
+          <p className="text-sm text-muted">{t("mine.help")}</p>
         </div>
       )}
     </>

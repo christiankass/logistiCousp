@@ -7,7 +7,7 @@ import { assetsApi, type AssetSummary } from "@/lib/assets";
 import { ApiError } from "@/lib/auth";
 import { fleetApi, type Vehicle } from "@/lib/fleet";
 import { PRIORITIES, maintenanceApi, type Priority, type TargetKind, type TicketType } from "@/lib/maintenance";
-import { Alerts } from "../common/ui";
+import { Alerts, Button, ButtonGroup, Checkbox, CheckField, Field, Fieldset, FormGrid, Input, Legend, PageTitle, Select, Textarea } from "../ui";
 import { hasCapability, useSession } from "../useSession";
 import { MaintenanceNav } from "./MaintenanceNav";
 
@@ -50,7 +50,7 @@ export function TicketForm({ assetId, vehicleId }: { assetId?: number; vehicleId
     return () => clearTimeout(timer);
   }, [ctx, kind, q, fixed, assetId, vehicleId]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   const manager = hasCapability(session.user, "maintenance.manage");
   const choices: Choice[] = kind === "ASSET"
@@ -76,77 +76,77 @@ export function TicketForm({ assetId, vehicleId }: { assetId?: number; vehicleId
   return (
     <>
       <MaintenanceNav user={session.user} current="new" />
-      <h1>{t("form.title")}</h1>
-      <p className="muted">{t("form.intro")}</p>
+      <PageTitle>{t("form.title")}</PageTitle>
+      <p className="text-muted">{t("form.intro")}</p>
       <Alerts error={error} />
-      <form
-        className="card form-grid"
+      <FormGrid
+        card
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
       >
         {fixed ? (
-          <p className="wide">
+          <p className="col-span-full">
             <strong>{fixed.code}</strong> · {fixed.label}
           </p>
         ) : (
           <>
-            <fieldset className="wide checks">
-              <legend>{t("form.kind")}</legend>
+            <Fieldset layout="checks">
+              <Legend>{t("form.kind")}</Legend>
               {(["ASSET", "VEHICLE"] as const).map((k) => (
-                <label key={k} className="checkbox">
-                  <input type="radio" name="kind" checked={kind === k} onChange={() => { setKind(k); setTarget(""); }} /> {t(`kind.${k}`)}
-                </label>
+                <CheckField key={k}>
+                  <Checkbox type="radio" name="kind" checked={kind === k} onChange={() => { setKind(k); setTarget(""); }} /> {t(`kind.${k}`)}
+                </CheckField>
               ))}
-            </fieldset>
-            <label>
+            </Fieldset>
+            <Field>
               {t("form.search")}
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(`form.searchPlaceholder.${kind}`)} />
-            </label>
-            <label>
+              <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(`form.searchPlaceholder.${kind}`)} />
+            </Field>
+            <Field>
               {t(`kind.${kind}`)}
-              <select required value={target} onChange={(e) => setTarget(e.target.value)}>
+              <Select required value={target} onChange={(e) => setTarget(e.target.value)}>
                 <option value="">{t("form.choose")}</option>
                 {choices.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.code} · {c.label}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
           </>
         )}
         {manager && (
-          <label>
+          <Field>
             {t("form.type")}
-            <select value={type} onChange={(e) => setType(e.target.value as TicketType)}>
+            <Select value={type} onChange={(e) => setType(e.target.value as TicketType)}>
               <option value="CORRECTIVE">{t("type.CORRECTIVE")}</option>
               <option value="PREVENTIVE">{t("type.PREVENTIVE")}</option>
-            </select>
-          </label>
+            </Select>
+          </Field>
         )}
-        <label>
+        <Field>
           {t("form.priority")}
-          <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
+          <Select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
             {PRIORITIES.map((p) => (
               <option key={p} value={p}>
                 {t(`priority.${p}`)}
               </option>
             ))}
-          </select>
-        </label>
-        <label className="wide">
+          </Select>
+        </Field>
+        <Field className="col-span-full">
           {t("form.description")}
-          <textarea required minLength={3} maxLength={2000} rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("form.descriptionPlaceholder")} />
-        </label>
-        <p className="wide muted small">{type === "CORRECTIVE" ? t(`form.effect.${kind}`) : t("form.effect.PREVENTIVE")}</p>
-        <div className="wide">
-          <button type="submit" disabled={pending || !chosen}>
+          <Textarea required minLength={3} maxLength={2000} rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("form.descriptionPlaceholder")} />
+        </Field>
+        <p className="col-span-full text-sm text-muted">{type === "CORRECTIVE" ? t(`form.effect.${kind}`) : t("form.effect.PREVENTIVE")}</p>
+        <ButtonGroup className="col-span-full">
+          <Button type="submit" disabled={pending || !chosen}>
             {pending ? t("form.sending") : t("form.submit")}
-          </button>
-        </div>
-      </form>
+          </Button>
+        </ButtonGroup>
+      </FormGrid>
     </>
   );
 }

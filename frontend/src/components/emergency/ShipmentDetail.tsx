@@ -2,10 +2,28 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { emergencyApi, type ShipmentDetail as Detail, type ShipmentStatus } from "@/lib/emergency";
-import { Alerts, Fact, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import {
+  Alerts,
+  Button,
+  Card,
+  Fact,
+  Facts,
+  Field,
+  FormGrid,
+  Input,
+  PageTitle,
+  SectionTitle,
+  Select,
+  Table,
+  Td,
+  Textarea,
+  TextLink,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession } from "../useSession";
 import { EmergencyNav, ShipmentBadge } from "./EmergencyNav";
 
@@ -31,12 +49,12 @@ export function ShipmentDetail({ id }: { id: number }) {
       .catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   if (detail === null) {
     return (
       <>
         <EmergencyNav user={ctx.user} current={null} />
-        {error ? <Alerts error={error} /> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alerts error={error} /> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -48,29 +66,29 @@ export function ShipmentDetail({ id }: { id: number }) {
     <>
       <EmergencyNav user={ctx.user} current={null} />
       <p>
-        <Link href="/shipments">← {t("shipment.back")}</Link>
+        <TextLink href="/shipments">← {t("shipment.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.number} <ShipmentBadge status={d.status} />
-      </h1>
+      </PageTitle>
       <Alerts notice={notice} />
-      <div className="card">
-        <dl className="facts">
+      <Card as="div">
+        <Facts>
           <Fact label={t("shipments.request")}>
-            <Link href={`/requests/${d.request.id}`}>{d.request.number}</Link>
+            <TextLink href={`/requests/${d.request.id}`}>{d.request.number}</TextLink>
           </Fact>
           {d.operation && (
             <Fact label={t("shipment.operation")}>
-              <Link href={`/emergencies/${d.operation.id}`}>{d.operation.code}</Link>
+              <TextLink href={`/emergencies/${d.operation.id}`}>{d.operation.code}</TextLink>
             </Fact>
           )}
           <Fact label={t("shipments.destination")}>{d.destination.name}</Fact>
           <Fact label={t("shipments.transport")}>
             {d.mission ? (
-              <Link href={`/fleet/missions/${d.mission.id}`}>
+              <TextLink href={`/fleet/missions/${d.mission.id}`}>
                 {d.mission.number}
                 {d.mission.plate_number ? ` · ${d.mission.plate_number}` : ""}
-              </Link>
+              </TextLink>
             ) : (
               (d.carrier ?? "—")
             )}
@@ -79,53 +97,51 @@ export function ShipmentDetail({ id }: { id: number }) {
           <Fact label={t("shipments.dispatched")}>{d.dispatched_at ? when(d.dispatched_at) : "—"}</Fact>
           <Fact label={t("shipment.delivered")}>{d.delivered_at ? when(d.delivered_at) : "—"}</Fact>
           {d.received_by_name && <Fact label={t("shipment.receivedBy")}>{d.received_by_name}</Fact>}
-        </dl>
-      </div>
+        </Facts>
+      </Card>
 
-      <section className="card">
-        <h2>{t("shipment.items")}</h2>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("needs.product")}</th>
-                <th className="num">{t("needs.approved")}</th>
-                <th className="num">{t("needs.shipped")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.items.map((i) => (
-                <tr key={i.code}>
-                  <td>
-                    {i.code} · {i.name}
-                  </td>
-                  <td className="num">{i.qty_approved === null ? "—" : `${qty(i.qty_approved)} ${i.unit_code}`}</td>
-                  <td className="num">
-                    {qty(i.qty_shipped)} {i.unit_code}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <Card>
+        <SectionTitle>{t("shipment.items")}</SectionTitle>
+        <Table plain>
+          <thead>
+            <Tr>
+              <Th>{t("needs.product")}</Th>
+              <Th align="right">{t("needs.approved")}</Th>
+              <Th align="right">{t("needs.shipped")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {d.items.map((i) => (
+              <Tr key={i.code}>
+                <Td>
+                  {i.code} · {i.name}
+                </Td>
+                <Td align="right">{i.qty_approved === null ? "—" : `${qty(i.qty_approved)} ${i.unit_code}`}</Td>
+                <Td align="right">
+                  {qty(i.qty_shipped)} {i.unit_code}
+                </Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
+      </Card>
 
-      <section className="card">
-        <h2>{t("shipment.timeline")}</h2>
-        <ol className="timeline">
+      <Card>
+        <SectionTitle>{t("shipment.timeline")}</SectionTitle>
+        <ol className="space-y-3 border-l-2 border-line pl-4">
           {d.events.map((ev) => (
             <li key={ev.id}>
               <ShipmentBadge status={ev.status} /> <strong>{ev.location ?? "—"}</strong>
-              <span className="muted small">
+              <span className="text-sm text-muted">
                 {" "}
                 · {when(ev.occurred_at)} · {ev.recorded_by}
                 {ev.latitude !== null && ev.longitude !== null && ` · ${ev.latitude.toFixed(4)}, ${ev.longitude.toFixed(4)}`}
               </span>
-              {ev.note && <div className="small">{ev.note}</div>}
+              {ev.note && <div className="text-sm">{ev.note}</div>}
             </li>
           ))}
         </ol>
-      </section>
+      </Card>
 
       {d.can.track && (
         <EventForm
@@ -191,44 +207,44 @@ function EventForm({ detail, onSaved }: { detail: Detail; onSaved: (d: Detail, m
   };
 
   return (
-    <section className="card">
-      <h2>{t("record")}</h2>
+    <Card>
+      <SectionTitle>{t("record")}</SectionTitle>
       <Alerts error={error} />
-      <form onSubmit={submit} className="form-grid">
-        <label>
+      <FormGrid onSubmit={submit}>
+        <Field>
           {t("newStatus")}
-          <select value={status} onChange={(e) => setStatus(e.target.value as ShipmentStatus)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value as ShipmentStatus)}>
             {next.map((s) => (
               <option key={s} value={s}>
                 {s === "EN_TRANSIT" && detail.status === "EN_TRANSIT" ? t("checkpoint") : tc(`shipmentStatus.${s}`)}
               </option>
             ))}
-          </select>
-        </label>
-        <label>
+          </Select>
+        </Field>
+        <Field>
           {t("location")}
-          <input value={location} onChange={(e) => setLocation(e.target.value)} maxLength={150} placeholder={t("locationPlaceholder")} />
-        </label>
-        <p className="small">
-          <button type="button" className="secondary" onClick={locate}>
+          <Input value={location} onChange={(e) => setLocation(e.target.value)} maxLength={150} placeholder={t("locationPlaceholder")} />
+        </Field>
+        <p className="text-sm">
+          <Button type="button" variant="secondary" onClick={locate}>
             {t("locate")}
-          </button>{" "}
-          {coords && <span className="muted">{t("located", { lat: coords.latitude.toFixed(4), lng: coords.longitude.toFixed(4) })}</span>}
+          </Button>{" "}
+          {coords && <span className="text-muted">{t("located", { lat: coords.latitude.toFixed(4), lng: coords.longitude.toFixed(4) })}</span>}
         </p>
         {delivered && (
-          <label>
+          <Field>
             {t("receivedBy")}
-            <input value={receiver} onChange={(e) => setReceiver(e.target.value)} required maxLength={150} />
-          </label>
+            <Input value={receiver} onChange={(e) => setReceiver(e.target.value)} required maxLength={150} />
+          </Field>
         )}
-        <label>
+        <Field>
           {noteRequired ? t("noteRequired") : t("note")}
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} required={noteRequired} rows={2} />
-        </label>
-        <button type="submit" disabled={pending}>
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} required={noteRequired} rows={2} />
+        </Field>
+        <Button type="submit" disabled={pending}>
           {pending ? tc("form.sending") : t("submit")}
-        </button>
-      </form>
-    </section>
+        </Button>
+      </FormGrid>
+    </Card>
   );
 }

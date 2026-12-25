@@ -2,11 +2,28 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { parseNumber } from "@/lib/procurement";
 import { inventoryApi, type InventoryDetail as Detail } from "@/lib/stockops";
-import { Alerts, Fact, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import {
+  Alerts,
+  Button,
+  ButtonGroup,
+  Card,
+  Disclosure,
+  Fact,
+  Facts,
+  Field,
+  Input,
+  PageTitle,
+  SectionTitle,
+  Table,
+  Td,
+  TextLink,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession } from "../useSession";
 import { InventoryBadge } from "./InventoryList";
 import { StockNav } from "./StockNav";
@@ -35,13 +52,13 @@ export function InventoryDetail({ id }: { id: number }) {
     inventoryApi.get(ctx, id).then(load).catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   if (detail === null) {
     return (
       <>
         <StockNav user={session.user} />
-        {error ? <Alerts error={error} /> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alerts error={error} /> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -73,13 +90,13 @@ export function InventoryDetail({ id }: { id: number }) {
     <>
       <StockNav user={session.user} />
       <p>
-        <Link href="/stock/inventories">← {t("inventories.back")}</Link>
+        <TextLink href="/stock/inventories">← {t("inventories.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.number} <InventoryBadge status={d.status} />
-      </h1>
-      <div className="card">
-        <dl className="facts">
+      </PageTitle>
+      <Card as="div">
+        <Facts>
           <Fact label={t("warehouse")}>{d.warehouse.code} – {d.warehouse.name}</Fact>
           <Fact label={t("inventories.type")}>{t(`inventoryType.${d.inventory_type}`)}</Fact>
           <Fact label={t("inventories.openedBy")}>{d.created_by}</Fact>
@@ -87,116 +104,113 @@ export function InventoryDetail({ id }: { id: number }) {
           {d.validated_by && <Fact label={t("inventories.validatedBy")}>{d.validated_by}</Fact>}
           <Fact label={t("inventories.progress")}>{t("inventories.counted", { counted: d.totals.counted, lines: d.totals.lines })}</Fact>
           <Fact label={t("inventories.varianceValue")}>
-            <strong className={d.totals.value < 0 ? "alert-text" : undefined}>{usd(d.totals.value)}</strong>
-            <div className="small muted">{t("inventories.absValue", { value: usd(d.totals.abs_value) })}</div>
+            <strong className={d.totals.value < 0 ? "text-danger" : undefined}>{usd(d.totals.value)}</strong>
+            <div className="text-sm text-muted">{t("inventories.absValue", { value: usd(d.totals.abs_value) })}</div>
           </Fact>
-        </dl>
-        {d.warehouse_frozen && <p className="small alert-text">{t("inventories.frozen")}</p>}
-        {d.notes && <p className="small">{d.notes}</p>}
-        {d.status_reason && <p className="small"><strong>{t("inventories.reason")}</strong> {d.status_reason}</p>}
-      </div>
+        </Facts>
+        {d.warehouse_frozen && <p className="text-sm text-danger">{t("inventories.frozen")}</p>}
+        {d.notes && <p className="text-sm">{d.notes}</p>}
+        {d.status_reason && <p className="text-sm"><strong>{t("inventories.reason")}</strong> {d.status_reason}</p>}
+      </Card>
       <Alerts error={error} notice={notice} />
 
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{t("product")}</th>
-              <th>{t("lot")}</th>
-              <th className="num">{t("inventories.theoretical")}</th>
-              <th className="num">{t("inventories.countedQty")}</th>
-              <th className="num">{t("inventories.variance")}</th>
-              <th>{t("inventories.varianceReason")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {d.lines.map((l) => {
-              const variance = d.can.count ? liveVariance(l.id, l.qty_theoretical) : l.variance;
-              return (
-                <tr key={l.id}>
-                  <td>
-                    {l.product.code}
-                    <div className="small muted">{l.product.name}</div>
-                  </td>
-                  <td>
-                    {l.lot_number}
-                    {l.expiry_date && <div className="small muted">{format.dateTime(toDate(l.expiry_date), "short")}</div>}
-                  </td>
-                  <td className="num">{qty(l.qty_theoretical)} {l.product.unit_code}</td>
-                  <td className="num">
-                    {d.can.count ? (
-                      <input inputMode="decimal" aria-label={t("inventories.countOf", { product: l.product.code, lot: l.lot_number })} value={draft[l.id]?.qty ?? ""}
-                        onChange={(e) => setDraft((x) => ({ ...x, [l.id]: { ...x[l.id], qty: e.target.value } }))} />
-                    ) : l.qty_counted === null ? "—" : qty(l.qty_counted)}
-                  </td>
-                  <td className={`num${variance ? " alert-text" : ""}`}>
-                    {variance === null ? "—" : variance === 0 ? "0" : `${variance > 0 ? "+" : ""}${qty(variance)}`}
-                    {!d.can.count && l.variance_value ? <div className="small muted">{usd(l.variance_value)}</div> : null}
-                  </td>
-                  <td>
-                    {d.can.count ? (
-                      <input aria-label={t("inventories.reasonOf", { product: l.product.code, lot: l.lot_number })} value={draft[l.id]?.reason ?? ""}
-                        required={!!variance} onChange={(e) => setDraft((x) => ({ ...x, [l.id]: { ...x[l.id], reason: e.target.value } }))} />
-                    ) : (l.variance_reason ?? "")}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <Table>
+        <thead>
+          <Tr>
+            <Th>{t("product")}</Th>
+            <Th>{t("lot")}</Th>
+            <Th align="right">{t("inventories.theoretical")}</Th>
+            <Th align="right">{t("inventories.countedQty")}</Th>
+            <Th align="right">{t("inventories.variance")}</Th>
+            <Th>{t("inventories.varianceReason")}</Th>
+          </Tr>
+        </thead>
+        <tbody>
+          {d.lines.map((l) => {
+            const variance = d.can.count ? liveVariance(l.id, l.qty_theoretical) : l.variance;
+            return (
+              <Tr key={l.id}>
+                <Td>
+                  {l.product.code}
+                  <div className="text-xs text-muted">{l.product.name}</div>
+                </Td>
+                <Td>
+                  {l.lot_number}
+                  {l.expiry_date && <div className="text-xs text-muted">{format.dateTime(toDate(l.expiry_date), "short")}</div>}
+                </Td>
+                <Td align="right">{qty(l.qty_theoretical)} {l.product.unit_code}</Td>
+                <Td align="right">
+                  {d.can.count ? (
+                    <Input className="ml-auto w-24 text-right" inputMode="decimal" aria-label={t("inventories.countOf", { product: l.product.code, lot: l.lot_number })} value={draft[l.id]?.qty ?? ""}
+                      onChange={(e) => setDraft((x) => ({ ...x, [l.id]: { ...x[l.id], qty: e.target.value } }))} />
+                  ) : l.qty_counted === null ? "—" : qty(l.qty_counted)}
+                </Td>
+                <Td align="right" className={variance ? "text-danger" : undefined}>
+                  {variance === null ? "—" : variance === 0 ? "0" : `${variance > 0 ? "+" : ""}${qty(variance)}`}
+                  {!d.can.count && l.variance_value ? <div className="text-xs text-muted">{usd(l.variance_value)}</div> : null}
+                </Td>
+                <Td>
+                  {d.can.count ? (
+                    <Input className="min-w-36" aria-label={t("inventories.reasonOf", { product: l.product.code, lot: l.lot_number })} value={draft[l.id]?.reason ?? ""}
+                      required={!!variance} onChange={(e) => setDraft((x) => ({ ...x, [l.id]: { ...x[l.id], reason: e.target.value } }))} />
+                  ) : (l.variance_reason ?? "")}
+                </Td>
+              </Tr>
+            );
+          })}
+        </tbody>
+      </Table>
 
       {(d.can.count || d.can.cancel) && (
-        <div className="actions">
+        <ButtonGroup>
           {d.can.count && (
-            <button type="button" className="secondary" disabled={pending} onClick={() => void run(() => inventoryApi.count(session, d.id, counts()), t("inventories.saved"))}>
+            <Button type="button" variant="secondary" disabled={pending} onClick={() => void run(() => inventoryApi.count(session, d.id, counts()), t("inventories.saved"))}>
               {t("inventories.save")}
-            </button>
+            </Button>
           )}
           {d.can.submit && (
-            <button type="button" disabled={pending}
+            <Button type="button" disabled={pending}
               onClick={() => void run(async () => { await inventoryApi.count(session, d.id, counts()); return inventoryApi.submit(session, d.id); }, t("inventories.submitted"))}>
               {t("inventories.submit")}
-            </button>
+            </Button>
           )}
-        </div>
+        </ButtonGroup>
       )}
 
-      {d.validation_blocked && <p className="card small">{t("inventories.sod")}</p>}
+      {d.validation_blocked && <Card as="p" className="text-sm">{t("inventories.sod")}</Card>}
       {d.can.validate && (
-        <section className="card actions-card">
-          <h2>{t("inventories.validateTitle")}</h2>
-          <p className="small muted">
+        <Card>
+          <SectionTitle>{t("inventories.validateTitle")}</SectionTitle>
+          <p className="text-sm text-muted">
             {t("inventories.validateIntro")}{" "}
             {d.totals.abs_value > d.finance_threshold && !d.can.finance && t("inventories.financeNeeded", { threshold: usd(d.finance_threshold) })}
           </p>
-          <label>
+          <Field>
             {t("comment")}
-            <input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} />
-          </label>
-          <div className="actions">
-            <button type="button" disabled={pending} onClick={() => void run(() => inventoryApi.validate(session, d.id, "APPROUVE", comment || undefined), t("inventories.validated"))}>
+            <Input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} />
+          </Field>
+          <ButtonGroup>
+            <Button type="button" disabled={pending} onClick={() => void run(() => inventoryApi.validate(session, d.id, "APPROUVE", comment || undefined), t("inventories.validated"))}>
               {t("inventories.approve")}
-            </button>
-            <button type="button" className="secondary" disabled={pending || comment.trim().length < 3}
+            </Button>
+            <Button type="button" variant="secondary" disabled={pending || comment.trim().length < 3}
               onClick={() => void run(() => inventoryApi.validate(session, d.id, "RENVOYE", comment), t("inventories.returned"))}>
               {t("inventories.recount")}
-            </button>
-          </div>
-        </section>
+            </Button>
+          </ButtonGroup>
+        </Card>
       )}
       {d.can.cancel && (
-        <details className="card">
-          <summary>{t("inventories.cancel")}</summary>
-          <label>
+        <Disclosure title={t("inventories.cancel")}>
+          <Field>
             {t("reason")}
-            <input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} />
-          </label>
-          <button type="button" className="danger" disabled={pending || comment.trim().length < 3}
+            <Input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} />
+          </Field>
+          <Button type="button" variant="danger" disabled={pending || comment.trim().length < 3}
             onClick={() => void run(() => inventoryApi.cancel(session, d.id, comment), t("inventories.cancelled"))}>
             {t("inventories.cancelSubmit")}
-          </button>
-        </details>
+          </Button>
+        </Disclosure>
       )}
     </>
   );

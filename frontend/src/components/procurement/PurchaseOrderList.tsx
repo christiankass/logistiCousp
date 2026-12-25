@@ -2,9 +2,9 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { PURCHASE_ORDER_STATUSES, procurementApi, type PurchaseOrderSummary, type PurchaseOrderView } from "@/lib/procurement";
+import { Alert, Button, Field, FilterBar, Input, PageTitle, Select, Table, Td, TextLink, Th, Tr } from "../ui";
 import { useSession } from "../useSession";
 import { ProcurementNav } from "./ProcurementNav";
 import { PurchaseOrderBadge } from "./StatusBadges";
@@ -35,7 +35,7 @@ export function PurchaseOrderList({ view }: { view: PurchaseOrderView }) {
     return () => clearTimeout(timer);
   }, [ctx, view, status, q, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   async function loadMore() {
@@ -48,77 +48,75 @@ export function PurchaseOrderList({ view }: { view: PurchaseOrderView }) {
   return (
     <>
       <ProcurementNav user={session.user} current={view === "all" ? "orders" : view} />
-      <h1>{t(`orderViews.${view}`)}</h1>
-      <p className="muted">{t(`orderViewIntro.${view}`)}</p>
+      <PageTitle>{t(`orderViews.${view}`)}</PageTitle>
+      <p className="text-muted">{t(`orderViewIntro.${view}`)}</p>
 
-      <div className="filters">
-        <label>
+      <FilterBar>
+        <Field>
           {t("list.search")}
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchOrders")} />
-        </label>
-        <label>
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("list.searchOrders")} />
+        </Field>
+        <Field>
           {t("list.statusFilter")}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">{t("list.allStatuses")}</option>
             {PURCHASE_ORDER_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {t(`orderStatus.${s}`)}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </Field>
+      </FilterBar>
 
       {error && (
-        <p role="alert" className="form-error">
+        <Alert role="alert" tone="danger">
           {error}
-        </p>
+        </Alert>
       )}
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("list.emptyOrders")}</p>
+        <p className="text-muted">{t("list.emptyOrders")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("list.number")}</th>
-                <th>{t("list.supplier")}</th>
-                <th>{t("list.warehouse")}</th>
-                <th>{t("list.expected")}</th>
-                <th className="num">{t("list.total")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <Link href={`/procurement/orders/${r.id}`}>
-                      <strong>{r.number}</strong>
-                    </Link>
-                    <div>
-                      <PurchaseOrderBadge status={r.status} />
-                    </div>
-                  </td>
-                  <td>{r.supplier.name}</td>
-                  <td>
-                    {r.delivery_warehouse.code}
-                    <div className="muted small">{r.organization.code}</div>
-                  </td>
-                  <td>{r.expected_date ? format.dateTime(new Date(`${r.expected_date}T00:00:00`), "short") : "—"}</td>
-                  <td className="num">{format.number(r.total_amount, { style: "currency", currency: r.currency })}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("list.number")}</Th>
+              <Th>{t("list.supplier")}</Th>
+              <Th>{t("list.warehouse")}</Th>
+              <Th>{t("list.expected")}</Th>
+              <Th align="right">{t("list.total")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <Tr key={r.id}>
+                <Td>
+                  <TextLink href={`/procurement/orders/${r.id}`}>
+                    <strong>{r.number}</strong>
+                  </TextLink>
+                  <div>
+                    <PurchaseOrderBadge status={r.status} />
+                  </div>
+                </Td>
+                <Td>{r.supplier.name}</Td>
+                <Td>
+                  {r.delivery_warehouse.code}
+                  <div className="text-xs text-muted">{r.organization.code}</div>
+                </Td>
+                <Td>{r.expected_date ? format.dateTime(new Date(`${r.expected_date}T00:00:00`), "short") : "—"}</Td>
+                <Td align="right">{format.number(r.total_amount, { style: "currency", currency: r.currency })}</Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {cursor && (
         <p>
-          <button type="button" className="secondary" onClick={loadMore}>
+          <Button type="button" variant="secondary" onClick={loadMore}>
             {t("list.loadMore")}
-          </button>
+          </Button>
         </p>
       )}
     </>

@@ -2,12 +2,37 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { maintenanceApi, type TicketDetail as Detail } from "@/lib/maintenance";
 import { parseNumber } from "@/lib/procurement";
 import { stockApi, type Balance } from "@/lib/stock";
-import { Alerts, Fact } from "../common/ui";
+import {
+  Alert,
+  Alerts,
+  Button,
+  ButtonGroup,
+  Card,
+  CardGrid,
+  Checkbox,
+  CheckField,
+  Fact,
+  Facts,
+  Field,
+  Fieldset,
+  FormGrid,
+  Input,
+  Legend,
+  PageTitle,
+  SectionTitle,
+  Select,
+  SubTitle,
+  Table,
+  Td,
+  Textarea,
+  TextLink,
+  Th,
+  Tr,
+} from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { MaintenanceNav, PriorityBadge, TicketBadge } from "./MaintenanceNav";
 
@@ -28,7 +53,7 @@ export function TicketDetail({ id }: { id: number }) {
     maintenanceApi.ticket(ctx, id).then(setDetail).catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const run: Run = async (action) => {
@@ -52,7 +77,7 @@ export function TicketDetail({ id }: { id: number }) {
     return (
       <>
         <MaintenanceNav user={session.user} current={null} />
-        {error ? <Alerts error={error} /> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alerts error={error} /> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -65,29 +90,29 @@ export function TicketDetail({ id }: { id: number }) {
     <>
       <MaintenanceNav user={session.user} current={null} />
       <p>
-        <Link href="/maintenance">← {t("detail.back")}</Link>
+        <TextLink href="/maintenance">← {t("detail.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.number} <TicketBadge status={d.status} /> <PriorityBadge priority={d.priority} />
-      </h1>
-      <div className="grid">
-        <section className="card">
-          <h2>{t("detail.problem")}</h2>
+      </PageTitle>
+      <CardGrid>
+        <Card>
+          <SectionTitle>{t("detail.problem")}</SectionTitle>
           <p>{d.description}</p>
-          <dl className="facts">
+          <Facts>
             <Fact label={t(`kind.${d.target.kind}`)}>
-              <Link href={targetHref}>{d.target.code}</Link> · {d.target.label}
+              <TextLink href={targetHref}>{d.target.code}</TextLink> · {d.target.label}
             </Fact>
             <Fact label={t("detail.targetStatus")}>{d.target.status ? t(`targetStatus.${d.target.status}`) : "—"}</Fact>
             <Fact label={t("detail.site")}>{d.site.code} – {d.site.name}</Fact>
             <Fact label={t("detail.type")}>{t(`type.${d.ticket_type}`)}{d.plan && ` · ${d.plan.name}`}</Fact>
             <Fact label={t("detail.reportedBy")}>{d.reported_by.full_name} · {when(d.created_at)}</Fact>
             {d.previous_status && <Fact label={t("detail.previousStatus")}>{t(`targetStatus.${d.previous_status}`)}</Fact>}
-          </dl>
-        </section>
-        <section className="card">
-          <h2>{t("detail.work")}</h2>
-          <dl className="facts">
+          </Facts>
+        </Card>
+        <Card>
+          <SectionTitle>{t("detail.work")}</SectionTitle>
+          <Facts>
             <Fact label={t("detail.technician")}>{d.technician?.full_name ?? d.external_provider ?? "—"}</Fact>
             {d.scheduled_for && <Fact label={t("detail.scheduled")}>{when(d.scheduled_for)}</Fact>}
             {d.resolution_notes && <Fact label={t("detail.resolution")}>{d.resolution_notes}</Fact>}
@@ -97,43 +122,41 @@ export function TicketDetail({ id }: { id: number }) {
             <Fact label={t("detail.cost")}>
               {t("detail.costBreakdown", { parts: money(d.parts_cost), labor: money(d.labor_cost), total: money(d.total_cost) })}
             </Fact>
-          </dl>
-        </section>
-      </div>
+          </Facts>
+        </Card>
+      </CardGrid>
       <Alerts notice={notice} error={error} />
-      {d.validation_blocked && <p className="form-error">{t("detail.validationBlocked")}</p>}
+      {d.validation_blocked && <Alert tone="danger">{t("detail.validationBlocked")}</Alert>}
       <Actions detail={d} ctx={session} run={run} pending={pending} />
-      <h2>{t("parts.title")}</h2>
+      <SectionTitle>{t("parts.title")}</SectionTitle>
       {d.parts.length === 0 ? (
-        <p className="muted">{t("parts.none")}</p>
+        <p className="text-muted">{t("parts.none")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("parts.description")}</th>
-                <th>{t("parts.source")}</th>
-                <th className="num">{t("parts.quantity")}</th>
-                <th className="num">{t("parts.unitCost")}</th>
-                <th className="num">{t("parts.total")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.parts.map((p) => (
-                <tr key={p.id}>
-                  <td>{p.description}</td>
-                  <td>
-                    {t(`parts.${p.source}`)}
-                    {p.warehouse_code && <div className="muted small">{[p.warehouse_code, p.lot_number].filter(Boolean).join(" · ")}</div>}
-                  </td>
-                  <td className="num">{format.number(p.quantity, "quantity")}</td>
-                  <td className="num">{p.unit_cost === null ? "—" : money(p.unit_cost)}</td>
-                  <td className="num">{p.total === null ? "—" : money(p.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("parts.description")}</Th>
+              <Th>{t("parts.source")}</Th>
+              <Th align="right">{t("parts.quantity")}</Th>
+              <Th align="right">{t("parts.unitCost")}</Th>
+              <Th align="right">{t("parts.total")}</Th>
+            </Tr>
+          </thead>
+          <tbody>
+            {d.parts.map((p) => (
+              <Tr key={p.id}>
+                <Td>{p.description}</Td>
+                <Td>
+                  {t(`parts.${p.source}`)}
+                  {p.warehouse_code && <div className="text-xs text-muted">{[p.warehouse_code, p.lot_number].filter(Boolean).join(" · ")}</div>}
+                </Td>
+                <Td align="right">{format.number(p.quantity, "quantity")}</Td>
+                <Td align="right">{p.unit_cost === null ? "—" : money(p.unit_cost)}</Td>
+                <Td align="right">{p.total === null ? "—" : money(p.total)}</Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
       {d.can.add_part && <PartForm detail={d} ctx={session} run={run} pending={pending} />}
     </>
@@ -153,11 +176,10 @@ function Actions({ detail: d, ctx, run, pending }: { detail: Detail; ctx: Sessio
   if (!c.assign && !c.cancel && !c.start && !c.hold && !c.resume && !c.resolve && !c.validate) return null;
 
   return (
-    <section className="card actions-card">
-      <h2>{t("actions.title")}</h2>
+    <Card>
+      <SectionTitle>{t("actions.title")}</SectionTitle>
       {c.assign && d.technicians && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => maintenanceApi.assign(ctx, d.id, {
@@ -167,107 +189,105 @@ function Actions({ detail: d, ctx, run, pending }: { detail: Detail; ctx: Sessio
             }));
           }}
         >
-          <h3 className="wide">{d.status === "AFFECTE" ? t("actions.reassign") : t("actions.assign")}</h3>
-          <label>
+          <SubTitle className="col-span-full">{d.status === "AFFECTE" ? t("actions.reassign") : t("actions.assign")}</SubTitle>
+          <Field>
             {t("actions.technician")}
-            <select value={technician} onChange={(e) => setTechnician(e.target.value)}>
+            <Select value={technician} onChange={(e) => setTechnician(e.target.value)}>
               <option value="">{t("actions.noTechnician")}</option>
               {d.technicians.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.full_name} ({t("actions.load", { count: u.open_tickets })})
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("actions.provider")}
-            <input value={provider} onChange={(e) => setProvider(e.target.value)} maxLength={200} placeholder={t("actions.providerPlaceholder")} />
-          </label>
-          <label>
+            <Input value={provider} onChange={(e) => setProvider(e.target.value)} maxLength={200} placeholder={t("actions.providerPlaceholder")} />
+          </Field>
+          <Field>
             {t("actions.scheduled")}
-            <input type="datetime-local" value={scheduled} onChange={(e) => setScheduled(e.target.value)} />
-          </label>
-          <div className="wide">
-            <button type="submit" disabled={pending || (!technician && !provider.trim())}>{t("actions.assignSubmit")}</button>
-          </div>
-        </form>
+            <Input type="datetime-local" value={scheduled} onChange={(e) => setScheduled(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending || (!technician && !provider.trim())}>{t("actions.assignSubmit")}</Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
-      {(c.start || c.hold || c.resume) && <div className="actions">
+      {(c.start || c.hold || c.resume) && <ButtonGroup>
         {c.start && (
-          <button type="button" disabled={pending} onClick={() => void run(() => maintenanceApi.step(ctx, d.id, "start"))}>
+          <Button type="button" disabled={pending} onClick={() => void run(() => maintenanceApi.step(ctx, d.id, "start"))}>
             {t("actions.start")}
-          </button>
+          </Button>
         )}
         {c.hold && (
-          <button type="button" className="secondary" disabled={pending} onClick={() => void run(() => maintenanceApi.step(ctx, d.id, "hold"))}>
+          <Button type="button" variant="secondary" disabled={pending} onClick={() => void run(() => maintenanceApi.step(ctx, d.id, "hold"))}>
             {t("actions.hold")}
-          </button>
+          </Button>
         )}
         {c.resume && (
-          <button type="button" disabled={pending} onClick={() => void run(() => maintenanceApi.step(ctx, d.id, "resume"))}>
+          <Button type="button" disabled={pending} onClick={() => void run(() => maintenanceApi.step(ctx, d.id, "resume"))}>
             {t("actions.resume")}
-          </button>
+          </Button>
         )}
-      </div>}
+      </ButtonGroup>}
       {c.resolve && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => maintenanceApi.resolve(ctx, d.id, { resolution_notes: notes.trim(), labor_cost: labor.trim() ? parseNumber(labor) : null }));
           }}
         >
-          <h3 className="wide">{t("actions.resolve")}</h3>
-          <label className="wide">
+          <SubTitle className="col-span-full">{t("actions.resolve")}</SubTitle>
+          <Field className="col-span-full">
             {t("actions.notes")}
-            <textarea required minLength={3} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("actions.notesPlaceholder")} />
-          </label>
-          <label>
+            <Textarea required minLength={3} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("actions.notesPlaceholder")} />
+          </Field>
+          <Field>
             {t("actions.labor", { currency: d.currency })}
-            <input inputMode="decimal" value={labor} onChange={(e) => setLabor(e.target.value)} />
-          </label>
-          <div className="wide">
-            <button type="submit" disabled={pending}>{t("actions.resolveSubmit")}</button>
-          </div>
-        </form>
+            <Input inputMode="decimal" value={labor} onChange={(e) => setLabor(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending}>{t("actions.resolveSubmit")}</Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
       {c.validate && (
-        <form className="form-grid" onSubmit={(e) => e.preventDefault()}>
-          <h3 className="wide">{t("actions.validate")}</h3>
-          <p className="wide muted small">{t("actions.validateIntro")}</p>
-          <label className="wide">
+        <FormGrid onSubmit={(e) => e.preventDefault()}>
+          <SubTitle className="col-span-full">{t("actions.validate")}</SubTitle>
+          <p className="col-span-full text-sm text-muted">{t("actions.validateIntro")}</p>
+          <Field className="col-span-full">
             {t("actions.comment")}
-            <input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} placeholder={t("actions.commentPlaceholder")} />
-          </label>
-          <div className="wide actions">
-            <button type="button" disabled={pending} onClick={() => void run(() => maintenanceApi.validate(ctx, d.id, "APPROUVE", comment.trim() || undefined))}>
+            <Input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} placeholder={t("actions.commentPlaceholder")} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="button" disabled={pending} onClick={() => void run(() => maintenanceApi.validate(ctx, d.id, "APPROUVE", comment.trim() || undefined))}>
               {t("actions.approve")}
-            </button>
-            <button type="button" className="danger" disabled={pending || comment.trim().length < 3} onClick={() => void run(() => maintenanceApi.validate(ctx, d.id, "REJETE", comment.trim()))}>
+            </Button>
+            <Button type="button" variant="danger" disabled={pending || comment.trim().length < 3} onClick={() => void run(() => maintenanceApi.validate(ctx, d.id, "REJETE", comment.trim()))}>
               {t("actions.reject")}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
       {c.cancel && (
-        <form
-          className="form-grid"
+        <FormGrid
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => maintenanceApi.cancel(ctx, d.id, reason.trim()));
           }}
         >
-          <h3 className="wide">{t("actions.cancel")}</h3>
-          <label className="wide">
+          <SubTitle className="col-span-full">{t("actions.cancel")}</SubTitle>
+          <Field className="col-span-full">
             {t("actions.reason")}
-            <input required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
-          </label>
-          <div className="wide">
-            <button type="submit" className="danger" disabled={pending}>{t("actions.cancelSubmit")}</button>
-          </div>
-        </form>
+            <Input required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" variant="danger" disabled={pending}>{t("actions.cancelSubmit")}</Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -290,8 +310,8 @@ function PartForm({ detail: d, ctx, run, pending }: { detail: Detail; ctx: Sessi
   }, [ctx, source, warehouse]);
 
   return (
-    <form
-      className="card form-grid"
+    <FormGrid
+      card
       onSubmit={(e) => {
         e.preventDefault();
         const qty = parseNumber(quantity);
@@ -308,61 +328,61 @@ function PartForm({ detail: d, ctx, run, pending }: { detail: Detail; ctx: Sessi
         });
       }}
     >
-      <h3 className="wide">{t("add")}</h3>
+      <SubTitle className="col-span-full">{t("add")}</SubTitle>
       {fromStock && (
-        <fieldset className="checks">
-          <legend>{t("source")}</legend>
+        <Fieldset layout="checks">
+          <Legend>{t("source")}</Legend>
           {(["STOCK", "EXTERNE"] as const).map((s) => (
-            <label key={s} className="checkbox">
-              <input type="radio" name="source" checked={source === s} onChange={() => setSource(s)} /> {t(s)}
-            </label>
+            <CheckField key={s}>
+              <Checkbox type="radio" name="source" checked={source === s} onChange={() => setSource(s)} /> {t(s)}
+            </CheckField>
           ))}
-        </fieldset>
+        </Fieldset>
       )}
       {source === "STOCK" ? (
         <>
-          <label>
+          <Field>
             {t("warehouse")}
-            <select value={warehouse} onChange={(e) => setWarehouse(e.target.value)}>
+            <Select value={warehouse} onChange={(e) => setWarehouse(e.target.value)}>
               {d.warehouses?.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.code} – {w.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
+            </Select>
+          </Field>
+          <Field>
             {t("product")}
-            <select required value={product} onChange={(e) => setProduct(e.target.value)}>
+            <Select required value={product} onChange={(e) => setProduct(e.target.value)}>
               <option value="">{t("choose")}</option>
               {balances.map((b) => (
                 <option key={b.product.id} value={b.product.id}>
                   {b.product.code} · {b.product.name} ({t("available", { qty: format.number(b.qty_available, "quantity"), unit: b.product.unit_code })})
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
         </>
       ) : (
         <>
-          <label>
+          <Field>
             {t("description")}
-            <input required minLength={2} maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} />
-          </label>
-          <label>
+            <Input required minLength={2} maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} />
+          </Field>
+          <Field>
             {t("unitCost")} ({d.currency})
-            <input inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
-          </label>
+            <Input inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
+          </Field>
         </>
       )}
-      <label>
+      <Field>
         {t("quantity")}
-        <input required inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-      </label>
-      <p className="wide muted small">{source === "STOCK" ? t("stockHint") : t("externalHint")}</p>
-      <div className="wide">
-        <button type="submit" disabled={pending}>{t("submit")}</button>
-      </div>
-    </form>
+        <Input required inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+      </Field>
+      <p className="col-span-full text-sm text-muted">{source === "STOCK" ? t("stockHint") : t("externalHint")}</p>
+      <ButtonGroup className="col-span-full">
+        <Button type="submit" disabled={pending}>{t("submit")}</Button>
+      </ButtonGroup>
+    </FormGrid>
   );
 }

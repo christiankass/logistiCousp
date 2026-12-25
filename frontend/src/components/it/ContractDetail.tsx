@@ -2,11 +2,11 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { itApi, type ContractDetail as Detail } from "@/lib/it";
+import { toDate } from "@/lib/date";
 import { AssetBadge } from "../assets/AssetNav";
-import { Alerts, Badge, Fact, toDate } from "../common/ui";
+import { Alerts, Badge, ButtonGroup, ButtonLink, Card, CardGrid, Fact, Facts, List, PageTitle, SectionTitle, TextLink } from "../ui";
 import { useSession } from "../useSession";
 import { ExpiryBadge, ItNav } from "./ItNav";
 
@@ -23,13 +23,13 @@ export function ContractDetail({ id }: { id: number }) {
     itApi.getContract(ctx, id).then(setDetail).catch((e) => setError(e instanceof ApiError ? e.userMessage : t("networkError")));
   }, [ctx, id, t]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
   if (d === null) {
     return (
       <>
         <ItNav user={session.user} current="contracts" />
-        {error ? <Alerts error={error} /> : <p className="muted">{t("loading")}</p>}
+        {error ? <Alerts error={error} /> : <p className="text-muted">{t("loading")}</p>}
       </>
     );
   }
@@ -39,18 +39,18 @@ export function ContractDetail({ id }: { id: number }) {
     <>
       <ItNav user={session.user} current="contracts" />
       <p>
-        <Link href="/it/contracts">← {t("contracts.back")}</Link>
+        <TextLink href="/it/contracts">← {t("contracts.back")}</TextLink>
       </p>
-      <h1>
+      <PageTitle>
         {d.title} <ExpiryBadge expiry={d.expiry} /> {!d.is_active && <Badge>{t("contracts.inactive")}</Badge>}
-      </h1>
-      <p className="muted">
+      </PageTitle>
+      <p className="text-muted">
         {d.number} · {t(`contractType.${d.contract_type}`)}
       </p>
-      <div className="grid">
-        <section className="card">
-          <h2>{t("contracts.facts")}</h2>
-          <dl className="facts">
+      <CardGrid>
+        <Card>
+          <SectionTitle>{t("contracts.facts")}</SectionTitle>
+          <Facts>
             <Fact label={t("contracts.supplier")}>{d.supplier?.name ?? "—"}</Fact>
             {d.supplier_reference && <Fact label={t("contractForm.reference")}>{d.supplier_reference}</Fact>}
             <Fact label={t("contractForm.start")}>{date(d.start_date)}</Fact>
@@ -59,39 +59,39 @@ export function ContractDetail({ id }: { id: number }) {
             <Fact label={t("contractForm.contact")}>{d.support_contact ?? "—"}</Fact>
             <Fact label={t("contractForm.cost")}>{d.cost === null ? "—" : format.number(d.cost, { style: "currency", currency: d.currency })}</Fact>
             <Fact label={t("form.purchaseOrder")}>
-              {d.purchase_order ? <Link href={`/procurement/orders/${d.purchase_order.id}`}>{d.purchase_order.number}</Link> : "—"}
+              {d.purchase_order ? <TextLink href={`/procurement/orders/${d.purchase_order.id}`}>{d.purchase_order.number}</TextLink> : "—"}
             </Fact>
-          </dl>
-          {d.notes && <p className="small">{d.notes}</p>}
+          </Facts>
+          {d.notes && <p className="text-sm">{d.notes}</p>}
           {d.can.edit && (
-            <p className="actions">
-              <Link href={`/it/contracts/${d.id}/edit`} className="button-link secondary">
+            <ButtonGroup>
+              <ButtonLink href={`/it/contracts/${d.id}/edit`} variant="secondary">
                 {t("detail.edit")}
-              </Link>
-            </p>
+              </ButtonLink>
+            </ButtonGroup>
           )}
-        </section>
-        <section className="card">
-          <h2>{t("contractForm.covered", { n: d.assets.length })}</h2>
+        </Card>
+        <Card>
+          <SectionTitle>{t("contractForm.covered", { n: d.assets.length })}</SectionTitle>
           {d.assets.length === 0 ? (
-            <p className="muted">{t("contracts.noAsset")}</p>
+            <p className="text-muted">{t("contracts.noAsset")}</p>
           ) : (
-            <ul className="history">
+            <List>
               {d.assets.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/it/equipment/${a.id}`}>
+                  <TextLink href={`/it/equipment/${a.id}`}>
                     <strong>{a.hostname ?? a.inventory_number}</strong>
-                  </Link>{" "}
+                  </TextLink>{" "}
                   <AssetBadge status={a.status} />
-                  <div className="muted small">
+                  <div className="text-sm text-muted">
                     {t(`type.${a.it_type}`)} · {a.designation}
                   </div>
                 </li>
               ))}
-            </ul>
+            </List>
           )}
-        </section>
-      </div>
+        </Card>
+      </CardGrid>
     </>
   );
 }

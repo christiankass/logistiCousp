@@ -4,7 +4,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/auth";
 import { biApi, REPORTS, type DashboardOptions, type Filters, type ReportCode, type Summary } from "@/lib/bi";
-import { Alerts, toDate } from "../common/ui";
+import { toDate } from "@/lib/date";
+import { Alerts, Button, ButtonGroup, Card, CardGrid, Field, FormGrid, Input, PageTitle, SectionTitle, Select, Table, Td, Th, Tr } from "../ui";
 import { IndicatorCard } from "./IndicatorCard";
 import { useSession } from "../useSession";
 
@@ -44,7 +45,7 @@ export function ReportsDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctx, filters]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const set = (key: keyof Filters) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [key]: e.target.value }));
@@ -82,161 +83,159 @@ export function ReportsDashboard() {
 
   return (
     <>
-      <h1>{t("title")}</h1>
-      <p className="muted">{t("intro")}</p>
+      <PageTitle>{t("title")}</PageTitle>
+      <p className="text-muted">{t("intro")}</p>
 
-      <form className="card form-grid" onSubmit={apply} aria-label={t("filters")}>
-        <label>
+      <FormGrid card onSubmit={apply} aria-label={t("filters")}>
+        <Field>
           {t("from")}
-          <input type="date" value={draft.from ?? ""} onChange={set("from")} />
-        </label>
-        <label>
+          <Input type="date" value={draft.from ?? ""} onChange={set("from")} />
+        </Field>
+        <Field>
           {t("to")}
-          <input type="date" value={draft.to ?? ""} onChange={set("to")} />
-        </label>
+          <Input type="date" value={draft.to ?? ""} onChange={set("to")} />
+        </Field>
         {FILTER_KEYS.filter((k) => k !== "organization_id" || lists.organization_id.length > 1).map((k) => (
-          <label key={k}>
+          <Field key={k}>
             {t(`filter.${k}`)}
-            <select value={draft[k] ?? ""} onChange={set(k)}>
+            <Select value={draft[k] ?? ""} onChange={set(k)}>
               <option value="">{t("all")}</option>
               {lists[k].map((o) => (
                 <option key={o.id} value={o.id}>
                   {k === "category_id" || k === "province_id" ? o.name : `${o.code} – ${o.name}`}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
         ))}
-        <div className="wide">
-          <button type="submit">{t("apply")}</button>{" "}
-          <button type="button" className="secondary" onClick={() => { setDraft({}); setFilters({}); }}>
+        <ButtonGroup className="col-span-full">
+          <Button type="submit">{t("apply")}</Button>{" "}
+          <Button type="button" variant="secondary" onClick={() => { setDraft({}); setFilters({}); }}>
             {t("reset")}
-          </button>
-        </div>
-      </form>
+          </Button>
+        </ButtonGroup>
+      </FormGrid>
 
       <Alerts notice={notice} error={error} />
       {summary === null ? (
-        !error && <p className="muted">{t("loading")}</p>
+        !error && <p className="text-muted">{t("loading")}</p>
       ) : (
         <>
-          <p className="muted">{t("periodNote", { from: day(summary.period.from), to: day(summary.period.to) })}</p>
-          <div className="grid kpis">
+          <p className="text-muted">{t("periodNote", { from: day(summary.period.from), to: day(summary.period.to) })}</p>
+          <CardGrid dense>
             {summary.indicators.map((i) => (
               <IndicatorCard key={i.code} indicator={i} />
             ))}
-          </div>
+          </CardGrid>
 
-          <div className="grid">
-            <section className="card">
-              <h2>{t("costs.title")}</h2>
+          <CardGrid>
+            <Card>
+              <SectionTitle>{t("costs.title")}</SectionTitle>
               {summary.costs.length === 0 ? (
-                <p className="muted">{t("costs.empty")}</p>
+                <p className="text-muted">{t("costs.empty")}</p>
               ) : (
-                <table>
+                <Table plain>
                   <tbody>
                     {summary.costs.map((c) => (
-                      <tr key={`${c.component}-${c.currency}`}>
-                        <th scope="row">{t(`costs.${c.component}`)}</th>
-                        <td className="num">{format.number(c.amount, { style: "currency", currency: c.currency })}</td>
-                      </tr>
+                      <Tr key={`${c.component}-${c.currency}`}>
+                        <Th scope="row">{t(`costs.${c.component}`)}</Th>
+                        <Td align="right">{format.number(c.amount, { style: "currency", currency: c.currency })}</Td>
+                      </Tr>
                     ))}
                   </tbody>
-                </table>
+                </Table>
               )}
-              <p className="small muted">{t("costs.note")}</p>
-            </section>
-            <section className="card">
-              <h2>{t("consumption.title")}</h2>
+              <p className="text-sm text-muted">{t("costs.note")}</p>
+            </Card>
+            <Card>
+              <SectionTitle>{t("consumption.title")}</SectionTitle>
               {summary.consumption.length === 0 ? (
-                <p className="muted">{t("consumption.empty")}</p>
+                <p className="text-muted">{t("consumption.empty")}</p>
               ) : (
-                <table>
+                <Table plain>
                   <thead>
-                    <tr>
-                      <th>{t("consumption.type")}</th>
-                      <th className="num">{t("consumption.vehicles")}</th>
-                      <th className="num">{t("consumption.rate")}</th>
-                    </tr>
+                    <Tr>
+                      <Th>{t("consumption.type")}</Th>
+                      <Th align="right">{t("consumption.vehicles")}</Th>
+                      <Th align="right">{t("consumption.rate")}</Th>
+                    </Tr>
                   </thead>
                   <tbody>
                     {summary.consumption.map((c) => (
-                      <tr key={c.vehicle_type}>
-                        <td>{t(`vehicleType.${c.vehicle_type}`)}</td>
-                        <td className="num">{c.vehicles}</td>
-                        <td className="num">{c.l_per_100km === null ? "—" : format.number(c.l_per_100km, { maximumFractionDigits: 1 })}</td>
-                      </tr>
+                      <Tr key={c.vehicle_type}>
+                        <Td>{t(`vehicleType.${c.vehicle_type}`)}</Td>
+                        <Td align="right">{c.vehicles}</Td>
+                        <Td align="right">{c.l_per_100km === null ? "—" : format.number(c.l_per_100km, { maximumFractionDigits: 1 })}</Td>
+                      </Tr>
                     ))}
                   </tbody>
-                </table>
+                </Table>
               )}
-            </section>
-          </div>
+            </Card>
+          </CardGrid>
 
-          <h2>{t("warehouses.title")}</h2>
+          <SectionTitle>{t("warehouses.title")}</SectionTitle>
           {summary.warehouses.length === 0 ? (
-            <p className="muted">{t("warehouses.empty")}</p>
+            <p className="text-muted">{t("warehouses.empty")}</p>
           ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>{t("warehouses.warehouse")}</th>
-                    <th className="num">{t("warehouses.references")}</th>
-                    <th className="num">{t("warehouses.out")}</th>
-                    <th className="num">{t("warehouses.availability")}</th>
-                    <th className="num">{t("warehouses.value")}</th>
-                    <th className="num">{t("warehouses.expiring")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {summary.warehouses.map((w) => (
-                    <tr key={w.id}>
-                      <td>
-                        {w.organization_code} · {w.code}
-                        <div className="small muted">{w.name}</div>
-                      </td>
-                      <td className="num">{w.references}</td>
-                      <td className="num">{w.out}</td>
-                      <td className="num">{pct(w.availability)}</td>
-                      <td className="num">{format.number(w.stock_value, "usd")}</td>
-                      <td className="num">{format.number(w.expiring_value, "usd")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table>
+              <thead>
+                <Tr>
+                  <Th>{t("warehouses.warehouse")}</Th>
+                  <Th align="right">{t("warehouses.references")}</Th>
+                  <Th align="right">{t("warehouses.out")}</Th>
+                  <Th align="right">{t("warehouses.availability")}</Th>
+                  <Th align="right">{t("warehouses.value")}</Th>
+                  <Th align="right">{t("warehouses.expiring")}</Th>
+                </Tr>
+              </thead>
+              <tbody>
+                {summary.warehouses.map((w) => (
+                  <Tr key={w.id}>
+                    <Td>
+                      {w.organization_code} · {w.code}
+                      <div className="text-xs text-muted">{w.name}</div>
+                    </Td>
+                    <Td align="right">{w.references}</Td>
+                    <Td align="right">{w.out}</Td>
+                    <Td align="right">{pct(w.availability)}</Td>
+                    <Td align="right">{format.number(w.stock_value, "usd")}</Td>
+                    <Td align="right">{format.number(w.expiring_value, "usd")}</Td>
+                  </Tr>
+                ))}
+              </tbody>
+            </Table>
           )}
 
           {canExport && (
-            <section className="card exports">
-              <h2>{t("exports.title")}</h2>
-              <p className="small muted">{t("exports.intro")}</p>
+            <Card>
+              <SectionTitle>{t("exports.title")}</SectionTitle>
+              <p className="text-sm text-muted">{t("exports.intro")}</p>
               {REPORTS.map((code) => (
-                <div key={code} className="export-row">
+                <div key={code} className="grid items-center gap-3 border-t border-line pt-3 sm:grid-cols-[1fr_auto_auto]">
                   <span>
                     <strong>{t(`exports.report.${code}`)}</strong>
-                    <div className="small muted">{t(`exports.hint.${code}`)}</div>
+                    <div className="text-sm text-muted">{t(`exports.hint.${code}`)}</div>
                   </span>
                   {code === "stock-at-date" ? (
-                    <label>
+                    <Field className="flex items-center gap-2 whitespace-nowrap">
                       {t("exports.date")}
-                      <input type="date" value={stockDate} onChange={(e) => setStockDate(e.target.value)} />
-                    </label>
+                      <Input type="date" value={stockDate} onChange={(e) => setStockDate(e.target.value)} />
+                    </Field>
                   ) : (
                     <span />
                   )}
-                  <span className="actions">
+                  <ButtonGroup>
                     {(["csv", "xlsx"] as const).map((fmt) => (
-                      <button key={fmt} type="button" className="secondary" disabled={busy !== null} onClick={() => exportFile(code, fmt)}
+                      <Button key={fmt} type="button" variant="secondary" disabled={busy !== null} onClick={() => exportFile(code, fmt)}
                         aria-label={t("exports.download", { report: t(`exports.report.${code}`), format: t(`exports.format.${fmt}`) })}>
                         {busy === `${code}-${fmt}` ? t("exports.preparing") : t(`exports.format.${fmt}`)}
-                      </button>
+                      </Button>
                     ))}
-                  </span>
+                  </ButtonGroup>
                 </div>
               ))}
-            </section>
+            </Card>
           )}
         </>
       )}

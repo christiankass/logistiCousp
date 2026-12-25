@@ -2,9 +2,9 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/auth";
 import { stockApi, type FefoLot, type Movement, type Product, type Warehouse } from "@/lib/stock";
+import { Alert, Button, ButtonGroup, Card, Field, Fieldset, FormGrid, Input, Legend, PageTitle, Select, TextLink } from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { StockNav } from "./StockNav";
 import { WarehouseSelect } from "./WarehouseSelect";
@@ -60,7 +60,7 @@ export function MovementForm({ kind }: { kind: Kind }) {
     stockApi.products(ctx, { active: true, limit: 200 }).then((r) => setProducts(r.data)).catch(() => setProducts([]));
   }, [ctx, kind]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const update = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -114,43 +114,43 @@ export function MovementForm({ kind }: { kind: Kind }) {
   return (
     <>
       <StockNav user={session.user} />
-      <h1>{t(`${kind}.title`)}</h1>
-      <p className="muted">{t(`${kind}.intro`)}</p>
+      <PageTitle>{t(`${kind}.title`)}</PageTitle>
+      <p className="text-muted">{t(`${kind}.intro`)}</p>
 
       {done && (
-        <div className="card form-ok" role="status">
+        <Card as="div" role="status" className="space-y-1 bg-success/10">
           <p>{t("savedMovements", { count: done.length })}</p>
-          <Link href="/stock/movements">{t("seeMovements")}</Link>
-        </div>
+          <TextLink href="/stock/movements">{t("seeMovements")}</TextLink>
+        </Card>
       )}
 
       {warehouses.length === 0 ? (
-        <p className="muted">{t(`${kind}.noWarehouse`)}</p>
+        <p className="text-muted">{t(`${kind}.noWarehouse`)}</p>
       ) : (
-        <form className="card form-grid" onSubmit={onSubmit}>
-          <label>
+        <FormGrid card onSubmit={onSubmit}>
+          <Field>
             {t("warehouse")}
             <WarehouseSelect id="wh" warehouses={warehouses} value={warehouseId} onChange={setWarehouseId} />
-          </label>
+          </Field>
           {kind === "receipt" && (
-            <label>
+            <Field>
               {t("receipt.type")}
-              <select value={type} onChange={(e) => setType(e.target.value)}>
+              <Select value={type} onChange={(e) => setType(e.target.value)}>
                 <option value="RECEPTION">{t("types.RECEPTION")}</option>
                 <option value="STOCK_INITIAL">{t("types.STOCK_INITIAL")}</option>
-              </select>
-            </label>
+              </Select>
+            </Field>
           )}
-          <label className="wide">
+          <Field className="col-span-full">
             {kind === "receipt" ? t("receipt.origin") : t("issue.reason")}
-            <input
+            <Input
               required={kind === "issue"}
               minLength={kind === "issue" ? 3 : undefined}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={t(`${kind}.reasonPlaceholder`)}
             />
-          </label>
+          </Field>
 
           {lines.map((line, index) => (
             <LineEditor
@@ -166,19 +166,19 @@ export function MovementForm({ kind }: { kind: Kind }) {
             />
           ))}
 
-          <div className="actions wide">
-            <button type="button" className="secondary" onClick={() => setLines((ls) => [...ls, newLine()])}>
+          <ButtonGroup className="col-span-full">
+            <Button type="button" variant="secondary" onClick={() => setLines((ls) => [...ls, newLine()])}>
               {t("addLine")}
-            </button>
-          </div>
+            </Button>
+          </ButtonGroup>
 
-          {error && <p role="alert" className="form-error wide">{error}</p>}
-          <div className="actions wide">
-            <button type="submit" disabled={pending || !ready}>
+          {error && <Alert role="alert" tone="danger" className="col-span-full">{error}</Alert>}
+          <ButtonGroup className="col-span-full">
+            <Button type="submit" disabled={pending || !ready}>
               {pending ? t("saving") : t(`${kind}.submit`)}
-            </button>
-          </div>
-        </form>
+            </Button>
+          </ButtonGroup>
+        </FormGrid>
       )}
     </>
   );
@@ -214,75 +214,75 @@ function LineEditor({ kind, index, line, products, warehouseId, ctx, onChange, o
   const date = (d: string | null) => (d ? format.dateTime(new Date(`${d}T00:00:00`), "short") : t("noExpiry"));
 
   return (
-    <fieldset className="line wide">
-      <legend>{t("lineN", { n: index + 1 })}</legend>
-      <label className="grow">
+    <Fieldset layout="line">
+      <Legend>{t("lineN", { n: index + 1 })}</Legend>
+      <Field className="grow basis-64">
         {t("product")}
-        <select required value={line.product_id} onChange={(e) => onChange({ product_id: e.target.value === "" ? "" : Number(e.target.value), lot_id: "" })}>
+        <Select required value={line.product_id} onChange={(e) => onChange({ product_id: e.target.value === "" ? "" : Number(e.target.value), lot_id: "" })}>
           <option value="">{t("chooseProduct")}</option>
           {products.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name} ({p.code})
             </option>
           ))}
-        </select>
-      </label>
-      <label>
-        {t("quantity")} {product && <span className="muted small">({product.unit.name})</span>}
-        <input required inputMode="decimal" value={line.quantity} onChange={(e) => onChange({ quantity: e.target.value })} />
-      </label>
+        </Select>
+      </Field>
+      <Field className="basis-40">
+        {t("quantity")} {product && <span className="text-sm text-muted">({product.unit.name})</span>}
+        <Input required inputMode="decimal" value={line.quantity} onChange={(e) => onChange({ quantity: e.target.value })} />
+      </Field>
 
       {kind === "receipt" && product?.is_lot_tracked && (
         <>
-          <label>
+          <Field className="basis-40">
             {t("lot")}
-            <input required value={line.lot_number} onChange={(e) => onChange({ lot_number: e.target.value })} />
-          </label>
-          <label>
+            <Input required value={line.lot_number} onChange={(e) => onChange({ lot_number: e.target.value })} />
+          </Field>
+          <Field className="basis-40">
             {t("expiry")}
-            <input type="date" required={product.is_perishable} value={line.expiry_date} onChange={(e) => onChange({ expiry_date: e.target.value })} />
-          </label>
+            <Input type="date" required={product.is_perishable} value={line.expiry_date} onChange={(e) => onChange({ expiry_date: e.target.value })} />
+          </Field>
         </>
       )}
       {kind === "receipt" && (
-        <label>
+        <Field className="basis-40">
           {t("receipt.unitCost")}
-          <input inputMode="decimal" value={line.unit_cost} onChange={(e) => onChange({ unit_cost: e.target.value })} />
-        </label>
+          <Input inputMode="decimal" value={line.unit_cost} onChange={(e) => onChange({ unit_cost: e.target.value })} />
+        </Field>
       )}
 
       {kind === "issue" && lots !== null && (
         <>
-          <p className="muted small grow">
+          <p className="text-sm text-muted grow">
             {lots.length === 0 ? t("issue.noLot") : t("issue.available", { qty: format.number(available, "quantity") })}
           </p>
           {lots.length > 1 && (
-            <label className="grow">
+            <Field className="grow basis-64">
               {t("lot")}
-              <select value={line.lot_id} onChange={(e) => onChange({ lot_id: e.target.value === "" ? "" : Number(e.target.value) })}>
+              <Select value={line.lot_id} onChange={(e) => onChange({ lot_id: e.target.value === "" ? "" : Number(e.target.value) })}>
                 <option value="">{t("issue.fefoAuto")}</option>
                 {lots.map((l) => (
                   <option key={l.lot_id} value={l.lot_id}>
                     {l.lot_number === "SANS-LOT" ? t("noLot") : l.lot_number} · {date(l.expiry_date)} · {format.number(l.qty_available, "quantity")}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
           )}
           {deviates && (
-            <label className="grow">
+            <Field className="grow basis-64">
               {t("issue.deviationReason", { lot: lots[0].lot_number })}
-              <input required value={line.fefo_deviation_reason} onChange={(e) => onChange({ fefo_deviation_reason: e.target.value })} />
-            </label>
+              <Input required value={line.fefo_deviation_reason} onChange={(e) => onChange({ fefo_deviation_reason: e.target.value })} />
+            </Field>
           )}
         </>
       )}
 
       {onRemove && (
-        <button type="button" className="secondary small" onClick={onRemove}>
+        <Button type="button" variant="secondary" size="sm" onClick={onRemove}>
           {t("removeLine")}
-        </button>
+        </Button>
       )}
-    </fieldset>
+    </Fieldset>
   );
 }

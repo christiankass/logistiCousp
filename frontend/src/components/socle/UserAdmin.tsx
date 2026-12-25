@@ -6,11 +6,34 @@ import { ApiError } from "@/lib/auth";
 import {
   scopeChoices, userApi, type AdminUser, type RoleInput, type ScopeType, type UserOptions, type UserPatch, type UserStatus,
 } from "@/lib/admin";
-import { Alerts, Badge } from "../common/ui";
+import {
+  Alerts,
+  Badge,
+  Button,
+  ButtonGroup,
+  Card,
+  Checkbox,
+  CheckField,
+  Field,
+  Fieldset,
+  FilterBar,
+  FormGrid,
+  Input,
+  Legend,
+  PageTitle,
+  SectionTitle,
+  Select,
+  SubTitle,
+  Table,
+  Td,
+  Th,
+  type Tone,
+  Tr,
+} from "../ui";
 import { useSession, type SessionContext } from "../useSession";
 import { SocleNav } from "./SocleNav";
 
-const STATUS_TONE: Record<UserStatus, string | undefined> = { ACTIF: "ok", SUSPENDU: "warn", DESACTIVE: "danger" };
+const STATUS_TONE: Record<UserStatus, Tone | undefined> = { ACTIF: "ok", SUSPENDU: "warn", DESACTIVE: "danger" };
 
 /** Comptes utilisateurs (US-103) et rôles × périmètres (US-104). */
 export function UserAdmin() {
@@ -36,7 +59,7 @@ export function UserAdmin() {
     reload(ctx, { organization_id: "", status: "", q: "" });
   }, [ctx, fail, reload]);
 
-  if (!ctx) return <p className="muted">{t("loading")}</p>;
+  if (!ctx) return <p className="text-muted">{t("loading")}</p>;
   const session = ctx;
 
   const search = (e: FormEvent) => {
@@ -53,40 +76,40 @@ export function UserAdmin() {
   return (
     <>
       <SocleNav user={session.user} current="users" />
-      <h1>{t("users.title")}</h1>
-      <p className="muted">{t("users.intro")}</p>
+      <PageTitle>{t("users.title")}</PageTitle>
+      <p className="text-muted">{t("users.intro")}</p>
       <Alerts error={error} notice={notice} />
 
-      <form className="filters" onSubmit={search}>
-        <label>
+      <FilterBar as="form" onSubmit={search}>
+        <Field>
           {t("users.organization")}
-          <select value={filters.organization_id} onChange={(e) => setFilters({ ...filters, organization_id: e.target.value })}>
+          <Select value={filters.organization_id} onChange={(e) => setFilters({ ...filters, organization_id: e.target.value })}>
             <option value="">{t("users.all")}</option>
             {options?.organizations.map((o) => (
               <option key={o.id} value={o.id}>{o.code}</option>
             ))}
-          </select>
-        </label>
-        <label>
+          </Select>
+        </Field>
+        <Field>
           {t("users.status")}
-          <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+          <Select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
             <option value="">{t("users.all")}</option>
             {(options?.statuses ?? []).map((s) => (
               <option key={s} value={s}>{t(`userStatus.${s}`)}</option>
             ))}
-          </select>
-        </label>
-        <label>
+          </Select>
+        </Field>
+        <Field>
           {t("users.search")}
-          <input type="search" value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} placeholder={t("users.searchHint")} />
-        </label>
-        <button type="submit">{t("users.apply")}</button>
+          <Input type="search" value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} placeholder={t("users.searchHint")} />
+        </Field>
+        <Button type="submit">{t("users.apply")}</Button>
         {options && selected === null && (
-          <button type="button" className="secondary" onClick={() => { setNotice(null); setSelected("new"); }}>
+          <Button type="button" variant="secondary" onClick={() => { setNotice(null); setSelected("new"); }}>
             {t("users.new")}
-          </button>
+          </Button>
         )}
-      </form>
+      </FilterBar>
 
       {selected === "new" && options && (
         <NewUserForm ctx={session} options={options} onCancel={() => setSelected(null)} onSaved={(u) => saved(u, t("users.created", { name: u.full_name }))} />
@@ -97,51 +120,49 @@ export function UserAdmin() {
       )}
 
       {rows === null ? (
-        <p className="muted">{t("loading")}</p>
+        <p className="text-muted">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="muted">{t("users.empty")}</p>
+        <p className="text-muted">{t("users.empty")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("users.name")}</th>
-                <th>{t("users.organization")}</th>
-                <th>{t("users.roles")}</th>
-                <th>{t("users.status")}</th>
-                <th>{t("users.lastLogin")}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((u) => (
-                <tr key={u.id}>
-                  <td>
-                    <strong>{u.full_name}</strong>
-                    <br />
-                    <span className="muted small">{u.email}</span>
-                  </td>
-                  <td>{u.organization.code}</td>
-                  <td>
-                    {u.roles.length === 0 ? <span className="muted small">{t("users.noRole")}</span> : u.roles.map((r) => (
-                      <span key={r.id} className="nowrap">
-                        <Badge tone={r.current ? undefined : "warn"}>{r.role.name}</Badge>{" "}
-                        <span className="muted small">{scopeText(t, r.scope_type, r.scope_label)}</span>{" "}
-                      </span>
-                    ))}
-                  </td>
-                  <td><StatusBadges t={t} user={u} /></td>
-                  <td className="small">{u.last_login_at ? format.dateTime(new Date(u.last_login_at), { dateStyle: "short", timeStyle: "short" }) : t("users.never")}</td>
-                  <td>
-                    <button type="button" className="secondary small" onClick={() => { setNotice(null); setSelected(u); }}>
-                      {t("users.manage")}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <thead>
+            <Tr>
+              <Th>{t("users.name")}</Th>
+              <Th>{t("users.organization")}</Th>
+              <Th>{t("users.roles")}</Th>
+              <Th>{t("users.status")}</Th>
+              <Th>{t("users.lastLogin")}</Th>
+              <Th />
+            </Tr>
+          </thead>
+          <tbody>
+            {rows.map((u) => (
+              <Tr key={u.id}>
+                <Td>
+                  <strong>{u.full_name}</strong>
+                  <br />
+                  <span className="text-xs text-muted">{u.email}</span>
+                </Td>
+                <Td>{u.organization.code}</Td>
+                <Td>
+                  {u.roles.length === 0 ? <span className="text-xs text-muted">{t("users.noRole")}</span> : u.roles.map((r) => (
+                    <span key={r.id} className="whitespace-nowrap">
+                      <Badge tone={r.current ? undefined : "warn"}>{r.role.name}</Badge>{" "}
+                      <span className="text-xs text-muted">{scopeText(t, r.scope_type, r.scope_label)}</span>{" "}
+                    </span>
+                  ))}
+                </Td>
+                <Td><StatusBadges t={t} user={u} /></Td>
+                <Td className="text-xs">{u.last_login_at ? format.dateTime(new Date(u.last_login_at), { dateStyle: "short", timeStyle: "short" }) : t("users.never")}</Td>
+                <Td>
+                  <Button type="button" variant="secondary" size="sm" onClick={() => { setNotice(null); setSelected(u); }}>
+                    {t("users.manage")}
+                  </Button>
+                </Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
     </>
   );
@@ -178,35 +199,35 @@ function RolePicker({ options, orgId, value, onChange, prefix }: {
   const choices = scopeChoices(options, value.scope_type, orgId);
   return (
     <>
-      <label>
+      <Field>
         {prefix ? `${prefix} – ` : ""}{t("role")}
-        <select value={value.role} onChange={(e) => onChange({ ...value, role: e.target.value })}>
+        <Select value={value.role} onChange={(e) => onChange({ ...value, role: e.target.value })}>
           {options.roles.map((r) => (
             <option key={r.code} value={r.code}>{r.name}</option>
           ))}
-        </select>
-      </label>
-      <label>
+        </Select>
+      </Field>
+      <Field>
         {t("scopeType")}
-        <select value={value.scope_type} onChange={(e) => {
+        <Select value={value.scope_type} onChange={(e) => {
           const type = e.target.value as ScopeType;
           onChange({ ...value, scope_type: type, scope_id: scopeChoices(options, type, orgId)[0]?.id ?? null });
         }}>
           {options.scope_types.map((s) => (
             <option key={s} value={s}>{ts(s)}</option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </Field>
       {value.scope_type !== "PLATEFORME" && (
-        <label>
+        <Field>
           {t("scope")}
-          <select value={value.scope_id ?? ""} onChange={(e) => onChange({ ...value, scope_id: e.target.value === "" ? null : Number(e.target.value) })}>
+          <Select value={value.scope_id ?? ""} onChange={(e) => onChange({ ...value, scope_id: e.target.value === "" ? null : Number(e.target.value) })}>
             {choices.length === 0 && <option value="">{t("noScope")}</option>}
             {choices.map((c) => (
               <option key={c.id} value={c.id}>{c.label}</option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
       )}
     </>
   );
@@ -246,35 +267,35 @@ function NewUserForm({ ctx, options, onCancel, onSaved }: {
   };
 
   return (
-    <form className="card form-grid" onSubmit={submit}>
-      <h2 className="wide">{t("users.new")}</h2>
-      <div className="wide"><Alerts error={error} /></div>
-      <label>
+    <FormGrid card onSubmit={submit}>
+      <SectionTitle className="col-span-full">{t("users.new")}</SectionTitle>
+      <div className="col-span-full empty:hidden"><Alerts error={error} /></div>
+      <Field>
         {t("users.organization")}
-        <select value={orgId} onChange={(e) => { const id = Number(e.target.value); setOrgId(id); setRole(defaultRole(options, id)); setForm({ ...form, department_id: "" }); }}>
+        <Select value={orgId} onChange={(e) => { const id = Number(e.target.value); setOrgId(id); setRole(defaultRole(options, id)); setForm({ ...form, department_id: "" }); }}>
           {options.organizations.map((o) => (
             <option key={o.id} value={o.id}>{o.code}</option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </Field>
       <IdentityFields t={t} options={options} orgId={orgId} form={form} set={set} />
-      <label>
+      <Field>
         {t("users.password")}
-        <input type="password" required minLength={12} autoComplete="new-password" value={form.password} onChange={set("password")} />
-        <span className="small muted">{t("users.passwordHint")}</span>
-      </label>
-      <fieldset className="wide">
-        <legend>{t("users.firstRole")}</legend>
-        <label className="checkbox">
-          <input type="checkbox" checked={withRole} onChange={(e) => setWithRole(e.target.checked)} /> {t("users.grantNow")}
-        </label>
-        {withRole && <div className="form-grid"><RolePicker options={options} orgId={orgId} value={role} onChange={setRole} /></div>}
-      </fieldset>
-      <div className="wide">
-        <button type="submit" disabled={pending}>{pending ? t("users.saving") : t("users.create")}</button>{" "}
-        <button type="button" className="secondary" onClick={onCancel}>{t("users.cancel")}</button>
-      </div>
-    </form>
+        <Input type="password" required minLength={12} autoComplete="new-password" value={form.password} onChange={set("password")} />
+        <span className="text-sm text-muted">{t("users.passwordHint")}</span>
+      </Field>
+      <Fieldset>
+        <Legend>{t("users.firstRole")}</Legend>
+        <CheckField>
+          <Checkbox checked={withRole} onChange={(e) => setWithRole(e.target.checked)} /> {t("users.grantNow")}
+        </CheckField>
+        {withRole && <FormGrid as="div"><RolePicker options={options} orgId={orgId} value={role} onChange={setRole} /></FormGrid>}
+      </Fieldset>
+      <ButtonGroup className="col-span-full">
+        <Button type="submit" disabled={pending}>{pending ? t("users.saving") : t("users.create")}</Button>{" "}
+        <Button type="button" variant="secondary" onClick={onCancel}>{t("users.cancel")}</Button>
+      </ButtonGroup>
+    </FormGrid>
   );
 }
 
@@ -285,39 +306,39 @@ function IdentityFields({ t, options, orgId, form, set }: {
 }) {
   return (
     <>
-      <label>
+      <Field>
         {t("users.fullName")}
-        <input required minLength={3} maxLength={200} value={form.full_name} onChange={set("full_name")} />
-      </label>
-      <label>
+        <Input required minLength={3} maxLength={200} value={form.full_name} onChange={set("full_name")} />
+      </Field>
+      <Field>
         {t("users.email")}
-        <input type="email" required maxLength={254} value={form.email} onChange={set("email")} />
-      </label>
-      <label>
+        <Input type="email" required maxLength={254} value={form.email} onChange={set("email")} />
+      </Field>
+      <Field>
         {t("users.matricule")}
-        <input maxLength={50} value={form.matricule} onChange={set("matricule")} />
-      </label>
-      <label>
+        <Input maxLength={50} value={form.matricule} onChange={set("matricule")} />
+      </Field>
+      <Field>
         {t("users.phone")}
-        <input type="tel" maxLength={30} value={form.phone} onChange={set("phone")} />
-      </label>
-      <label>
+        <Input type="tel" maxLength={30} value={form.phone} onChange={set("phone")} />
+      </Field>
+      <Field>
         {t("users.department")}
-        <select value={form.department_id} onChange={set("department_id")}>
+        <Select value={form.department_id} onChange={set("department_id")}>
           <option value="">{t("users.none")}</option>
           {options.departments.filter((d) => d.organization_id === orgId).map((d) => (
             <option key={d.id} value={d.id}>{d.code} – {d.name}</option>
           ))}
-        </select>
-      </label>
-      <label>
+        </Select>
+      </Field>
+      <Field>
         {t("users.language")}
-        <select value={form.preferred_locale} onChange={set("preferred_locale")}>
+        <Select value={form.preferred_locale} onChange={set("preferred_locale")}>
           {options.locales.map((l) => (
             <option key={l} value={l}>{t(`users.locale.${l}`)}</option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </Field>
     </>
   );
 }
@@ -374,86 +395,84 @@ function UserEditor({ ctx, options, user, onClose, onSaved }: {
     }, (u) => t("users.revoked", { name: u.full_name }));
 
   return (
-    <section className="card">
-      <h2>
+    <Card>
+      <SectionTitle>
         {user.full_name} <Badge>{user.organization.code}</Badge> <StatusBadges t={t} user={user} />
-      </h2>
+      </SectionTitle>
       <Alerts error={error} />
-      <form className="form-grid" onSubmit={save}>
-        <h3 className="wide">{t("users.identity")}</h3>
+      <FormGrid onSubmit={save}>
+        <SubTitle className="col-span-full">{t("users.identity")}</SubTitle>
         <IdentityFields t={t} options={options} orgId={user.organization.id} form={form} set={set} />
-        <label>
+        <Field>
           {t("users.status")}
-          <select value={status} disabled={self} onChange={(e) => setStatus(e.target.value as UserStatus)}>
+          <Select value={status} disabled={self} onChange={(e) => setStatus(e.target.value as UserStatus)}>
             {options.statuses.map((s) => (
               <option key={s} value={s}>{t(`userStatus.${s}`)}</option>
             ))}
-          </select>
-          {self && <span className="small muted">{t("users.selfHint")}</span>}
-          {!self && status !== "ACTIF" && status !== user.status && <span className="small muted">{t("users.statusHint")}</span>}
-        </label>
-        <label>
+          </Select>
+          {self && <span className="text-sm text-muted">{t("users.selfHint")}</span>}
+          {!self && status !== "ACTIF" && status !== user.status && <span className="text-sm text-muted">{t("users.statusHint")}</span>}
+        </Field>
+        <Field>
           {t("users.newPassword")}
-          {user.must_change_password && <span className="small muted">{t("users.temporaryPasswordHint")}</span>}
-          <input type="password" minLength={12} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("users.keepPassword")} />
-        </label>
-        <div className="wide">
-          <button type="submit" disabled={pending}>{pending ? t("users.saving") : t("users.save")}</button>{" "}
-          <button type="button" className="secondary" onClick={onClose}>{t("users.close")}</button>
-        </div>
-      </form>
+          {user.must_change_password && <span className="text-sm text-muted">{t("users.temporaryPasswordHint")}</span>}
+          <Input type="password" minLength={12} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("users.keepPassword")} />
+        </Field>
+        <ButtonGroup className="col-span-full">
+          <Button type="submit" disabled={pending}>{pending ? t("users.saving") : t("users.save")}</Button>{" "}
+          <Button type="button" variant="secondary" onClick={onClose}>{t("users.close")}</Button>
+        </ButtonGroup>
+      </FormGrid>
 
-      <h3>{t("users.roles")}</h3>
+      <SubTitle>{t("users.roles")}</SubTitle>
       {user.roles.length === 0 ? (
-        <p className="muted small">{t("users.noRole")}</p>
+        <p className="text-sm text-muted">{t("users.noRole")}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("users.role")}</th>
-                <th>{t("users.scope")}</th>
-                <th>{t("users.validity")}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {user.roles.map((r) => (
-                <tr key={r.id}>
-                  <td>{r.role.name} <span className="muted small">{r.role.code}</span></td>
-                  <td>{scopeText(t, r.scope_type, r.scope_label)}</td>
-                  <td className="small">
-                    {r.valid_to
-                      ? t("users.validUntil", { from: format.dateTime(new Date(`${r.valid_from}T00:00:00`), { dateStyle: "short" }), to: format.dateTime(new Date(`${r.valid_to}T00:00:00`), { dateStyle: "short" }) })
-                      : t("users.validFrom", { from: format.dateTime(new Date(`${r.valid_from}T00:00:00`), { dateStyle: "short" }) })}
-                    {!r.current && <> <Badge tone="warn">{t("users.notCurrent")}</Badge></>}
-                  </td>
-                  <td>
-                    {r.editable ? (
-                      <button type="button" className="secondary small" disabled={pending} onClick={() => revoke(r.id)}>
-                        {t("users.revoke")}
-                      </button>
-                    ) : (
-                      <span className="muted small">{t("users.readOnly")}</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table plain>
+          <thead>
+            <Tr>
+              <Th>{t("users.role")}</Th>
+              <Th>{t("users.scope")}</Th>
+              <Th>{t("users.validity")}</Th>
+              <Th />
+            </Tr>
+          </thead>
+          <tbody>
+            {user.roles.map((r) => (
+              <Tr key={r.id}>
+                <Td>{r.role.name} <span className="text-xs text-muted">{r.role.code}</span></Td>
+                <Td>{scopeText(t, r.scope_type, r.scope_label)}</Td>
+                <Td className="text-xs">
+                  {r.valid_to
+                    ? t("users.validUntil", { from: format.dateTime(new Date(`${r.valid_from}T00:00:00`), { dateStyle: "short" }), to: format.dateTime(new Date(`${r.valid_to}T00:00:00`), { dateStyle: "short" }) })
+                    : t("users.validFrom", { from: format.dateTime(new Date(`${r.valid_from}T00:00:00`), { dateStyle: "short" }) })}
+                  {!r.current && <> <Badge tone="warn">{t("users.notCurrent")}</Badge></>}
+                </Td>
+                <Td>
+                  {r.editable ? (
+                    <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => revoke(r.id)}>
+                      {t("users.revoke")}
+                    </Button>
+                  ) : (
+                    <span className="text-xs text-muted">{t("users.readOnly")}</span>
+                  )}
+                </Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
       )}
-      <form className="form-grid" onSubmit={grant}>
-        <h3 className="wide">{t("users.addRole")}</h3>
+      <FormGrid onSubmit={grant}>
+        <SubTitle className="col-span-full">{t("users.addRole")}</SubTitle>
         <RolePicker options={options} orgId={user.organization.id} value={role} onChange={setRole} />
-        <label>
+        <Field>
           {t("users.validTo")}
-          <input type="date" value={validTo} onChange={(e) => setValidTo(e.target.value)} />
-        </label>
-        <div className="wide">
-          <button type="submit" disabled={pending}>{t("users.grant")}</button>
-        </div>
-      </form>
-    </section>
+          <Input type="date" value={validTo} onChange={(e) => setValidTo(e.target.value)} />
+        </Field>
+        <ButtonGroup className="col-span-full">
+          <Button type="submit" disabled={pending}>{t("users.grant")}</Button>
+        </ButtonGroup>
+      </FormGrid>
+    </Card>
   );
 }
